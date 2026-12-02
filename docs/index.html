@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>手勢魔法師</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 熱鬧、卡通、給 6 歲小孩：大圖示、少字、有語音
+   IDEA: 手機變魔法鏡子，鏡子裡的你一比手勢就放魔法
+   PICTURE: 全螢幕鏡頭畫面當背景（暗化），上面是怪物和魔法特效
+   COLOUR/TYPE: 深紫夜空＋金黃魔法＋粗黑描邊，Zen Maru Gothic
+   LAYOUT: 滿版畫布，上方愛心/分數，下方手勢提示列 */
+:root{--ink:#fff;--gold:#ffd23f;--bg:#1b1036}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic",system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#v{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:brightness(.55) saturate(.8)}
+#c{position:fixed;inset:0;width:100%;height:100%}
+.hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;font-size:26px;font-weight:900;-webkit-text-stroke:1.5px #000;paint-order:stroke fill;pointer-events:none}
+.bar{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:8px;right:8px;display:flex;gap:6px;justify-content:center}
+.g{flex:1;max-width:96px;background:rgba(0,0,0,.55);border:3px solid #000;border-radius:16px;padding:6px 2px;text-align:center;font-size:13px;font-weight:700;position:relative;overflow:hidden;box-shadow:0 3px 0 #000}
+.g b{display:block;font-size:28px;line-height:1.2}
+.g i{position:absolute;left:0;bottom:0;height:5px;background:var(--gold);width:0}
+.g.on{border-color:var(--gold);background:rgba(255,210,63,.35);transform:translateY(-4px)}
+.g.cd{opacity:.4}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 35%,#4b2a8f,#1b1036 70%)}
+.scr h1{font-size:clamp(36px,9vw,56px);font-weight:900;color:var(--gold);-webkit-text-stroke:2px #000;paint-order:stroke fill;line-height:1.05}
+.scr p{font-size:17px;max-width:30em;line-height:1.5}
+.btn{font:900 22px "Zen Maru Gothic",sans-serif;color:#000;background:var(--gold);border:4px solid #000;border-radius:18px;padding:12px 30px;box-shadow:0 5px 0 #000;min-height:56px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #000}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;width:min(560px,100%)}
+.list div{background:rgba(0,0,0,.35);border:2px solid #000;border-radius:14px;padding:8px;font-size:15px}
+.list b{font-size:30px;display:block}
+.hide{display:none!important}
+@media(max-height:500px){.scr{gap:8px;padding:12px}.scr h1{font-size:34px}.scr p{font-size:14px}.list{grid-template-columns:repeat(5,1fr);width:min(720px,100%)}.list div{padding:4px;font-size:13px}.list b{font-size:24px}.btn{padding:8px 26px;min-height:48px}}
+#msg{position:fixed;top:30%;left:0;right:0;text-align:center;font-size:clamp(30px,8vw,48px);font-weight:900;color:var(--gold);-webkit-text-stroke:2px #000;paint-order:stroke fill;pointer-events:none;opacity:0;transition:opacity .3s}
+#tip{font-size:14px;opacity:.8}
+</style>
+</head>
+<body>
+<video id="v" playsinline muted></video>
+<canvas id="c"></canvas>
+<div class="hud"><span id="hp">❤️❤️❤️❤️❤️</span><span id="sc">⭐ 0</span></div>
+<div class="bar" id="bar"></div>
+<div id="msg"></div>
+
+<div class="scr" id="start">
+  <h1>手勢魔法師</h1>
+  <p>手機立起來，站遠一點讓鏡頭看到你的手。比出手勢、停一下，就會放魔法打倒小怪物！</p>
+  <div class="list" id="howto"></div>
+  <button class="btn" id="go">🪄 開始</button>
+  <p id="tip">需要允許使用相機。畫面只在手機裡辨識，不會上傳。</p>
+</div>
+<div class="scr hide" id="over">
+  <h1 id="ovt">好厲害！</h1>
+  <p id="ovs"></p>
+  <button class="btn" id="again">再玩一次</button>
+</div>
+
+<script type="module">
+{
+const SP=[
+ {k:'open',icon:'🖐️',name:'張開手',fx:'火球',cd:.6},
+ {k:'point',icon:'☝️',name:'比一',fx:'雷射',cd:0},
+ {k:'ya',icon:'✌️',name:'比 YA',fx:'閃電',cd:5},
+ {k:'fist',icon:'✊',name:'握拳',fx:'護盾',cd:7},
+ {k:'thumb',icon:'👍',name:'比讚',fx:'補血',cd:9},
+];
+const $=id=>document.getElementById(id);
+$('howto').innerHTML=SP.map(s=>`<div><b>${s.icon}</b>${s.name} → ${s.fx}</div>`).join('');
+$('bar').innerHTML=SP.map(s=>`<div class="g" id="g_${s.k}"><b>${s.icon}</b>${s.fx}<i></i></div>`).join('');
+
+const cv=$('c'),ctx=cv.getContext('2d'),vid=$('v');
+let W=0,H=0,DPR=Math.min(devicePixelRatio||1,1.5);
+const fit=()=>{W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)};
+addEventListener('resize',fit);fit();
+
+const say=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=1.1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const flash=t=>{const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(flash.t);flash.t=setTimeout(()=>m.style.opacity=0,900)};
+
+// ---------- 手部辨識 ----------
+let lm=null,detector=null;
+async function initHands(){
+  const V='0.10.14';
+  const {HandLandmarker,FilesetResolver}=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${V}/vision_bundle.mjs`);
+  const fs=await FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${V}/wasm`);
+  detector=await HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:1});
+}
+const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function classify(p){
+  const w=p[0],ext=[[8,6],[12,10],[16,14],[20,18]].map(([t,j])=>d(p[t],w)>d(p[j],w)*1.15);
+  const thumb=d(p[4],p[17])>d(p[3],p[17])*1.1 && d(p[4],p[5])>d(p[0],p[5])*.55;
+  const n=ext.filter(Boolean).length;
+  if(n===4) return 'open';
+  if(n===0 && thumb && p[4].y<p[2].y-0.05 && p[4].y<p[5].y) return 'thumb';
+  if(n===0) return 'fist';
+  if(ext[0]&&ext[1]&&!ext[2]&&!ext[3]) return 'ya';
+  if(ext[0]&&!ext[1]&&!ext[2]&&!ext[3]) return 'point';
+  return null;
+}
+// 影像座標 → 螢幕座標（object-fit:cover＋鏡像）
+function toScr(pt){
+  const vw=vid.videoWidth||1,vh=vid.videoHeight||1,s=Math.max(W/vw,H/vh);
+  const ox=(W-vw*s)/2,oy=(H-vh*s)/2;
+  return {x:W-(pt.x*vw*s+ox),y:pt.y*vh*s+oy};
+}
+
+// ---------- 遊戲狀態 ----------
+let hp,score,mobs,fx,shots,cds,shieldT,holdK,holdT,t0,last,running=false,spawnT,lvl,raf;
+const MOBC=['#7bd96b','#ff8fb1','#6cc7ff','#ffb347','#c59bff'];
+function reset(){hp=5;score=0;mobs=[];fx=[];shots=[];cds={};shieldT=0;holdK=null;holdT=0;spawnT=1;lvl=1;t0=performance.now();last=t0;hud()}
+function hud(){$('hp').textContent='❤️'.repeat(hp)+'🤍'.repeat(5-hp);$('sc').textContent='⭐ '+score}
+function spawn(){const r=26+Math.random()*12;mobs.push({x:r+Math.random()*(W-2*r),y:-r,r,hp:lvl>3&&Math.random()<.3?3:1,max:1,vy:(28+lvl*6)*(.8+Math.random()*.4),vx:(Math.random()-.5)*30,c:MOBC[Math.random()*5|0],ph:Math.random()*6,hit:0});mobs.at(-1).max=mobs.at(-1).hp}
+function boom(x,y,c,n=14){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=60+Math.random()*180;fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.6,c})}}
+function dmg(m,v){m.hp-=v;m.hit=.15;if(m.hp<=0){m.dead=1;score++;boom(m.x,m.y,m.c);hud()}}
+
+function cast(k,hand){
+  if(cds[k]>0)return;
+  const s=SP.find(z=>z.k===k);cds[k]=s.cd;
+  if(k==='open'){const tgt=mobs.filter(m=>!m.dead).sort((a,b)=>b.y-a.y)[0];shots.push({x:hand.x,y:hand.y,t:tgt,v:520});say('火球')}
+  if(k==='ya'){mobs.forEach(m=>{fx.push({bolt:1,x:m.x,y:m.y,l:.35});dmg(m,2)});flash('⚡ 閃電！');say('閃電')}
+  if(k==='fist'){shieldT=4;flash('🛡️ 護盾！');say('護盾')}
+  if(k==='thumb'){if(hp<5){hp++;hud()}flash('💚 補血');say('補血')}
+}
+
+// ---------- 主迴圈 ----------
+function loop(now){
+  const dt=Math.min((now-last)/1000,.05);last=now;
+  let hand=null,k=null,tipPt=null;
+  if(detector&&vid.readyState>=2){
+    try{const r=detector.detectForVideo(vid,now);lm=r.landmarks&&r.landmarks[0]||null}catch(e){lm=null}
+  }
+  if(lm){k=classify(lm);hand=toScr(lm[9]);tipPt=toScr(lm[8])}
+  // 手勢要停 0.25 秒才算數，避免亂放
+  if(k&&k===holdK)holdT+=dt;else{holdK=k;holdT=0}
+  const ready=holdK&&holdT>.25;
+  for(const s of SP){cds[s.k]=Math.max(0,(cds[s.k]||0)-dt);const el=$('g_'+s.k);el.classList.toggle('on',holdK===s.k);el.classList.toggle('cd',cds[s.k]>0);el.querySelector('i').style.width=(holdK===s.k?Math.min(holdT/.25,1)*100:0)+'%'}
+  if(ready&&holdK!=='point')cast(holdK,hand);
+
+  // 生怪：越久越快
+  lvl=1+(now-t0)/20000;spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.7,2.4-lvl*.25)}
+  shieldT=Math.max(0,shieldT-dt);
+  for(const m of mobs){
+    m.ph+=dt*4;m.y+=m.vy*dt;m.x+=m.vx*dt;if(m.x<m.r||m.x>W-m.r)m.vx*=-1;m.hit=Math.max(0,m.hit-dt);
+    if(m.y>H-110){if(shieldT>0){m.vy=-Math.abs(m.vy)*1.2;boom(m.x,m.y,'#9ff',6)}else if(!m.dead){m.dead=1;hp--;hud();flash('哎呀！');if(navigator.vibrate)navigator.vibrate(120)}}
+    if(m.y<-80)m.dead=1;
+  }
+  // 雷射：比一時，指尖碰到怪物就持續傷害
+  if(ready&&holdK==='point'&&tipPt){for(const m of mobs)if(!m.dead&&Math.hypot(m.x-tipPt.x,m.y-tipPt.y)<m.r+22){m.lz=(m.lz||0)+dt;if(m.lz>.25){m.lz=0;dmg(m,1)}}}
+  for(const s of shots){const t=s.t&&!s.t.dead?s.t:null;const tx=t?t.x:s.x,ty=t?t.y:-50;const a=Math.atan2(ty-s.y,tx-s.x);s.x+=Math.cos(a)*s.v*dt;s.y+=Math.sin(a)*s.v*dt;if(t&&Math.hypot(t.x-s.x,t.y-s.y)<t.r){dmg(t,1);s.dead=1}if(s.y<-40)s.dead=1;if(Math.random()<.6)fx.push({x:s.x,y:s.y,vx:(Math.random()-.5)*40,vy:40,l:.3,c:'#ff9a2e'})}
+  mobs=mobs.filter(m=>!m.dead);shots=shots.filter(s=>!s.dead);
+  for(const p of fx){p.l-=dt;if(!p.bolt){p.x+=p.vx*dt;p.y+=p.vy*dt}}fx=fx.filter(p=>p.l>0);
+
+  draw(tipPt,ready&&holdK==='point');
+  if(hp<=0){running=false;end();return}
+  raf=requestAnimationFrame(loop);
+}
+
+function draw(tip,laser){
+  ctx.clearRect(0,0,W,H);
+  // 底線（守護線）
+  ctx.strokeStyle=shieldT>0?'rgba(120,240,255,.9)':'rgba(255,210,63,.5)';ctx.lineWidth=shieldT>0?8:3;ctx.setLineDash(shieldT>0?[]:[10,10]);
+  ctx.beginPath();ctx.moveTo(0,H-110);ctx.lineTo(W,H-110);ctx.stroke();ctx.setLineDash([]);
+  // 怪物：粗描邊史萊姆
+  for(const m of mobs){const sq=1+Math.sin(m.ph)*.08;ctx.save();ctx.translate(m.x,m.y);ctx.scale(1/sq,sq);
+    ctx.fillStyle=m.hit>0?'#fff':m.c;ctx.strokeStyle='#000';ctx.lineWidth=4;
+    ctx.beginPath();ctx.arc(0,0,m.r,Math.PI,0);ctx.lineTo(m.r,m.r*.7);ctx.quadraticCurveTo(0,m.r*1.05,-m.r,m.r*.7);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.ellipse(-m.r*.4,-m.r*.45,m.r*.22,m.r*.13,-.5,0,6.28);ctx.fill();
+    ctx.fillStyle='#000';ctx.beginPath();ctx.arc(-m.r*.3,0,m.r*.12,0,6.28);ctx.arc(m.r*.3,0,m.r*.12,0,6.28);ctx.fill();
+    if(m.max>1){ctx.fillStyle='#000';ctx.fillRect(-m.r,-m.r-12,m.r*2,7);ctx.fillStyle='#ff4d6d';ctx.fillRect(-m.r+1,-m.r-11,(m.r*2-2)*m.hp/m.max,5)}
+    ctx.restore()}
+  // 火球
+  for(const s of shots){const g=ctx.createRadialGradient(s.x,s.y,2,s.x,s.y,18);g.addColorStop(0,'#fff6b0');g.addColorStop(.5,'#ff9a2e');g.addColorStop(1,'rgba(255,80,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,18,0,6.28);ctx.fill()}
+  // 粒子與閃電
+  for(const p of fx){if(p.bolt){ctx.strokeStyle=`rgba(255,250,150,${p.l/.35})`;ctx.lineWidth=5;ctx.beginPath();let x=p.x,y=0;ctx.moveTo(x,y);while(y<p.y){y+=30;x+=(Math.random()-.5)*40;ctx.lineTo(x,y)}ctx.stroke()}else{ctx.globalAlpha=Math.max(0,p.l/.6);ctx.fillStyle=p.c;ctx.fillRect(p.x-3,p.y-3,6,6);ctx.globalAlpha=1}}
+  // 手的骨架
+  if(lm){const C=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+    const P=lm.map(toScr);ctx.strokeStyle='rgba(255,210,63,.9)';ctx.lineWidth=3;ctx.beginPath();for(const[a,b]of C){ctx.moveTo(P[a].x,P[a].y);ctx.lineTo(P[b].x,P[b].y)}ctx.stroke();
+    ctx.fillStyle='#fff';for(const q of P){ctx.beginPath();ctx.arc(q.x,q.y,3.5,0,6.28);ctx.fill()}}
+  if(laser&&tip){ctx.strokeStyle='rgba(255,60,120,.85)';ctx.lineWidth=6;ctx.beginPath();ctx.arc(tip.x,tip.y,22,0,6.28);ctx.stroke();ctx.fillStyle='rgba(255,60,120,.35)';ctx.fill()}
+}
+
+function end(){cancelAnimationFrame(raf);$('ovt').textContent=score>=30?'魔法大師！':score>=15?'好厲害！':'再加油！';$('ovs').textContent=`打倒了 ${score} 隻小怪物`;$('over').classList.remove('hide');say(`打倒了${score}隻`)}
+
+async function start(){
+  $('go').disabled=true;$('go').textContent='準備中…';
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+    vid.srcObject=st;await vid.play();
+  }catch(e){$('tip').textContent='打不開相機：請在瀏覽器設定允許相機，或用 Safari／Chrome 直接開這個網址。';$('go').disabled=false;$('go').textContent='🪄 再試一次';return}
+  try{await initHands()}catch(e){$('tip').textContent='手勢辨識載入失敗，請確認網路後重新整理。';return}
+  $('start').classList.add('hide');reset();running=true;say('比出手勢，打倒小怪物');raf=requestAnimationFrame(loop);
+}
+$('go').onclick=start;
+$('again').onclick=()=>{$('over').classList.add('hide');reset();running=true;raf=requestAnimationFrame(loop)};
+}
+</script>
+</body>
+</html>
