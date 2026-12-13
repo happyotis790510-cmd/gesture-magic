@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>魔法拆房大師</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0d0820;color:#fff;font-family:"Zen Maru Gothic",system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ui{position:fixed;inset:0;pointer-events:none}
+#ui > *{pointer-events:auto}
+#cam{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:min(24vw,220px);aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#000;border:3px solid rgba(255,255,255,.85);box-shadow:0 4px 16px rgba(0,0,0,.4);display:none;pointer-events:none}
+#cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#bootErr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;background:#1b1036;font-size:18px}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="cam"><video id="camVideo" playsinline muted></video><canvas id="camCanvas"></canvas></div>
+<div id="ui"></div>
+<div id="bootErr"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

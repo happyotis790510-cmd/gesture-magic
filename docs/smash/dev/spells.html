@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>spells.js 測試</title>
+<!-- 把 spells.js 的 './buildings.js' 等（解析後是 /js/xxx.js）導到 dev/stubs/ 假模組 -->
+<script type="importmap">{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "../js/buildings.js":"./stubs/buildings.js",
+  "../js/vfx.js":"./stubs/vfx.js",
+  "../js/input.js":"./stubs/input.js",
+  "../js/hand.js":"./stubs/hand.js"
+}}</script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,sans-serif}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%}
+#tip{position:fixed;top:14px;left:50%;transform:translateX(-50%);color:#fff;font-size:30px;font-weight:900;text-shadow:0 2px 6px #000}
+#out{position:fixed;right:8px;bottom:8px;max-width:55%;max-height:75%;overflow:auto;background:rgba(0,0,0,.65);color:#cfc;font:11px/1.35 monospace;white-space:pre-wrap;padding:6px;border-radius:6px}
+#hud{position:fixed;left:8px;top:8px;color:#fff;font:14px monospace;text-shadow:0 1px 3px #000}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="tip"></div><div id="hud"></div><pre id="out"></pre>
+<script type="module" src="./spells_test.js"></script>
+</body>
+</html>

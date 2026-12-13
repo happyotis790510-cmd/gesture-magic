@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>B 建築與破壞 預覽</title>
+<script type="importmap">{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#9fd3ff;font-family:system-ui,sans-serif}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;left:8px;top:6px;color:#123;font:12px/1.35 monospace;background:rgba(255,255,255,.65);padding:4px 7px;border-radius:6px;white-space:pre}
+#btns{position:fixed;right:8px;top:6px;display:flex;gap:6px}
+#btns button{font-size:14px;padding:6px 10px;border-radius:8px;border:0;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="hud"></div>
+<div id="btns"><button id="bReset">重建</button><button id="bBoom">炸塔</button><button id="bGrab">抓塔</button><button id="bHole">黑洞</button></div>
+<script type="module">
+import { THREE, renderer, scene, camera, CAM_HOME, bus, rayFromScreen } from '../js/core.js';
+import * as B from '../js/buildings.js';
+
+const q = new URLSearchParams(location.search);
+const demo = q.get('demo');
+
+scene.background = new THREE.Color('#a9d8ff');
+scene.fog = new THREE.Fog('#cfe8ff', 70, 220);
+scene.add(new THREE.HemisphereLight('#d6ecff', '#7fae55', 1.1));
+const sun = new THREE.DirectionalLight('#fff0d2', 2.0);
+sun.position.set(35, 55, 25);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 200 });
+sun.target.position.set(0, 0, -50);
+scene.add(sun, sun.target);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color: '#8fd06a' }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+scene.add(ground);
+
+// 鏡頭：?cam=x,y,z&look=x,y,z
+const camPos = q.get('cam') ? q.get('cam').split(',').map(Number) : [CAM_HOME.x, CAM_HOME.y, CAM_HOME.z];
+const look = q.get('look') ? q.get('look').split(',').map(Number) : [0, 3, -50];
+camera.position.set(...camPos); camera.lookAt(...look);
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+let breaks = 0, destroyed = 0;
+bus.on('chunk:break', d => { breaks += d.count; });
+bus.on('building:destroyed', () => destroyed++);
+bus.on('shake', () => {});
+
+function build() { B.makeVillage(B.demoLayout()); }
+build();
+const blds = () => B.getBuildings();
+const tower = () => blds().find(b => b.type === 'tower');
+const typeOf = t => blds().find(b => b.type === t);
+
+function boomTower() {
+  const t = tower();
+  B.damageSphere(new THREE.Vector3(t.center.x + 2.2, 7.5, t.center.z + 2.4), 4.6, 16);
+}
+function boomHouse() {
+  const h = blds().filter(b => b.type === 'house')[1];
+  B.damageSphere(new THREE.Vector3(h.center.x, 2.0, h.center.z + 2.5), 6, 18, { fire: true });
+}
+let handle = null, grabT = 0;
+function grabTower() {
+  const t = tower();
+  const origin = camera.position.clone();
+  const dir = new THREE.Vector3(t.center.x, 12, t.center.z + 3.6).sub(origin).normalize();
+  handle = B.grab(origin, dir, 3.6);
+  grabT = 0;
+}
+let hole = null, holeT = 0;
+
+document.getElementById('bReset').onclick = build;
+document.getElementById('bBoom').onclick = boomTower;
+document.getElementById('bGrab').onclick = grabTower;
+document.getElementById('bHole').onclick = () => { hole = new THREE.Vector3(0, 5, -45); holeT = 0; };
+
+// 點畫面：一般小爆炸
+renderer.domElement.addEventListener('pointerdown', e => {
+  const r = rayFromScreen(e.clientX / innerWidth, e.clientY / innerHeight);
+  const h = B.raycast(r.origin, r.dir);
+  B.damageSphere(h.point, 3.5, 14);
+});
+
+const timers = [];
+if (demo === 'boom') { timers.push([1.0, boomTower], [2.0, boomHouse]); }
+if (demo === 'grab') { timers.push([1.0, grabTower]); }
+if (demo === 'hole') { timers.push([0.5, boomTower], [1.2, () => { hole = new THREE.Vector3(-2, 6, -40); holeT = 0; }]); }
+if (demo === 'mill') { timers.push([1.0, () => { const m = typeOf('windmill'); B.damageSphere(new THREE.Vector3(m.center.x, 9, m.center.z + 2), 3, 14); }]); }
+if (demo === 'stress') { timers.push([0.5, () => { for (const b of blds()) B.damageSphere(new THREE.Vector3(b.center.x, 2, b.center.z), 14, 18); }]); }
+
+let t = 0, last = performance.now(), upd = 0, frames = 0, fpsAcc = 0, fps = 0, maxDyn = 0;
+const target = new THREE.Vector3();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  t += dt;
+  for (let k = timers.length - 1; k >= 0; k--) if (t >= timers[k][0]) { timers[k][1](); timers.splice(k, 1); }
+  if (handle && handle.alive) {
+    grabT += dt;
+    const tw = tower();
+    target.set(tw.center.x + Math.sin(grabT * 1.5) * 3, 13 + grabT * 2.2, tw.center.z + 4);
+    handle.moveTo(target, dt);
+    if (grabT > 1.8) { handle.throw(new THREE.Vector3(14, 3, 6)); }
+  }
+  if (hole) { holeT += dt; B.pullDebris(hole, 1, dt, 25); if (holeT > 2.5) { B.damageSphere(hole, 16, 22); hole = null; } }
+  const t0 = performance.now();
+  B.update(dt);
+  const u = performance.now() - t0;
+  upd = upd * 0.9 + u * 0.1;
+  renderer.render(scene, camera);
+  frames++; fpsAcc += dt; if (fpsAcc > 0.5) { fps = frames / fpsAcc; frames = 0; fpsAcc = 0; }
+  const s = B.stats();
+  maxDyn = Math.max(maxDyn, s.dynamic);
+  document.getElementById('hud').textContent =
+    `碎塊 ${s.total}  靜態 ${s.static}  飛散 ${s.dynamic}(max ${maxDyn})  整截 ${s.grouped}\n` +
+    `update ${upd.toFixed(2)}ms  fps ${fps.toFixed(0)}  破壞率 ${(B.destructionRatio() * 100).toFixed(0)}%  倒塌 ${destroyed}`;
+}
+requestAnimationFrame(frame);
+window.__B = B; window.__stats = () => ({ ...B.stats(), upd, maxDyn, breaks, destroyed });
+</script>
+</body>
+</html>

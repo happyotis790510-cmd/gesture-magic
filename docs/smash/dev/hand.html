@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>D 預覽：手勢與 3D 手</title>
+<script type="importmap">{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0d0820;color:#fff;font-family:system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#cam{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:min(24vw,220px);aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#000;border:3px solid rgba(255,255,255,.85);box-shadow:0 4px 16px rgba(0,0,0,.4);display:none;pointer-events:none}
+#cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#info{position:fixed;left:10px;top:8px;font-size:15px;background:rgba(0,0,0,.45);padding:6px 10px;border-radius:10px;line-height:1.5}
+#bar{position:fixed;right:10px;top:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}
+#bar button{font-size:20px;padding:4px 10px;border-radius:10px;border:0;background:rgba(255,255,255,.85)}
+#cross{position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border:3px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 0 6px #000}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="cam"><video id="camVideo" playsinline muted></video><canvas id="camCanvas"></canvas></div>
+<div id="cross"></div>
+<div id="info">載入中…</div>
+<div id="bar">
+  <button data-p="open">🖐️</button><button data-p="fist">✊</button><button data-p="point">☝️</button>
+  <button data-p="pinch">🤏</button><button data-p="ya">✌️</button><button data-p="none">👆觸控</button>
+  <button id="camBtn">📷</button>
+</div>
+<script type="module">
+import { THREE, renderer, scene, camera, CFG, _setViewport } from '../js/core.js';
+import { HAND, update, makeFakeHand, classify, attachTouch, setTouchGesture, drawPreview, initCamera } from '../js/input.js';
+import { createHandRig, updateHandRig, setSleeveColor } from '../js/hand.js';
+
+const qs = new URLSearchParams(location.search);
+// 簡單場景：天空、地面、幾棟方塊屋
+scene.background = new THREE.Color(0x9fd3ff);
+scene.fog = new THREE.Fog(0xbfe3ff, 40, 160);
+scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x6a9a4a, 1.2));
+const sun = new THREE.DirectionalLight(0xfff0d0, 2.2); sun.position.set(-20, 30, 10); scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshToonMaterial({ color: 0x79c25a }));
+ground.rotation.x = -Math.PI / 2; scene.add(ground);
+const boxMat = new THREE.MeshToonMaterial({ color: 0xc9b89a }), roofMat = new THREE.MeshToonMaterial({ color: 0xc8553d });
+for (let i = 0; i < 7; i++) {
+  const x = -30 + i * 10, z = -40 - (i % 3) * 12, h = 5 + (i % 3) * 3;
+  const b = new THREE.Mesh(new THREE.BoxGeometry(6, h, 6), boxMat); b.position.set(x, h / 2, z); scene.add(b);
+  const r = new THREE.Mesh(new THREE.ConeGeometry(5, 3, 4), roofMat); r.position.set(x, h + 1.5, z); r.rotation.y = Math.PI / 4; scene.add(r);
+}
+
+function resize() {
+  const w = innerWidth, h = innerHeight; _setViewport(w, h);
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 75 : 60; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+createHandRig();
+attachTouch(document.getElementById('gl'));
+if (qs.get('sleeve')) setSleeveColor('#' + qs.get('sleeve'));
+const camEl = document.getElementById('cam');
+
+function setPose(p) {
+  if (!p || p === 'none') { HAND.fake(null); setTouchGesture(null); camEl.style.display = 'none'; return; }
+  HAND.fake(makeFakeHand(p));
+  camEl.style.display = 'block';
+}
+setPose(qs.get('pose'));
+if (qs.get('aim')) { const [x, y] = qs.get('aim').split(',').map(Number); HAND.aim.x = x; HAND.aim.y = y; }
+document.querySelectorAll('#bar [data-p]').forEach(b => b.onclick = () => setPose(b.dataset.p));
+document.getElementById('camBtn').onclick = async () => {
+  HAND.fake(null);
+  try { await initCamera((p, m) => info.textContent = m); } catch (e) { info.textContent = '鏡頭失敗：' + e.message; }
+};
+// 觸控模式鍵盤切手型：1~5
+addEventListener('keydown', e => { const g = { 1: 'open', 2: 'fist', 3: 'point', 4: 'pinch', 5: 'ya' }[e.key]; if (g) { HAND.fake(null); setTouchGesture(g); } });
+
+// 合成手型自我檢查
+const check = {};
+for (const g of ['open', 'fist', 'point', 'pinch', 'ya']) check[g] = classify(makeFakeHand(g));
+console.log('[hand dev] classify(makeFakeHand)', JSON.stringify(check));
+window.__dev = { HAND, classify, makeFakeHand, check };
+
+const info = document.getElementById('info'), cross = document.getElementById('cross');
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min((now - last) / 1000, .05); last = now;
+  update(dt);
+  updateHandRig(dt);
+  camera.lookAt((HAND.aim.x - .5) * 10, 3 - (HAND.aim.y - .5) * 6, -50);
+  renderer.render(scene, camera);
+  drawPreview(document.getElementById('camCanvas'));
+  cross.style.left = HAND.aim.x * innerWidth + 'px'; cross.style.top = HAND.aim.y * innerHeight + 'px';
+  info.textContent = `模式 ${HAND.mode}｜raw ${HAND.raw}｜手勢 ${HAND.gesture}｜捏 ${HAND.pinchAmt.toFixed(2)}`;
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

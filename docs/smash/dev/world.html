@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>world 預覽</title>
+<script type="importmap">{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:system-ui,sans-serif}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#bar{position:fixed;top:8px;right:8px;display:flex;gap:6px;z-index:2}
+#bar button{font-size:15px;padding:6px 12px;border-radius:10px;border:0;background:rgba(255,255,255,.85)}
+#info{position:fixed;left:8px;bottom:8px;color:#fff;font:12px monospace;text-shadow:0 1px 2px #000;z-index:2}
+body.shot #bar, body.shot #info{display:none}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="bar"><button data-t="day">白天</button><button data-t="dusk">黃昏</button><button data-t="night">夜晚</button><button id="q">品質</button></div>
+<div id="info"></div>
+<script type="module">
+import { THREE, renderer, scene, camera, CAM_HOME, CFG, _setViewport } from '../js/core.js';
+import * as world from '../js/world.js';
+const qs = new URLSearchParams(location.search);
+if (qs.get('q')) CFG.quality = qs.get('q');
+if (qs.has('shot')) document.body.classList.add('shot');
+const look = new THREE.Vector3(0, 3, -50);
+if (qs.get('look')) { const [x, y, z] = qs.get('look').split(',').map(Number); look.set(x, y, z); }
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  _setViewport(w, h); renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.fov = w < h ? 75 : 60; camera.updateProjectionMatrix();
+  world.resize(w, h);
+}
+addEventListener('resize', resize);
+resize();
+world.buildWorld(qs.get('theme') || 'day');
+// 放幾個灰色方塊當作建築佔位，檢查比例與陰影
+const ph = new THREE.Group(); scene.add(ph);
+if (qs.has('blocks')) {
+  const m = new THREE.MeshToonMaterial({ color: '#c9c2b5', gradientMap: world.getToonGradient() });
+  for (const [x, z, h] of [[-20,-40,10],[0,-55,16],[18,-35,7],[30,-70,12],[-35,-75,8],[8,-25,5]]) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(5, h, 5), m); b.position.set(x, h/2, z); b.castShadow = b.receiveShadow = true; ph.add(b);
+  }
+}
+document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => world.buildWorld(b.dataset.t));
+document.getElementById('q').onclick = () => { CFG.quality = CFG.quality === 'low' ? 'high' : 'low'; };
+let last = performance.now(), t = 0, fps = 60;
+const info = document.getElementById('info');
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min((now - last) / 1000, 0.05); last = now; t += dt;
+  fps += (1 / Math.max(dt, 1e-3) - fps) * 0.05;
+  camera.position.set(CAM_HOME.x + Math.sin(t * 0.5) * 0.12, CAM_HOME.y + Math.sin(t * 0.8) * 0.06, CAM_HOME.z);
+  camera.lookAt(look);
+  world.updateWorld(dt, t);
+  world.render(dt);
+  if ((t * 4 | 0) !== ((t - dt) * 4 | 0)) info.textContent = `${world.getTheme()} q=${CFG.quality} fps=${fps.toFixed(0)} calls=${renderer.info.render.calls} tris=${renderer.info.render.triangles} geo=${renderer.info.memory.geometries}`;
+}
+requestAnimationFrame(frame);
+window.__w = { world, renderer, scene, CFG };
+</script>
+</body>
+</html>
