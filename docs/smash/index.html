@@ -17,14 +17,15 @@ html,body{height:100%;background:#0d0820;color:#fff;font-family:"Zen Maru Gothic
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ui{position:fixed;inset:0;pointer-events:none}
 #ui > *{pointer-events:auto}
-#cam{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:min(24vw,220px);aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#000;border:3px solid rgba(255,255,255,.85);box-shadow:0 4px 16px rgba(0,0,0,.4);display:none;pointer-events:none}
+#cam{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:min(24vw,220px);aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#000;border:3px solid rgba(255,255,255,.85);box-shadow:0 4px 16px rgba(0,0,0,.4);display:none;pointer-events:auto;touch-action:none;cursor:move;z-index:5}
+#camGrip{position:absolute;right:0;top:0;width:34px;height:34px;border-bottom-left-radius:12px;background:rgba(255,255,255,.88);color:#333;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:nesw-resize;touch-action:none;z-index:2}
 #cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 #bootErr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;background:#1b1036;font-size:18px}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
-<div id="cam"><video id="camVideo" playsinline muted></video><canvas id="camCanvas"></canvas></div>
+<div id="cam"><video id="camVideo" playsinline muted></video><canvas id="camCanvas"></canvas><div id="camGrip" title="拖曳調整大小">⤢</div></div>
 <div id="ui"></div>
 <div id="bootErr"></div>
 <script type="module" src="js/main.js"></script>

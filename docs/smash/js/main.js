@@ -58,11 +58,47 @@ export function step(dt) {
   world.render(dt);
 }
 
+// 鏡頭小窗：拖右上角拉把縮放、拖小窗移動、雙擊恢復；大小位置存在這台裝置
+function setupCamWindow() {
+  const cam = document.getElementById('cam'), grip = document.getElementById('camGrip');
+  if (!cam || !grip) return;
+  const KEY = 'smash_cam_box';
+  const root = document.documentElement;
+  const sync = () => root.style.setProperty('--camH', cam.getBoundingClientRect().height + 'px');
+  const apply = b => {
+    if (!b) { cam.style.width = ''; cam.style.left = ''; cam.style.bottom = ''; sync(); return; }
+    const w = Math.max(90, Math.min(b.w, innerWidth * 0.7, (innerHeight - 20) * 4 / 3));
+    cam.style.width = w + 'px';
+    cam.style.left = Math.max(0, Math.min(b.x, innerWidth - w)) + 'px';
+    cam.style.bottom = Math.max(0, Math.min(b.y, innerHeight - w * 0.75)) + 'px';
+    sync();
+  };
+  let box = null; try { box = JSON.parse(localStorage.getItem(KEY)); } catch (e) { box = null; }
+  apply(box);
+  const cur = () => { const r = cam.getBoundingClientRect(); return { w: r.width, x: r.left, y: innerHeight - r.bottom }; };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cur())); } catch (e) { /* */ } };
+  let drag = null;
+  const start = (e, kind) => { e.preventDefault(); e.stopPropagation(); drag = { kind, sx: e.clientX, sy: e.clientY, b: cur(), id: e.pointerId }; (kind === 'size' ? grip : cam).setPointerCapture?.(e.pointerId); };
+  grip.addEventListener('pointerdown', e => start(e, 'size'));
+  cam.addEventListener('pointerdown', e => { if (e.target !== grip) start(e, 'move'); });
+  addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (drag.kind === 'size') apply({ w: drag.b.w + Math.max(dx, -dy * 4 / 3), x: drag.b.x, y: drag.b.y });
+    else apply({ w: drag.b.w, x: drag.b.x + dx, y: drag.b.y - dy });
+  });
+  addEventListener('pointerup', e => { if (drag && e.pointerId === drag.id) { drag = null; save(); } });
+  cam.addEventListener('dblclick', () => { try { localStorage.removeItem(KEY); } catch (e) { /* */ } apply(null); });
+  addEventListener('resize', () => { if (cam.style.width) apply(cur()); else sync(); });
+  sync();
+}
+
 function boot() {
   resize();
   world.buildWorld('day');
   hand.createHandRig();
   input.attachTouch(document.getElementById('gl'));
+  setupCamWindow();
   audio.init?.();
   ui.init?.();
   game.showTitle();

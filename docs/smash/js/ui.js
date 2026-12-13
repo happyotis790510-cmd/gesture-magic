@@ -123,7 +123,7 @@ const CSS = `
 #gRet::before,#gRet::after{content:"";position:absolute;left:50%;top:50%;background:#fff;border-radius:2px;box-shadow:0 0 3px rgba(0,0,0,.4)}
 #gRet::before{width:4px;height:14px;margin:-7px -2px}#gRet::after{width:14px;height:4px;margin:-2px -7px}
 #gRet.charge{box-shadow:0 0 0 4px var(--gold),0 0 22px 6px rgba(255,190,60,.8)}
-#gHandHint{position:absolute;left:var(--sl);bottom:calc(var(--sb) + min(18vw,165px) + 8px);font-size:15px;padding:4px 12px;border-radius:14px;background:rgba(24,18,56,.6);text-shadow:var(--tsh)}
+#gHandHint{position:absolute;left:var(--sl);bottom:calc(var(--sb) + var(--camH, min(18vw,165px)) + 8px);font-size:15px;padding:4px 12px;border-radius:14px;background:rgba(24,18,56,.6);text-shadow:var(--tsh)}
 #gPops{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .gpop{position:absolute;transform:translate(-50%,-50%);font-size:clamp(34px,7vw,64px);white-space:nowrap;animation:gpop 1.1s cubic-bezier(.2,1.6,.4,1) forwards;
  background:linear-gradient(180deg,#fff,#ffe36a 55%,#ffab2e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(140,60,0,.5)) drop-shadow(0 6px 12px rgba(0,0,0,.35))}
@@ -134,11 +134,11 @@ const CSS = `
 #gBanner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);padding:14px 34px;text-align:center;animation:gin .4s cubic-bezier(.2,1.5,.4,1)}
 #gBanner .t{font-size:clamp(28px,5vw,44px)}#gBanner .s{font-size:clamp(18px,3vw,24px);margin-top:4px;opacity:.95}
 @keyframes gin{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
-#gTut{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:max-content;max-width:92vw;padding:12px 28px 14px;display:flex;align-items:center;gap:22px;animation:gin .45s cubic-bezier(.2,1.5,.4,1)}
-#gTut .big{font-size:clamp(56px,11vw,92px);line-height:1;filter:drop-shadow(0 6px 12px rgba(0,0,0,.35))}
-#gTut .arrow{font-size:34px;opacity:.85}
-#gTut .txt{text-align:left;width:min(40vw,340px)}
-#gTut .txt b{display:block;font-size:clamp(30px,5vw,44px)}#gTut .txt span{font-size:clamp(17px,2.6vw,22px);line-height:1.35}
+#gTut{position:absolute;left:50%;top:calc(var(--st) + 100px);transform:translateX(-50%);width:max-content;max-width:min(560px,70vw);padding:5px 16px 6px;display:flex;align-items:center;gap:10px;pointer-events:none;animation:gin .35s cubic-bezier(.2,1.5,.4,1)}
+#gTut .big{font-size:clamp(26px,4vw,36px);line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+#gTut .arrow{font-size:18px;opacity:.85}
+#gTut .txt{text-align:left;width:auto;max-width:min(380px,46vw)}
+#gTut .txt b{display:block;font-size:clamp(17px,2.4vw,22px)}#gTut .txt span{font-size:clamp(12px,1.7vw,15px);line-height:1.3}
 #gTut.mini{display:none}
 #gStep{position:absolute;left:var(--sl);top:calc(var(--st) + 66px);font-size:15px;padding:4px 12px;border-radius:14px;background:rgba(24,18,56,.55);text-shadow:var(--tsh);display:flex;gap:4px;align-items:center}
 #gStep i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3);display:inline-block}
@@ -203,7 +203,7 @@ const CSS = `
  .gchip{font-size:18px;min-width:60px;padding:4px 8px}#gPauseBtn{width:40px;height:40px;font-size:17px}
  .gthemes{flex-direction:column;align-items:center}.gtheme{width:100%}
  #gParent .gpanel{grid-template-columns:1fr}
- #gTut{flex-direction:column;gap:6px;text-align:center}#gTut .txt{text-align:center;width:auto;max-width:80vw}
+ #gTut{top:calc(var(--st) + 196px);max-width:88vw}#gTut .txt{max-width:60vw}
  #gTouch button{width:66px;height:66px;font-size:30px}
 }
 `;
@@ -458,7 +458,7 @@ function onTutStep(d) {
   card.innerHTML = `<div class="big">${sp.hand}</div><div class="arrow">➜</div><div class="big">${sp.icon}</div>
     <div class="txt"><b>${sp.name}</b><span>${d.text}</span></div>`;
   card.classList.remove('hide'); card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
-  clearTimeout(S.tutTimer); S.tutTimer = setTimeout(() => card.classList.add('hide'), 3600);
+  clearTimeout(S.tutTimer); S.tutTimer = setTimeout(() => card.classList.add('hide'), 3000);
   const stp = $('gStep'); stp.classList.remove('hide');
   stp.innerHTML = `🎓 ${n + 1}/${d.steps} ` + Array.from({ length: d.steps }, (_, i) => `<i class="${i < n ? 'd' : i === n ? 'c' : ''}"></i>`).join('');
   say(`第${n + 1}招，${sp.name}！${d.text}`, { force: true });

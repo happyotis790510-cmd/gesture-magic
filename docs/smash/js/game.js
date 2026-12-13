@@ -204,7 +204,7 @@ function ratioNow() {
 
 /* ---------- 教學步驟 ---------- */
 function tutStep(n) {
-  const T = GAME.tutorial; T.step = n; T.casts = 0; T.startRatio = ratioNow(); tutHold = 0;
+  const T = GAME.tutorial; T.step = n; T.casts = 0; T.t = 0; T.startRatio = ratioNow(); tutHold = 0;
   const sp = spellList()[n];
   if (GAME.mode === 'touch') { try { M.spells.touchSelect?.(sp.k); } catch (e) { /* */ } }
   if (n === 4) fillUlt();
@@ -218,18 +218,23 @@ function updateTutorial(dt, r) {
   const T = GAME.tutorial;
   if (T.step < 0) { tutStep(0); return; }
   if (T.step === 4) fillUlt();
-  // 村莊拆得差不多了就重建，讓後面的招式有東西拆
-  if (r > 0.85 && T.step < 4) { try { M.buildings.makeVillage?.(LEVELS[0].layout); } catch (e) { /* */ } T.startRatio = 0; return; }
+  T.t = (T.t || 0) + dt;
+  // 房子幾乎拆光了 → 直接過關（不要重建、不要卡住）
+  if (r >= 0.85) { tutDone(); return; }
   const gained = r - T.startRatio;
-  const need = T.step === 4 ? 0.12 : 0.06;
-  const cur = M.spells?.SPELL_STATE?.current;
-  const right = !cur || cur === spellList()[T.step].k;
-  if ((gained >= need && (T.casts > 0 || right)) || (T.casts >= 3 && gained > 0.01)) tutHold += dt; else tutHold = 0;
+  // 寬鬆規則：這一步的招式成功放出一次，或用任何招拆掉一點，或這一步超過 25 秒，都算過
+  const ok = T.casts > 0 || gained >= 0.04 || T.t > 25;
+  if (ok) tutHold += dt; else tutHold = 0;
   if (tutHold > 0.6) {
     bus.emit('tutorial:done-step', { step: T.step });
     if (T.step < 4) tutStep(T.step + 1);
-    else { T.step = 5; GAME.phase = 'bonus'; phaseT = 0; goalReachedLeft = 0; bus.emit('game:bonus', { tutorial: true }); }
+    else tutDone();
   }
+}
+function tutDone() {
+  const T = GAME.tutorial; if (!T || T.step === 5) return;
+  T.step = 5; GAME.phase = 'bonus'; phaseT = 0; goalReachedLeft = 0;
+  bus.emit('game:bonus', { tutorial: true });
 }
 
 /* ---------- 每幀 ---------- */
