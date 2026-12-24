@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>偷蛋小英雄</title>
+<meta name="apple-mobile-web-app-title" content="偷蛋小英雄">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<script>
+// 桌面圖示會記住網址後面的 #go：從桌面點進來直接開遊戲；第一次用瀏覽器開才顯示安裝說明
+const GAME='https://claude.ai/artifact/HLQ8YEpxdBTuqSbgYhGQj1';
+if(location.hash==='#go'||navigator.standalone)location.replace(GAME);
+else history.replaceState(null,'','#go');
+</script>
+<style>
+body{margin:0;min-height:100vh;box-sizing:border-box;padding:max(40px,env(safe-area-inset-top)) 24px 40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;background:#101a2c;color:#fff;font-family:system-ui,-apple-system,"PingFang TC",sans-serif;font-size:18px;line-height:1.7}
+img{width:160px;height:160px;border-radius:36px;box-shadow:0 10px 30px #0008}
+h1{margin:0;font-size:30px}ol{margin:0;padding-left:1.3em;text-align:left}
+a{display:block;padding:14px 40px;border-radius:16px;background:#ffc24a;color:#2a1500;font-weight:700;font-size:20px;text-decoration:none}
+</style>
+</head>
+<body>
+<img src="icon-512.png" alt="">
+<h1>偷蛋小英雄</h1>
+<ol><li>按瀏覽器的「分享」</li><li>選「加入主畫面」</li><li>按「加入」就完成</li></ol>
+<a href="https://claude.ai/artifact/HLQ8YEpxdBTuqSbgYhGQj1">直接開始玩</a>
+</body>
+</html>
