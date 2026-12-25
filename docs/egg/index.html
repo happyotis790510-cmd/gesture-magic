@@ -731,6 +731,8 @@ textarea,.pin{width:100%;font:16px monospace;border:3px solid var(--ink);border-
 /* R25 後台：玩家數值 */
 #mPl .row{margin:8px 0}#mPl .row label{min-width:4.6em}.pln{font:900 20px var(--font);letter-spacing:0;width:130px;max-width:130px;text-align:right;user-select:text;-webkit-user-select:text}.plu{font:900 18px var(--font);border:3px solid var(--ink);border-radius:12px;padding:8px 6px;background:#fff;color:var(--ink)}.plv{font-size:16px;color:#1e8a3a}.plv.bad{color:#d22}.plq{display:flex;gap:8px}#mPl .row b{min-width:3.6em}
 #mPl .plb{--c:#45a8ff;width:auto;margin:0;padding:8px 14px;font-size:17px;flex:none}#mPl .row input[type=range]{min-width:60px}#plF{display:flex;flex:none;align-items:center;gap:12px;border-top:4px dashed #e2c58c;padding:8px 14px 10px}@media (orientation:portrait){#mPl .row{gap:7px}#mPl .row label{min-width:4.2em;font-size:15px}#mPl .row b{min-width:2.9em;font-size:15px}#mPl .plb{padding:7px 10px}.plq{flex:1 1 100%}}#plF .tb{width:auto;margin:0;padding:10px 30px;font-size:20px}#plMsg{font-weight:900;font-size:16px}
+#logo[data-ok]~#lTitle{display:none}
+.faj{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}.faj button{flex:none;border:3px solid var(--ink);border-radius:99px;background:#fff3c4;color:var(--ink);font:900 15px var(--font);padding:7px 12px;cursor:pointer}.fsr{scroll-margin-top:8px}
 #who{overflow:auto;justify-content:safe center;padding:12px 10px}#who .ws{gap:clamp(10px,2vw,22px);flex-wrap:wrap;justify-content:center}#who button[data-r]{padding:8px 12px 8px;border-radius:26px}#who canvas{width:min(17vw,30vh,150px);height:min(17vw,30vh,150px)}
 #who .wn{font-size:21px;font-weight:900;color:var(--ink);line-height:28px}.wnin{width:110px;font:900 18px var(--font);text-align:center;border:3px solid var(--ink);border-radius:10px;height:32px;padding:0 4px;user-select:text;-webkit-user-select:text}#who.edit button[data-r]{outline:5px dashed #fff;outline-offset:7px}
 #who .wedit{display:block;flex:none;width:auto;--c:#ffb21f;font-size:17px;padding:8px 18px;border-radius:18px;background:linear-gradient(#ffd45e,#ffb21f)}.whint2{margin:0;max-width:620px;padding:0 14px;color:#fff;font-weight:900;font-size:14px;line-height:1.5;text-align:center;text-shadow:0 1px 3px #1c5a28}
@@ -837,9 +839,9 @@ window.__LP={n:14,d:0,shown:0,u(){const f=Math.min(1,this.d/Math.max(1,this.n));
 </div><div id="hFxOv"><div class="fxflash"></div><div class="fxrays"></div><canvas id="hFxCv"></canvas><div class="fxttl"><div class="fxtier"></div><div class="fxname"></div><div class="fxsub"></div></div></div></div>
 <div id="rot"><div class="rotwrap"><svg class="rotarr" viewBox="0 0 240 240" aria-hidden="true"><path d="M29 67A105 105 0 0 1 211 67" fill="none" stroke="#4a2a12" stroke-width="20" stroke-linecap="round"/><path d="M29 67A105 105 0 0 1 211 67" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M29 67A105 105 0 0 1 211 67" fill="none" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/><path d="M20 84L48 66L18 50Z" fill="#ffd23f" stroke="#4a2a12" stroke-width="5" stroke-linejoin="round"/></svg><div class="phone"><div class="scr"><img src="art/logo.png" alt=""><span class="egg"></span></div></div></div><span class="lt" data-t="把手機轉橫的玩更好玩"><i>把手機轉橫的玩更好玩</i></span><button class="tb" id="rotOk" style="--c:#ffb21f">直的玩也可以</button></div>
 
-<div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:30;font-size:28px;font-weight:900" class="out"><img id="logo" src="art/logo.png" alt="偷蛋小英雄" style="width:60vw;max-width:560px;max-height:55vh;object-fit:contain;display:none" onload="this.style.display='block';document.getElementById('lTitle').hidden=true;__LP.done()" onerror="this.remove();__LP.done()"><div id="lTitle">偷蛋小英雄</div><div class="lwrap"><div class="lbar"><i id="lFill"></i></div><span class="legg" id="lEgg"></span></div><div id="lTxt"><span>載入中…</span><span id="lPct">0%</span></div></div>
+<div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:30;font-size:28px;font-weight:900" class="out"><img id="logo" src="art/logo.png" alt="偷蛋小英雄" style="width:60vw;max-width:560px;max-height:55vh;object-fit:contain;display:none" onload="this.style.display='block';this.dataset.ok=1;__LP.done()" onerror="this.remove();__LP.done()"><div id="lTitle">偷蛋小英雄</div><div class="lwrap"><div class="lbar"><i id="lFill"></i></div><span class="legg" id="lEgg"></span></div><div id="lTxt"><span>載入中…</span><span id="lPct">0%</span></div></div>
 <script src="js/three.min.js?v=eb854986"></script><script>__LP.done()</script>
-<script src="js/core.js?v=1724b87c"></script><script>__LP.done()</script>
+<script src="js/core.js?v=b24ed161"></script><script>__LP.done()</script>
 <script src="js/world.js?v=c3b7eb58"></script><script>__LP.done()</script>
 <script src="js/actors.js?v=2fd915fe"></script><script>__LP.done()</script>
 <script src="js/items.js?v=a4d2f37c"></script><script>__LP.done()</script>
@@ -853,10 +855,20 @@ window.__LP={n:14,d:0,shown:0,u(){const f=Math.min(1,this.d/Math.max(1,this.n));
 <script src="js/fx3.js?v=81fba9db"></script>
 <script src="js/fx4.js?v=052963a8"></script>
 <script src="js/fx5.js?v=179fb6e3"></script>
-<script src="js/fx6.js?v=f73ef89d"></script><script>__LP.done()</script>
+<script src="js/fx6.js?v=f73ef89d"></script>
+<script src="js/fx7.js?v=c1aec7f5"></script>
+<script src="js/fx8.js?v=4c7dd3df"></script>
+<script src="js/fx9.js?v=d492b1cb"></script>
+<script src="js/fx10.js?v=db248d31"></script>
+<script src="js/fx11.js?v=6ebb9dfb"></script>
+<script src="js/fx12.js?v=2d40cf94"></script>
+<script src="js/fx13.js?v=a7116163"></script>
+<script src="js/fx14.js?v=6d57bc09"></script>
+<script src="js/fx15.js?v=bdb31c87"></script>
+<script src="js/fx16.js?v=ebe74fe9"></script><script>__LP.done()</script>
 <script src="js/ui.js?v=b6683337"></script><script>__LP.done()</script>
 <script src="js/xmas.js?v=9073fb55"></script><script>__LP.done()</script>
-<script src="js/fxadm.js?v=00b585b6"></script>
+<script src="js/fxadm.js?v=10293b72"></script>
 <script src="js/pladm.js?v=de6aeeba"></script>
 <script src="js/chap.js?v=e65ef63e"></script>
 <script src="js/net.js?v=b3ed5292"></script>
