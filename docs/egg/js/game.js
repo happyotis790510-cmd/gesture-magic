@@ -459,7 +459,11 @@ function bindInput(){const stage=$('stage');const unlock=()=>{try{U.unlockAudio(
  const ab=$('act');if(ab)ab.addEventListener('pointerdown',e=>{e.preventDefault();unlock();act()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){joy=null;pinch=null;touches.clear()}else lastT=performance.now()});
  const first=()=>{removeEventListener('pointerdown',first,true);if(S().tut===0&&SE.roleOK)U.say('往右走，去森林偷一顆蛋！')};addEventListener('pointerdown',first,true)}
-function resize(){CW=innerWidth;CH=innerHeight;DPR=prIdx<0?Math.min(1.5,devicePixelRatio||1):Math.min(prMax(),PR_STEPS[prIdx]);
+/* R26：iPhone 從桌面圖示打開時，轉向那一刻 innerWidth 可能還是舊的，之後也不再通知。
+   改量鋪滿畫面的 #stage，並持續核對，尺寸不對就馬上重設 */
+const stSize=()=>{const e=document.getElementById('stage');return[e&&e.clientWidth||innerWidth,e&&e.clientHeight||innerHeight]};
+function fitCheck(){const[w,h]=stSize();if(w!==CW||h!==CH)resize()}
+function resize(){[CW,CH]=stSize();DPR=prIdx<0?Math.min(1.5,devicePixelRatio||1):Math.min(prMax(),PR_STEPS[prIdx]);
  renderer.setPixelRatio(DPR);renderer.setSize(CW,CH);camera.aspect=CW/CH;camera.updateProjectionMatrix();
  ov.width=CW*DPR|0;ov.height=CH*DPR|0;ov.style.width=CW+'px';ov.style.height=CH+'px';updateCamera(0,true)}
 
@@ -484,7 +488,7 @@ function start(){if(started)return;window.__perfT={t0:performance.now()};
  if(SE.fx&&SE.fx.attach){try{trailH=SE.fx.attach(PLV.holder,SE.S.trail||0,{mode:'trail'})}catch(e){console.warn('[fx] trail',e);trailH=null}}
  GV=[];NV=[];   // R16：守衛和巢第一次走近才建（開機更快、省記憶體）
  arrowSpr=new THREE.Sprite(new THREE.SpriteMaterial({map:arrowTex('偷蛋'),depthTest:false,transparent:true}));arrowSpr.scale.set(3.4,3.4,1);arrowSpr.renderOrder=999;arrowSpr.visible=false;scene.add(arrowSpr);
- addEventListener('resize',resize);resize();applyQuality(true);
+ addEventListener('resize',resize);resize();try{new ResizeObserver(fitCheck).observe(document.getElementById('stage'))}catch(e){}addEventListener('orientationchange',()=>[100,400,1000].forEach(t=>setTimeout(fitCheck,t)));addEventListener('pageshow',fitCheck);setInterval(fitCheck,700);applyQuality(true);
  // 離線收益、還原孵化格
  SE.on('role',()=>{dress();applyXmas()});
  const g=SE.roleOK?SE.applyOffline(SE.S):0;if(g>0){SE.mark();setTimeout(()=>U.toast('不在的時候賺了 '+fmt(g)+' 金幣'),600)}

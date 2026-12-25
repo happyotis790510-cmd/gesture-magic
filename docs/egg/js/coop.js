@@ -17,7 +17,7 @@ function face(c,r){const g=c.getContext('2d'),k=c.width/100,P=Object.assign({HAT
 /* ---------- 選玩家 ---------- */
 function ask(){const w=$('who');w.classList.add('show');w.querySelectorAll('button').forEach(b=>{b.classList.toggle('last',b.dataset.r===SE.role);
  b.onclick=async()=>{if(w.classList.contains('busy'))return;try{X.U.unlockAudio()}catch(e){}w.classList.add('busy');try{await SE.pickRole(b.dataset.r)}finally{w.classList.remove('busy')}w.classList.remove('show');X.U.say(nm(SE.role)+'，出發！');if(W)SE.web.afterPick()}})}
-function onRole(){if(W){tk=null;tkSig=''}else{const m=SE.mate();face($('coFace'),m);$('coName').textContent=nm(m)}$('coHud').classList.add('show');$('coBuddy').classList.remove('on');curOn=null;lastSig='';clearMates();inbox.clear();got=null;if(unG){unG();unG=null}pub(true);connect()}
+function onRole(){if(W){tk=null;tkSig='';face($('coFace'),'grn')}else{const m=SE.mate();face($('coFace'),m);$('coName').textContent=nm(m)}$('coHud').classList.add('show');$('coBuddy').classList.remove('on');curOn=null;lastSig='';clearMates();inbox.clear();got=null;if(unG){unG();unG=null}pub(true);connect()}
 /* ---------- 連線 ---------- */
 function bind(r){
    room=r;const dead=()=>{room=null;clearMates()};r.onPeers(c=>peers(c.peers),dead);
@@ -62,7 +62,7 @@ function update(dt,t){if(!X)return;
  if(SE.roleOK){beatT+=dt;if(beatT>4){beatT=0;beat=(beat+1)%1000}const P=X.PL;if(lx!=null&&dt>0){const a=(P.x-lx)/dt,b=(P.y-ly)/dt,jump=Math.hypot(P.x-lx,P.y-ly)>300;vx=jump||X.onTM()?0:a;vy=jump||X.onTM()?0:b}lx=P.x;ly=P.y;
   sendT-=dt;presT-=dt;pingT-=dt;if(sendT<=0||sendT<.02&&Math.hypot(vx-sX,vy-sY)>180){sendT=.055;pub()}   // 每秒約 18 次；起跑、轉彎、停下來馬上送
   if(pingT<=0&&mates.size){pingT=2;shoot('p',{t:performance.now()})}joinT-=dt;if(joinT<=0){joinT=8;if(!room||!unG)connect()}}
- const lm=live(),on=!!lm;if(W){const sg=on?lm.role+mn(lm):'';if(sg!==tkSig){tkSig=sg;if(on)face($('coFace'),lm.role);$('coName').textContent=on?mn(lm):'隊友'}}const lat=W&&lm?lm.lat:lat0(),lt=on&&lat!=null?lat.toFixed(W?2:1)+'秒':'';if(lt!==$('coLat').textContent){$('coLat').textContent=lt;$('coLat').dataset.s=lat<.45?0:lat<1?1:2}if(on!==curOn){curOn=on;$('coBuddy').classList.toggle('on',on)}
+ const lm=live(),on=!!lm;if(W){const sg=on?lm.role+mn(lm):'';if(sg!==tkSig){tkSig=sg;face($('coFace'),on?lm.role:'grn');$('coName').textContent=on?mn(lm):'隊友'}}const lat=W&&lm?lm.lat:lat0(),lt=on&&lat!=null?lat.toFixed(W?2:1)+'秒':'';if(lt!==$('coLat').textContent){$('coLat').textContent=lt;$('coLat').dataset.s=lat<.45?0:lat<1?1:2}if(on!==curOn){curOn=on;$('coBuddy').classList.toggle('on',on)}
  if(!got&&inbox.size&&!X.isModal()&&!X.PL.carry&&SE.roleOK&&(W||SE.cloudReady()))showGift();
  for(const m of mates.values()){const d=m.d,ok=d&&performance.now()-m.at<16000;if(!ok){if(m.holder)m.holder.visible=false;m.vis&&m.fx&&m.fx.dispose&&(m.fx.dispose(),m.fx=null,m.tr=-1);continue}
   /* 預測：用對方的速度推算「現在」跑到哪，補掉網路的延遲；最多推 0.5 秒，停下來就不推 */

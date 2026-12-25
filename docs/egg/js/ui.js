@@ -558,7 +558,7 @@ function showHatch(i,done){const s=S().slots[i];if(!s||s.k!=='pet'){if(done)done
  let og=null,OW=0,OH=0;const odpr=Math.min(2,devicePixelRatio||1);
  if(F&&ov){ov.querySelector('.fxtier').innerHTML=lt('✦'+fxTN(F.t)+'特效✦','sm fxl');ov.querySelector('.fxname').innerHTML=lt(F.n+'！','fxl2');
   ov.querySelector('.fxsub').textContent=fxInfo.isNew?'新特效！':'寵物收入 '+fxMul(F.t);
-  OW=Math.round(innerWidth*odpr);OH=Math.round(innerHeight*odpr);ovc.width=OW;ovc.height=OH;og=ovc.getContext('2d');og.clearRect(0,0,OW,OH)}
+  {const e=document.documentElement;OW=Math.round((e.clientWidth||innerWidth)*odpr);OH=Math.round((e.clientHeight||innerHeight)*odpr)}ovc.width=OW;ovc.height=OH;og=ovc.getContext('2d');og.clearRect(0,0,OW,OH)}
  // 畫布尺寸
  const stg=card.querySelector('.hstage'),R=stg.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);const W=Math.max(120,Math.round(R.width*dpr)),H=Math.max(120,Math.round(R.height*dpr));
  const back=$('hBack'),front=$('hFront');back.width=W;back.height=H;const FX=.22,ox=Math.round(W*FX),oy=Math.round(H*FX);front.width=W+ox*2;front.height=H+oy*2;const gb=back.getContext('2d'),gf=front.getContext('2d');
@@ -710,7 +710,7 @@ function admMsg(t,ok=true){const m=$('aMsg');m.textContent=t;m.style.color=ok?'#
 
 /* ---------- 直向提示 ---------- */
 let rotDismiss=false;
-function checkRotate(){$('rot').classList.toggle('show',innerHeight>innerWidth&&!rotDismiss)}
+function checkRotate(){$('rot').classList.toggle('show',matchMedia('(orientation:portrait)').matches&&!rotDismiss)}
 
 /* ---------- init ---------- */
 function init(){
@@ -747,7 +747,7 @@ function init(){
   resetArm=false;$('aReset').textContent='重新開始';$('aCode').value=enc(JSON.stringify(S()));[['aG','guard'],['aC','coin'],['aH','hatch']].forEach(([id,k])=>{$(id).value=S().adm[k];$(id+'v').textContent='×'+S().adm[k]});admMsg('已重新開始')};
  $('hOk').addEventListener('pointerdown',e=>e.stopPropagation());
  $('rotOk').onclick=()=>{rotDismiss=true;checkRotate()};
- addEventListener('resize',checkRotate);addEventListener('orientationchange',()=>setTimeout(checkRotate,200));checkRotate();
+ addEventListener('resize',checkRotate);addEventListener('orientationchange',()=>[200,700].forEach(t=>setTimeout(checkRotate,t)));matchMedia('(orientation:portrait)').addEventListener?.('change',checkRotate);checkRotate();
  const un=()=>unlockAudio();addEventListener('pointerdown',un,true);addEventListener('keydown',un,true);
  // 事件
  SE.on('cloud',t=>setCloudText(t));setCloudText(SE.cloudSt);
