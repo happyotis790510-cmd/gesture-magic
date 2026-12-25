@@ -1,0 +1,326 @@
+/* 偷蛋小英雄 3D — core.js（共用規格，所有模組都依賴這支）
+   座標：遊戲邏輯沿用 2D 平面座標 (x,y)，單位「px」。x 往右 0..WW，y 往下 0..WH。
+   3D 換算：X = x*K，Z = y*K，Y 為高度（公尺）。K=0.05 → 1 px = 5 公分，玩家半徑約 1 公尺。
+   所有模組掛在全域 window.SE 上，script 載入順序：three.min.js → core.js → world.js → actors.js → items.js → ui.js → game.js */
+(function(){
+const SE=window.SE={};
+SE.K=0.05;
+SE.to3=(x,y,h=0)=>new THREE.Vector3(x*SE.K,h,y*SE.K);
+
+/* ---------- 世界配置 ---------- */
+SE.WH=760; SE.BASE_X1=800; SE.NB=42; SE.CHL=6;SE.NCH=SE.NB/SE.CHL;SE.WW=800+SE.CHL*1400+400;
+SE.BIOMES=[
+ {name:'森林',req:0,mult:1,guard:'公雞將軍',sky:'#9fe0ff',ground:'#6cc650'},
+ {name:'湖泊',req:150,mult:3,guard:'天鵝女王',sky:'#a8ecff',ground:'#7fd0a8'},
+ {name:'沙漠',req:800,mult:8,guard:'沙漠蠍王',sky:'#ffe2a8',ground:'#f2cf7a'},
+ {name:'雪地',req:4000,mult:20,guard:'冰霜雪怪',sky:'#dff1ff',ground:'#e4eef8'},
+ {name:'火山',req:20000,mult:50,guard:'熔岩犬',sky:'#ff9a6b',ground:'#6b3a2e'},
+ {name:'太空',req:100000,mult:120,guard:'星空龍',sky:'#1a1440',ground:'#2b2350'},
+ {name:'糖果王國',req:500000,mult:300,guard:'軟糖熊國王',sky:'#ffd9f0',ground:'#ffb8dc'},
+ {name:'海底世界',req:2500000,mult:800,guard:'大鯊魚隊長',sky:'#5fc8e8',ground:'#e9d7a6'},
+ {name:'天空之城',req:12000000,mult:2000,guard:'雲朵巨人',sky:'#bfe6ff',ground:'#f4f8ff'},
+ {name:'水晶洞窟',req:60000000,mult:5000,guard:'水晶石像',sky:'#3a2a6a',ground:'#5b4a8f'},
+ {name:'機械城',req:300000000,mult:12000,guard:'機器人警長',sky:'#cfd8e3',ground:'#9aa7b8'},
+ {name:'彩虹仙境',req:1500000000,mult:30000,guard:'彩虹獨角獸王',sky:'#fff0fb',ground:'#d8f5c8'}
+];
+SE.BIOMES_EXT=[{k:'mushroom',name:'蘑菇森林',guard:'蘑菇騎士',sky:'#d9f5d0',ground:'#7cc46a'},
+ {k:'bamboo',name:'竹林秘境',guard:'熊貓武士',sky:'#e2f6d6',ground:'#8fcf6e'},
+ {k:'sakura',name:'櫻花山谷',guard:'狐狸巫女',sky:'#ffe8f0',ground:'#f6c9d8'},
+ {k:'autumn',name:'楓葉森林',guard:'松鼠國王',sky:'#ffe6c4',ground:'#e8a35a'},
+ {k:'jungle',name:'熱帶叢林',guard:'猩猩大王',sky:'#c9f0c0',ground:'#4fa64a'},
+ {k:'swamp',name:'青蛙沼澤',guard:'鱷魚國王',sky:'#d8ecc8',ground:'#6f9e5a'},
+ {k:'canyon',name:'紅岩峽谷',guard:'老鷹酋長',sky:'#ffd8b0',ground:'#d9824f'},
+ {k:'savanna',name:'大草原',guard:'長頸鹿巨人',sky:'#fff0c0',ground:'#d8c26a'},
+ {k:'beach',name:'熱帶海灘',guard:'螃蟹將軍',sky:'#bff0ff',ground:'#f5e2a8'},
+ {k:'glacier',name:'冰河世界',guard:'海象長老',sky:'#e6f7ff',ground:'#cfe9f7'},
+ {k:'aurora',name:'極光凍原',guard:'北極熊將軍',sky:'#2a3a6a',ground:'#dfe9ff'},
+ {k:'storm',name:'雷雨高原',guard:'雷鳥巨神',sky:'#8d9bb8',ground:'#7d8aa6'},
+ {k:'moon',name:'月球基地',guard:'太空兔艦長',sky:'#10162e',ground:'#c9cbd6'},
+ {k:'mars',name:'火星沙丘',guard:'火星章魚',sky:'#ffb48a',ground:'#c9643c'},
+ {k:'saturn',name:'土星環帶',guard:'星環水母',sky:'#2a1f4f',ground:'#b9a2e0'},
+ {k:'nebula',name:'星雲深淵',guard:'黑洞貓頭鷹',sky:'#12082a',ground:'#3b2a6e'},
+ {k:'dino',name:'恐龍谷',guard:'暴龍爺爺',sky:'#e8f3c6',ground:'#9cbf5e'},
+ {k:'temple',name:'古代神殿',guard:'石獅守護神',sky:'#fff1d6',ground:'#d8c39a'},
+ {k:'pyramid',name:'金字塔',guard:'法老貓',sky:'#ffe9b8',ground:'#e9c77a'},
+ {k:'pirate',name:'海盜灣',guard:'鸚鵡船長',sky:'#a6e3ff',ground:'#e8d5a2'},
+ {k:'haunted',name:'幽靈城堡',guard:'南瓜吸血鬼',sky:'#3a2a52',ground:'#4b3f63'},
+ {k:'pumpkin',name:'萬聖南瓜田',guard:'稻草人大王',sky:'#ffb870',ground:'#7a5a3a'},
+ {k:'xmas',name:'聖誕小鎮',guard:'馴鹿將軍',sky:'#e8f2ff',ground:'#f2f7ff'},
+ {k:'toy',name:'玩具工廠',guard:'發條兵隊長',sky:'#ffe7ef',ground:'#f2d0a0'},
+ {k:'music',name:'音樂王國',guard:'指揮家青蛙',sky:'#f3e6ff',ground:'#e1cdf5'},
+ {k:'dessert',name:'甜點工廠',guard:'蛋糕主廚熊',sky:'#fff0e0',ground:'#f7d6b0'},
+ {k:'jelly',name:'果凍湖',guard:'果凍史萊姆王',sky:'#e0fbff',ground:'#9fe3e0'},
+ {k:'zodiac',name:'星座天宮',guard:'星座天馬',sky:'#1c1446',ground:'#2f2a6b'},
+ {k:'dragon',name:'神龍山脈',guard:'金龍王',sky:'#ffd6a8',ground:'#b5603e'},
+ {k:'heaven',name:'神話天堂',guard:'天使大將',sky:'#fffaf0',ground:'#fff4d6'}];
+SE.BIOMES_EXT.forEach((b,i)=>{const bi=12+i;b.req=Math.round(5e9*2.6**i);b.mult=Math.round(75000*2.5**i);SE.BIOMES.push(b)});
+SE.BIOMES.forEach((b,i)=>Object.assign(b,{x0:800+(i%SE.CHL)*1400,x1:2200+(i%SE.CHL)*1400}));
+/* R16 章節：42 區分 7 章、每章 6 區，7 章共用同一段座標（都接在基地右邊），同時間只有 SE.chap 那一章存在。蛋和寵物的 b 仍是 0–41 */
+SE.chap=0;SE.chOf=b=>b/SE.CHL|0;SE.inCh=b=>(b/SE.CHL|0)===SE.chap;
+SE.CHAPS=[['出發冒險','#5fcf55'],['夢幻樂園','#ff8ac4'],['四季山谷','#ff9a4a'],['星空遠征','#7a6af0'],['古蹟尋寶','#e0b040'],['派對小鎮','#ff6a6a'],['神話之巔','#48c8e8']];
+SE.chOpen=c=>c>=0&&c<SE.NCH&&SE.S.sp>=SE.BIOMES[c*SE.CHL].req;SE.chTop=()=>{let t=0;for(let c=0;c<SE.NCH;c++)if(SE.chOpen(c))t=c;return t};
+SE.KINDS=['forest','lake','desert','snow','volcano','space','candy','ocean','cloud','crystal','robot','rainbow'].concat(SE.BIOMES_EXT.map(b=>b.k));
+SE.BASE={ground:'#8fdc6a',sky:'#9fe0ff'};
+SE.biomeAt=x=>{const j=Math.floor((x-800)/1400);return j<0||j>=SE.CHL?-1:SE.chap*SE.CHL+j}; // -1 = 基地
+// 巢：每區 5 個
+SE.NEST_POS=[];SE.BIOMES.forEach((b,bi)=>{for(let i=0;i<5;i++)SE.NEST_POS.push({bi,depth:i/4,x:b.x0+230+i*250,y:i%2?200+(i*29%50):555-(i*41%60)})});
+SE.GUARD_HOME=SE.BIOMES.map(b=>({x:b.x0+760,y:380}));
+// 基地
+SE.SPAWN={x:330,y:392};
+SE.HOUSE={x0:50,x1:240,y0:230,y1:400};
+SE.INCUBATOR={x0:285,x1:755,y0:112,y1:370};       // 孵化器平台
+SE.SLOTMAX=48;                                     // 畫面上的孵化墊數量（只放蛋；R15 起總容量可到 144，寵物不佔墊子）
+SE.slotPos=i=>({x:313+(i%8)*59,y:146+(i/8|0)*40}); // 第 i 個孵化格：每排 8 格 × 6 排
+SE.PEN={x0:300,x1:740,y0:440,y1:700};              // 寵物樂園（圍欄）
+SE.TMR={x0:60,x1:250,y0:478,y1:560};               // 跑步機
+SE.BOUNDS={x0:40,x1:SE.BIOMES[SE.NB-1].x1-40,y0:70,y1:SE.WH-30};
+
+/* ---------- 遊戲數值（照 2D V3） ---------- */
+SE.TM=[{n:'木頭跑步機',g:1,p:0,c:'#b07a45'},{n:'科幻跑步機',g:3,p:60,c:'#45a8ff'},{n:'火焰跑步機',g:10,p:500,c:'#ff6b3d'},{n:'黃金跑步機',g:30,p:3000,c:'#ffd23f'},{n:'冰凍跑步機',g:100,p:20000,c:'#9fe3ff'},{n:'彩虹跑步機',g:300,p:120000,c:'rainbow'},
+ {n:'星光跑步機',g:1000,p:600000,c:'#7b5cff'},{n:'糖果跑步機',g:3000,p:3500000,c:'#ff7ac8'},{n:'海浪跑步機',g:10000,p:20000000,c:'#2fb5d8'},{n:'雷電跑步機',g:30000,p:120000000,c:'#ffe14a'},{n:'水晶跑步機',g:100000,p:700000000,c:'#c79bff'},{n:'傳奇跑步機',g:300000,p:4000000000,c:'rainbow'}];
+(function(){const N=['薄荷','竹影','櫻花','楓紅','叢林','沼澤','峽谷','草原','椰林','冰河','極光','風暴','月光','火星','星環','星雲','恐龍','神殿','黃金沙','海盜','幽靈','南瓜','聖誕','玩具','音樂','甜點','果凍','星座','神龍','神話'];
+ const C=['#7fe0b0','#6fbf5a','#ff9fbf','#e07a3a','#3fc45a','#8fbf5a','#d9824f','#d8c26a','#4fc0a0','#9fe3ff','#7af0d8','#7d8aa6','#e8e8ff','#e0603a','#b9a2e0','#a07aff','#9cbf5e','#d8c39a','#ffc84a','#c98a3a','#8a6aff','#ff9a3a','#ff5a5a','#ff8ab0','#8a6aff','#ffb8d8','#6ad0ff','#c8b8ff','#ffc84a','rainbow'];
+ for(let i=0;i<30;i++){SE.TM.push({n:N[i]+'跑步機',g:Math.round(300000*2.6**(i+1)),p:Math.round(3e5*30000*2.5**i),c:C[i]})}})();
+SE.TMMAX=SE.TM.length-1;
+/* 新升級（商店）：lv 存在 SE.S[k]，最高 max 級 */
+SE.UPG={
+ slot:{max:45,price:l=>Math.round(l<9?100*1.9**l:l<21?100*1.9**9*4**(l-8):100*1.9**9*4**13*2.2**(l-21))},   // R15：21 級以後每級 +4 格，最多 144
+ hat:{max:16,price:l=>Math.round(150*2.2**l)},
+ boot:{max:45,price:l=>Math.round(1500*3**l)},     // 跑步鞋：跑步機每步 +30%/級
+ luck:{max:25,price:l=>Math.round(5000*3.2**l)},   // 幸運星：稀有/傳說機率 +20%/級
+ cb:{max:45,price:l=>Math.round(8000*3**l)},       // 金幣磁鐵：寵物收入 +25%/級
+ // R15 新升級
+ twin:{max:15,price:l=>Math.round(5e7*4**l)},      // 雙胞胎蛋：放進孵化器時 +3%/級 機率多一顆
+ sneak:{max:10,price:l=>Math.round(1e6*6**l)},     // 隱身斗篷：守衛醒來多花 0.12 秒/級
+ night:{max:10,price:l=>Math.round(1e5*6**l)},     // 夜間撲滿：離線收入 50%→100%，時數 2→12 小時
+ fxl:{max:10,price:l=>Math.round(1e9*6**l)},       // 彩光磁石：蛋帶光影特效的機率 +1.5%/級
+ gold:{max:10,price:l=>Math.round(1e8*5**l)}       // 黃金巢：金色、彩虹蛋的機率 +30%/級
+};
+SE.RN=['普通','稀有','傳說'];SE.RCOL=['#c3ccd6','#45a8ff','#ffb21f'];
+SE.RINC=[1,6,30];SE.RT=[8,14,24];
+SE.SZN=['','大','巨大'];SE.SZM=[1,1.5,2];SE.SZSLOW=[1,.85,.72];SE.SZDRAW=[1,1.2,1.4];
+SE.MN=['','金色','彩虹'];SE.MM=[1,2,3];
+/* R5：20 種光影特效（開蛋機率抽到，寵物身上發光；收集後可裝在主角身上當跑步拖尾）
+   t=等級 0普通 1稀有 2史詩 3神話；cols=主要顏色 */
+SE.FXT=['普通','稀有','史詩','神話'];SE.FXTC=['#7fd6ff','#b07aff','#ff7ad0','#ffd23f'];SE.FXB=[1.5,2,3,5];
+SE.FX=[null,
+ {n:'閃亮星塵',t:0,cols:['#fff6a8','#ffffff']},{n:'愛心泡泡',t:0,cols:['#ff7ab0','#ffd0e8']},{n:'櫻花飛舞',t:0,cols:['#ffb8d0','#ffffff']},{n:'糖果雨',t:0,cols:['#ff7ab0','#7ad0ff','#ffe24a']},{n:'音符跳躍',t:0,cols:['#8a6aff','#ffffff']},{n:'冰晶風暴',t:0,cols:['#9fe3ff','#ffffff']},
+ {n:'彩虹拖尾',t:1,cols:['rainbow']},{n:'雷電環繞',t:1,cols:['#ffe14a','#7ad0ff']},{n:'火焰之翼',t:1,cols:['#ff6a2a','#ffd23f']},{n:'極光彩帶',t:1,cols:['#7af0d8','#a07aff','#7ab0ff']},{n:'煙火綻放',t:1,cols:['#ff5a5a','#ffe24a','#7ad0ff']},{n:'水晶稜光',t:1,cols:['#c8b8ff','#9fe3ff','#ffffff']},
+ {n:'熔岩爆發',t:2,cols:['#ff4a1a','#ffb02a']},{n:'幽靈魂火',t:2,cols:['#7affd8','#a07aff']},{n:'龍捲旋風',t:2,cols:['#c8f0ff','#ffffff']},{n:'黃金光環',t:2,cols:['#ffd23f','#fff6a8']},{n:'銀河漩渦',t:2,cols:['#6a5aff','#ff7ad0','#ffffff']},
+ {n:'天使光翼',t:3,cols:['#ffffff','#fff2b0']},{n:'黑洞引力',t:3,cols:['#2a1050','#a07aff','#ffffff']},{n:'創世神光',t:3,cols:['rainbow','#ffffff']},
+ {n:'聖誕彩燈',t:2,cols:['#ff3b3b','#2fc35a','#ffd23f','#ffffff'],xmas:1},
+ // R9：7 種自然元素神話（22–28）。連同天使(光)、黑洞(暗)、創世(彩虹) 神話級共 10 種
+ {n:'火鳳凰烈焰',t:3,cols:['#ff5a1a','#ffc02a','#fff0a0','#7a2a18']},{n:'海神巨浪',t:3,cols:['#36b8ff','#1f6fe0','#e6fbff']},{n:'萬雷飛龍',t:3,cols:['#ffe23a','#a56bff','#ffffff']},{n:'冰狼極寒',t:3,cols:['#8fe4ff','#4aa6ff','#ffffff']},{n:'颶風神鷹',t:3,cols:['#7ff0e0','#ffffff','#9fd4ff']},{n:'大地岩龜',t:3,cols:['#a8743c','#ffb82e','#fff0a0','#6e4a2a']},{n:'花神森林',t:3,cols:['#ff7ab8','#ffd0e6','#4fc45a','#ffe45a']},
+ // R12：6 種屬性神話（29–34），神話級共 16 種
+ {n:'金鱗祥龍',t:3,cols:['#ff4030','#ffc62e','#fff4c8']},{n:'霸拳犀王',t:3,cols:['#ff7a24','#ffb84a','#fff2c0','#8a4a26']},{n:'齒輪巨象',t:3,cols:['#9fc0dc','#ffb93e','#f4fbff','#6d86a4']},{n:'占星夜梟',t:3,cols:['#ff6ad0','#7a4cf0','#ffe0ff']},{n:'劇毒彩蛙',t:3,cols:['#b04cf0','#7a22c0','#ff9a3c']},{n:'幽燈水母',t:3,cols:['#54c8ff','#5a4ce0','#dcf6ff']},
+ // R21：10 種即時光影神話（35–44，畫法在 fx2.js），神話級共 26 種
+ {n:'極光天幕',t:3,cols:['#3dffa8','#4ab8ff','#b06aff']},{n:'星河萬象',t:3,cols:['#ff8ad0','#6a8aff','#fff2d0']},{n:'萬花晶宮',t:3,cols:['#ff8af0','#7ad8ff','#fff08a']},{n:'千瓣蓮華',t:3,cols:['#ff8ac0','#ffd06a','#fff4e0']},{n:'幻夢蝶舞',t:3,cols:['#4ac8ff','#c86aff','#ff9ad8']},{n:'時空之門',t:3,cols:['#3df0e0','#ffc850','#e0fffa']},{n:'烈日神輪',t:3,cols:['#ff6a1a','#ffc83a','#fff4c0']},{n:'流星花火',t:3,cols:['#7ab8ff','#ffd86a','#ff9ae0']},{n:'彩虹泡泡國',t:3,cols:['rainbow','#ffffff','#8ad8ff']},{n:'月夜天燈',t:3,cols:['#ffb04a','#ffe8a0','#9ac0ff']},
+ // R22：50 款主題庫存（45–94，畫法在 fx3.js／fx4.js）。預設不上架，由管理者後台決定
+ {n:'青花瓷韻',t:3,sr:3,cols:['#1f4fc0','#f4f9ff','#8fc0ff']},{n:'水墨仙山',t:3,sr:3,cols:['#1c2430','#f2efe4','#e0483a']},{n:'宮燈夜宴',t:3,sr:3,cols:['#ff4a3a','#ffc93f','#fff0b0']},{n:'仙鶴祥雲',t:3,sr:3,cols:['#ffb63a','#ff6a3a','#fff2c8']},{n:'牡丹盛世',t:3,sr:3,cols:['#ff5a9a','#ffc93f','#fff0d8']},
+ {n:'千本鳥居',t:3,sr:4,cols:['#ff4a30','#ffb63a','#fff0c0']},{n:'富士櫻雪',t:3,sr:4,cols:['#5a7ad8','#ffd0e4','#ff9ac8']},{n:'錦鯉躍浪',t:3,sr:4,cols:['#2a8aff','#0f4aa8','#e8faff']},{n:'和傘花舞',t:3,sr:4,cols:['#ff4a6a','#ffe0a0','#ffffff']},{n:'夏祭風鈴',t:3,sr:4,cols:['#4ac8ff','#ff6a9a','#ffe27a']},
+ {n:'草莓蛋糕塔',t:3,sr:5,cols:['#ffd0e2','#fff6ea','#ff8ab8']},{n:'甜甜圈雨',t:3,sr:5,cols:['#ff8ac0','#fff0dc','#ffd86a']},{n:'冰淇淋山',t:3,sr:5,cols:['#ffb0d4','#a8ecff','#fff8e0']},{n:'棒棒糖摩天輪',t:3,sr:5,cols:['#ff5a9a','#fff0f6','#ffe24a']},{n:'巧克力瀑布',t:3,sr:5,cols:['#5a2a14','#9a5a30','#ffe0b0']},
+ {n:'珊瑚龍宮',t:3,sr:6,cols:['#ff7a9a','#3dd8e0','#ffe9a0']},{n:'人魚珍珠',t:3,sr:6,cols:['#ff9ad0','#9fe0ff','#fff6ff']},{n:'海龜漫遊',t:3,sr:6,cols:['#3dd89a','#4ac8ff','#f0ffd0']},{n:'沉船寶藏',t:3,sr:6,cols:['#ffc93f','#2a7ac8','#fff2b0']},{n:'鯊魚風暴',t:3,sr:6,cols:['#5a7aa8','#9fd4ff','#ffffa0']},
+ {n:'霓虹都市',t:3,sr:7,cols:['#3df0ff','#ff4ad0','#fff27a']},{n:'火箭升空',t:3,sr:7,cols:['#ff6a3a','#4ab0ff','#fff2c0']},{n:'飛碟來襲',t:3,sr:7,cols:['#5affb0','#c86aff','#f0ffb0']},{n:'機甲核心',t:3,sr:7,cols:['#3dc8ff','#ffc93f','#ffffff']},{n:'復古夕陽',t:3,sr:7,cols:['#ffd23f','#ff3fa0','#3df0ff']},
+ {n:'金字塔神光',t:3,sr:8,cols:['#ffd23f','#ff9a2a','#5ad8ff']},{n:'希臘神殿',t:3,sr:8,cols:['#4a7aff','#fff8ea','#ffd86a']},{n:'叢林神廟',t:3,sr:8,cols:['#3fc88a','#e8483a','#ffd23f']},{n:'維京長船',t:3,sr:8,cols:['#4affc0','#7a6aff','#ffd86a']},{n:'巨石符文',t:3,sr:8,cols:['#5affe0','#8a9aff','#f4f0d8']},
+ {n:'飛天魔法書',t:3,sr:9,cols:['#a86aff','#ffc93f','#fff2c8']},{n:'魔藥實驗室',t:3,sr:9,cols:['#7aff6a','#ff4ad8','#d8ffb0']},{n:'水晶球占卜',t:3,sr:9,cols:['#b46aff','#ff6ac8','#ffe27a']},{n:'魔女之夜',t:3,sr:9,cols:['#fff0c0','#ff9a2a','#8a5aff']},{n:'彩繪玻璃',t:3,sr:9,cols:['#ff4a6a','#3a8aff','#ffd23f']},
+ {n:'春芽花開',t:3,sr:10,cols:['#8fe86a','#ff9ac8','#fff6b0']},{n:'盛夏葵園',t:3,sr:10,cols:['#ffd23f','#6fd66a','#fff6c0']},{n:'楓紅秋色',t:3,sr:10,cols:['#ff5a24','#ffb01f','#ffe27a']},{n:'冬雪松林',t:3,sr:10,cols:['#9fe4ff','#6a8aff','#ffffff']},{n:'雷雨小烏雲',t:3,sr:10,cols:['#7a8ad8','#8fd4ff','#ffe83a']},
+ {n:'彩虹鋼琴',t:3,sr:11,cols:['#ff5ab0','#4ac8ff','#ffe27a']},{n:'黑膠唱片',t:3,sr:11,cols:['#ff4a8a','#3df0ff','#fff27a']},{n:'迪斯可之夜',t:3,sr:11,cols:['#ff5ad0','#5ae0ff','#fff27a']},{n:'搖滾舞台',t:3,sr:11,cols:['#e8263a','#ffb01f','#ffe27a']},{n:'馬戲團嘉年華',t:3,sr:11,cols:['#ff3f4a','#fff6e8','#ffd23f']},
+ {n:'積木城堡',t:3,sr:12,cols:['#ff3f3a','#ffd02a','#2f8aff']},{n:'旋轉木馬',t:3,sr:12,cols:['#ff8ad0','#fff0fa','#ffd86a']},{n:'熱氣球節',t:3,sr:12,cols:['#a8dcff','#ffe0b8','#ff8a5a']},{n:'小火車出發',t:3,sr:12,cols:['#ff5a5a','#3f9a52','#ffe27a']},{n:'紙飛機飛行隊',t:3,sr:12,cols:['#8fd4ff','#ffb0d8','#ffffff']},
+ // R23：侏羅紀時代（95–104，fx5.js）
+ {n:'暴龍怒吼',t:3,sr:13,cols:['#8a6a3a','#ff8a2a','#ffe27a']},{n:'三角龍衝鋒',t:3,sr:13,cols:['#a8743c','#ffb63a','#fff0c0']},{n:'劍龍晶背',t:3,sr:13,cols:['#ff6a3a','#4ae0b0','#ffd86a']},{n:'長頸龍森林',t:3,sr:13,cols:['#4fb85a','#a8e8d0','#fff2b0']},{n:'翼龍風暴',t:3,sr:13,cols:['#6a7ac0','#9fd4ff','#ffe83a']},{n:'迅猛龍小隊',t:3,sr:13,cols:['#2a8a7a','#4a7ae0','#f4f4d0']},{n:'鎧龍堡壘',t:3,sr:13,cols:['#ffc93f','#ff8a3a','#fff4d0']},{n:'滄龍巨浪',t:3,sr:13,cols:['#2a9aff','#0c3a8a','#d8f8ff']},{n:'火山大爆發',t:3,sr:13,cols:['#ff3a0a','#ff9a1a','#fff0a0']},{n:'恐龍蛋孵化',t:3,sr:13,cols:['#8fe07a','#ff9ac0','#fff2b0']},
+ // R24：山海神獸（105–114，fx6.js）
+ {n:'青龍盤雲',t:3,sr:14,cols:['#1fae8a','#7affe0','#ffe27a']},{n:'白虎嘯月',t:3,sr:14,cols:['#8fdcff','#e8f4ff','#ffe27a']},{n:'朱雀焚天',t:3,sr:14,cols:['#ff4a24','#ffb01f','#fff0a0']},{n:'玄武鎮海',t:3,sr:14,cols:['#2a6ad8','#4ae0ff','#e8fbff']},{n:'麒麟獻瑞',t:3,sr:14,cols:['#ffb63a','#ff6a3a','#fff2c0']},{n:'九尾靈狐',t:3,sr:14,cols:['#ff7ab8','#c86aff','#fff0fa']},{n:'鯤鵬展翅',t:3,sr:14,cols:['#3a7ae8','#8fd8ff','#ffe27a']},{n:'貔貅招財',t:3,sr:14,cols:['#ffc21f','#3ad8a0','#fff2b0']},{n:'三足金烏',t:3,sr:14,cols:['#ff8a1a','#ffd23f','#fff6c0']},{n:'月宮玉兔',t:3,sr:14,cols:['#ffe8a8','#9ac0ff','#ffffff']}];
+/* 系列：0 經典 1 守護神獸 2 夢幻光影 3 起是主題系列（每系列 5 款） */
+SE.SR=[['經典特效','✨'],['守護神獸','🐉'],['夢幻光影','🌌'],['東方神韻','🏮'],['和風祭典','⛩️'],['甜點王國','🍰'],['深海奇境','🐠'],['未來科技','🚀'],['古文明','🏛️'],['魔法學院','🔮'],['四季之歌','🍁'],['音樂派對','🎸'],['玩具樂園','🧸'],['侏羅紀時代','🦖'],['山海神獸','🐲']];
+SE.srOf=id=>{const f=SE.FX[id];return !f?0:f.sr!=null?f.sr:f.t<3?0:id>=35?2:1};
+SE.FXN=SE.FX.length-1;SE.FXROLL=20; // 1–20 是第一批；21 聖誕彩燈是活動獎勵、不開放抽；22 起是自然元素
+/* R22：特效上架設定（管理者後台）。大玩家和小玩家共用一份：on=上架、w=四個等級的機率、x=單一款的出現倍率、q=蛋帶特效的倍率 */
+SE.FXSTOCK=45;SE.FXCD={v:1,ts:0,w:[45,25,15,15],on:{},x:{},q:1};SE.FXC=JSON.parse(JSON.stringify(SE.FXCD));
+SE.fxFix=c=>{const o=JSON.parse(JSON.stringify(SE.FXCD));if(!c||typeof c!=='object')return o;const n=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?Math.min(b,Math.max(a,v)):d;o.ts=n(c.ts,0,1e14,0);if(Array.isArray(c.w)&&c.w.length===4)o.w=c.w.map((v,i)=>n(v,0,100,o.w[i]));if(!(o.w[0]+o.w[1]+o.w[2]+o.w[3]>0))o.w=SE.FXCD.w.slice();o.q=n(c.q,.25,3,1);
+ for(let i=1;i<=SE.FXN;i++){if(c.on&&(c.on[i]===0||c.on[i]===1))o.on[i]=c.on[i];if(c.x&&typeof c.x[i]==='number')o.x[i]=n(c.x[i],.1,5,1)}return o};
+SE.fxOn=id=>{const f=SE.FX[id];if(!f||f.xmas)return false;const v=SE.FXC.on[id];return v==null?id<SE.FXSTOCK:!!v};
+try{const j=localStorage.getItem('stealegg_fxcfg');if(j)SE.FXC=SE.fxFix(JSON.parse(j))}catch(e){}
+SE.fxPool=t=>{const o=[];for(let i=1;i<=SE.FXN;i++)if(SE.FX[i].t===t&&SE.fxOn(i))o.push(i);return o};
+/* 抽特效：先抽等級，再從「有上架」的裡面抽；神話優先給還沒收集到的；那一級全下架就往低一級找 */
+SE.rollFx=()=>{const P=[0,1,2,3].map(SE.fxPool),w=SE.FXC.w.map((v,i)=>P[i].length?v:0);if(!(w[0]+w[1]+w[2]+w[3]>0))return 0;const t=SE.pickW(w);let ids=P[t];
+ if(t===3){const nw=ids.filter(i=>!SE.S.fxs[i]);if(nw.length)ids=nw}return ids[SE.pickW(ids.map(i=>SE.FXC.x[i]||1))]};
+/* 寵物：id = 生態域*3 + 稀有度。img = Gemini 2D 圖（art/xxx.png，UI 與孵化畫面用）。
+   shape 是給 3D 模型用的描述：body 主色、belly 肚子色、ears 耳朵型、extra 特徵、look 外觀說明 */
+SE.PETS=[
+ {n:'葉耳兔',c:'#b6e388',c2:'#effbd9',e:'long',look:'嫩綠圓兔，長耳朵內側粉紅'},
+ {n:'橡果小刺蝟',c:'#a8d89a',c2:'#fbe9cc',e:'round',x:'acorn',img:'pet_forest',look:'薄荷綠刺蝟，背上蓬鬆圓刺，奶油色臉與肚，頭戴棕色橡果帽+兩片小綠芽'},
+ {n:'古樹龍',c:'#3fae5a',c2:'#cdf0b0',e:'horn',x:'wings',look:'綠色小龍，奶黃小角，葉子形小翅膀'},
+ {n:'泡泡青蛙',c:'#8fd6a0',c2:'#eafbe9',e:'none',look:'淺綠青蛙，大眼睛在頭頂'},
+ {n:'睡蓮小水獺',c:'#a8dbe8',c2:'#fbf3dc',e:'round',img:'pet_lake',look:'粉藍水獺，奶油色臉肚，頭頂綠荷葉+粉紅睡蓮，扁尾巴'},
+ {n:'水晶小鯨',c:'#7fc8ff',c2:'#e6f6ff',e:'none',x:'tail',look:'水藍半透明小鯨，背上噴小水花'},
+ {n:'沙沙雞',c:'#e3c193',c2:'#fff1dc',e:'none',x:'beak',look:'沙色圓滾滾鵪鶉，身上棕色斑點，頭頂一根捲起的棕色小羽毛'},
+ {n:'仙人掌小狐狸',c:'#a6d6a0',c2:'#fbe9cc',e:'tri',x:'spikes',img:'pet_desert',look:'薄荷綠仙人掌身狐狸，大耳朵，身上淡黃小圓點，頭側一朵珊瑚粉花，蓬尾奶油尾尖'},
+ {n:'烈陽鳳凰',c:'#e0456b',c2:'#ffe6a8',e:'comb',x:'flame',look:'玫瑰紅圓鳳凰，腦後金色太陽環，三根細冠羽，往上翹的金色尾羽'},
+ {n:'冰晶兔',c:'#bfe6ff',c2:'#f3fbff',e:'long',look:'冰藍兔子，耳尖有冰晶'},
+ {n:'雪花小海豹',c:'#f4f8ff',c2:'#ffffff',e:'none',img:'pet_snow',look:'棉花糖白海豹，淡紫藍蓬鬆雲朵圍脖，頭頂淡青雪花，小鰭足'},
+ {n:'冰晶龍',c:'#7fb8ff',c2:'#e2f0ff',e:'horn',x:'wings',look:'冰藍小龍，水晶角與冰晶翅膀'},
+ {n:'熔岩鼠',c:'#e3724f',c2:'#ffe0c8',e:'round',look:'橘紅小鼠，背上熔岩裂紋'},
+ {n:'火山小恐龍',c:'#f59c7c',c2:'#fdf0c2',e:'none',img:'pet_volcano',look:'珊瑚橘小恐龍，奶黃肚子，頭頂迷你火山口冒小白煙，背上金黃圓點，短尾'},
+ {n:'火焰小龍',c:'#c8325a',c2:'#fde9c8',e:'horn',x:'flame',look:'紅莓色圓頭小龍，奶油肚，背上一排發光小火苗鱗片，短圓尾'},
+ {n:'星星兔',c:'#b9a3e8',c2:'#f1ebff',e:'long',look:'淡紫兔子，身上星星點點'},
+ {n:'土星小章魚',c:'#c7b6ee',c2:'#f1ebff',e:'none',img:'pet_space',look:'薰衣草紫圓章魚，6 隻短胖觸手，腰間繞一圈粉彩行星環，頭頂觸角頂著發光小星星'},
+ {n:'銀河鳥',c:'#6f5fd8',c2:'#e9e4ff',e:'none',x:'wings',look:'靛紫漸層小鳥，頭頂一根捲曲觸羽頂著小星星，身上星點'},
+ {n:'棉花糖小羊',c:'#ffe3f1',c2:'#ffffff',e:'round',x:'fluff',look:'粉白棉花糖捲毛小羊，捲毛像一顆顆棉花糖，小粉紅蹄，頭上一顆紅櫻桃'},
+ {n:'甜甜圈貓',c:'#f2c28c',c2:'#fff4e0',e:'tri',x:'donut',look:'焦糖色小貓，身體圍著一圈粉紅糖霜甜甜圈游泳圈，上面有彩色糖粒'},
+ {n:'糖果獨角馬',c:'#fff2fa',c2:'#ffffff',e:'tri',x:'horn1',look:'白色圓胖小馬，額頭一根粉藍黃螺旋糖果角，粉紫色波浪鬃毛像棒棒糖'},
+ {n:'珊瑚小魚',c:'#ff9a6b',c2:'#fff0dc',e:'none',x:'fins',look:'珊瑚橘圓胖小魚，白色條紋，大魚鰭，頭頂一小株粉紅珊瑚'},
+ {n:'海星寶寶',c:'#ffcf5a',c2:'#fff3c8',e:'none',x:'star5',look:'鵝黃色胖胖五角海星，表面小圓點，站著走路'},
+ {n:'水母仙子',c:'#c9b8ff',c2:'#f4f0ff',e:'none',x:'jelly',look:'半透明淡紫水母，圓傘頭，下面飄著 5 條粉色緞帶觸手，頭頂小珍珠'},
+ {n:'雲朵小狗',c:'#ffffff',c2:'#eaf4ff',e:'round',x:'cloud',look:'白雲做的蓬鬆小狗，耳朵是小雲朵，脖子繫天藍色領巾'},
+ {n:'風鈴鳥',c:'#8fd3ff',c2:'#f0faff',e:'none',x:'wings',look:'天藍色圓鳥，尾巴掛一個金色小風鈴，翅膀像紙飛機'},
+ {n:'閃電小龍',c:'#ffd84a',c2:'#fff7cf',e:'horn',x:'bolt',look:'檸檬黃小龍，背上一排藍色閃電形鱗片，尾巴尖是閃電'},
+ {n:'寶石蝸牛',c:'#a9e6d6',c2:'#f0fffa',e:'none',x:'gemshell',look:'薄荷綠小蝸牛，背著一顆紫色多面寶石殼，觸角頂著小亮點'},
+ {n:'水晶蝙蝠',c:'#9b8cff',c2:'#ece8ff',e:'tri',x:'batwing',look:'藍紫小蝙蝠，翅膀是半透明水晶片，大眼睛，小尖牙'},
+ {n:'鑽石烏龜',c:'#7fd6b0',c2:'#e8fff4',e:'none',x:'diashell',look:'綠色小烏龜，龜殼是閃亮淡藍鑽石切面'},
+ {n:'齒輪小貓',c:'#c9d2de',c2:'#f4f7fb',e:'tri',x:'gear',look:'銀灰機器小貓，背上一顆轉動的金色齒輪，眼睛是藍色發光螢幕'},
+ {n:'電池毛毛蟲',c:'#7ee07a',c2:'#e8ffe6',e:'none',x:'battery',look:'綠色毛毛蟲，身體一節一節像電池，頭上天線閃光'},
+ {n:'機械恐龍',c:'#5aa0ff',c2:'#e6f0ff',e:'none',x:'mech',look:'寶藍色機器小恐龍，背上一排橘色螺絲刺，胸口愛心燈'},
+ {n:'彩虹蝴蝶',c:'#ffb3d1',c2:'#fff0f6',e:'none',x:'butterfly',look:'圓胖粉紅小蝴蝶，大翅膀是彩虹漸層，觸角頂著愛心'},
+ {n:'星光小鹿',c:'#f3d19c',c2:'#fff6e4',e:'round',x:'antler',look:'奶茶色小鹿，鹿角是金色星星枝，身上白色星點'},
+ {n:'夢幻獨角獸',c:'#ffffff',c2:'#fdf4ff',e:'tri',x:'horn1',look:'白色獨角獸，彩虹鬃毛和尾巴，金色角，背上一對小羽翼'}];
+SE.PETS_EXT=[{n:'蘑菇小兔',a:'bunny',c:'#f2e0c8',c2:'#ffffff',acc:'mushhat'},{n:'孢子精靈',a:'slime',c:'#ff7b7b',c2:'#ffffff',acc:'dots'},{n:'蘑菇小龍',a:'dragon',c:'#c8504a',c2:'#ffeedd',acc:'mushhat'},{n:'竹子熊貓',a:'panda',c:'#ffffff',c2:'#333344',acc:'bamboo'},{n:'竹葉小蛇',a:'snake',c:'#7fd06a',c2:'#e8ffd8',acc:'leaf'},{n:'竹筍小鼠',a:'mouse',c:'#c9a36a',c2:'#fff2d8',acc:'sprout'},{n:'櫻花小狐',a:'fox',c:'#ffc9da',c2:'#ffffff',acc:'flower'},{n:'花瓣小鳥',a:'bird',c:'#ff9fbf',c2:'#ffffff',acc:'flower'},{n:'櫻花小鹿',a:'deer',c:'#f6d2b0',c2:'#ffffff',acc:'flower'},{n:'楓葉松鼠',a:'mouse',c:'#e07a3a',c2:'#ffe2c0',acc:'leaf'},{n:'橡果刺蝟',a:'mouse',c:'#a0703a',c2:'#ffe8c8',acc:'spikes'},{n:'楓葉貓頭鷹',a:'owl',c:'#d98a3a',c2:'#ffe0b0',acc:'leaf'},{n:'鸚鵡寶寶',a:'bird',c:'#3fc45a',c2:'#ffe24a',acc:'crest'},{n:'香蕉小猴',a:'monkey',c:'#b07a4a',c2:'#ffe0c0',acc:'none'},{n:'香蕉小蛇',a:'snake',c:'#ffe04a',c2:'#fff6c0',acc:'none'},{n:'荷葉青蛙',a:'frog',c:'#6fd06a',c2:'#e8ffd0',acc:'leaf'},{n:'荷葉烏龜',a:'turtle',c:'#5aa85a',c2:'#d8f0c0',acc:'leaf'},{n:'泡泡史萊姆',a:'slime',c:'#8fbf5a',c2:'#e8ffd0',acc:'bubbles'},{n:'紅岩蜥蜴',a:'dino',c:'#e0703a',c2:'#ffd8b0',acc:'none'},{n:'仙人掌小狗',a:'dog',c:'#6fbf5a',c2:'#e8ffd0',acc:'spikes'},{n:'羽毛小鷹',a:'bird',c:'#a0623a',c2:'#ffffff',acc:'crest'},{n:'長頸鹿寶寶',a:'deer',c:'#f2c45a',c2:'#fff0c0',acc:'spots'},{n:'斑馬小馬',a:'horse',c:'#ffffff',c2:'#333344',acc:'stripes'},{n:'鬃毛小獅',a:'lion',c:'#f2b04a',c2:'#fff0c8',acc:'none'},{n:'小紅蟹',a:'crab',c:'#ff6a4a',c2:'#ffe0d0',acc:'none'},{n:'椰子小猴',a:'monkey',c:'#8a5a3a',c2:'#fff0d8',acc:'flower'},{n:'海龜寶寶',a:'turtle',c:'#4fc0a0',c2:'#e8fff4',acc:'none'},{n:'海豹寶寶',a:'seal',c:'#d8e8f2',c2:'#ffffff',acc:'none'},{n:'冰晶企鵝',a:'penguin',c:'#3a5a8a',c2:'#ffffff',acc:'scarf'},{n:'猛瑪小象',a:'pig',c:'#a07a5a',c2:'#f0e0d0',acc:'tusks'},{n:'極光小狐',a:'fox',c:'#e8f4ff',c2:'#ffffff',acc:'glow'},{n:'雪白貓頭鷹',a:'owl',c:'#ffffff',c2:'#e8f0ff',acc:'none'},{n:'極光小鯨',a:'fish',c:'#6a8aff',c2:'#e0f0ff',acc:'glow'},{n:'雷雲小羊',a:'sheep',c:'#b8c4d8',c2:'#ffffff',acc:'bolt'},{n:'風暴小鷹',a:'bird',c:'#5a6a9a',c2:'#e0e8ff',acc:'bolt'},{n:'閃電小狼',a:'dog',c:'#4a5a8a',c2:'#d8e0ff',acc:'bolt'},{n:'月亮小兔',a:'bunny',c:'#f2f2f8',c2:'#ffffff',acc:'star'},{n:'隕石烏龜',a:'turtle',c:'#8a8a9a',c2:'#d8d8e0',acc:'none'},{n:'太空小狗',a:'dog',c:'#ffffff',c2:'#d8e8ff',acc:'helmet'},{n:'火星章魚寶寶',a:'octopus',c:'#e0603a',c2:'#ffd0b0',acc:'none'},{n:'紅沙小貓',a:'cat',c:'#d8643a',c2:'#ffe0c8',acc:'none'},{n:'火星機器人',a:'robot',c:'#c9643c',c2:'#ffe0c8',acc:'none'},{n:'星環小貓',a:'cat',c:'#b9a2e0',c2:'#ffffff',acc:'ring'},{n:'星環小象',a:'pig',c:'#9a8ad8',c2:'#f0e8ff',acc:'ring'},{n:'衛星小鳥',a:'bird',c:'#8fd8ff',c2:'#ffffff',acc:'ring'},{n:'星雲水母',a:'octopus',c:'#a07aff',c2:'#f0e8ff',acc:'glow'},{n:'黑洞小貓',a:'cat',c:'#2a2050',c2:'#8a7ad8',acc:'glow'},{n:'彗星小龍',a:'dragon',c:'#4a8aff',c2:'#e0f0ff',acc:'star'},{n:'三角龍寶寶',a:'dino',c:'#7fc45a',c2:'#e8ffd0',acc:'horns'},{n:'小翼龍',a:'bird',c:'#c98a5a',c2:'#ffe8d0',acc:'crest'},{n:'圓圓恐龍',a:'dino',c:'#f2a04a',c2:'#fff0d8',acc:'spots'},{n:'石獅寶寶',a:'lion',c:'#d8c39a',c2:'#fff4e0',acc:'none'},{n:'神殿小蛇',a:'snake',c:'#4fc0a0',c2:'#e8fff4',acc:'crown'},{n:'黃金甲蟲',a:'bee',c:'#ffc84a',c2:'#fff0c0',acc:'none'},{n:'法老小貓',a:'cat',c:'#e9c77a',c2:'#fff4d8',acc:'crown'},{n:'駱駝寶寶',a:'horse',c:'#d8b07a',c2:'#fff0d8',acc:'none'},{n:'繃帶小兔',a:'bunny',c:'#f2ecd8',c2:'#ffffff',acc:'stripes'},{n:'水手鸚鵡',a:'bird',c:'#ff5a4a',c2:'#ffe24a',acc:'hat'},{n:'章魚船員',a:'octopus',c:'#ff8a6a',c2:'#ffe0d0',acc:'hat'},{n:'寶箱小怪',a:'slime',c:'#c98a3a',c2:'#ffd84a',acc:'crown'},{n:'小幽靈',a:'ghost',c:'#f2f0ff',c2:'#ffffff',acc:'none'},{n:'蝙蝠小貓',a:'cat',c:'#5a4a7a',c2:'#c8b8e8',acc:'wings'},{n:'燭火精靈',a:'slime',c:'#ffb84a',c2:'#fff0c0',acc:'flame'},{n:'南瓜小狗',a:'dog',c:'#ff9a3a',c2:'#ffe0c0',acc:'pumpkin'},{n:'稻草小鴉',a:'bird',c:'#3a3a4a',c2:'#ffd84a',acc:'hat'},{n:'糖果蜘蛛',a:'octopus',c:'#8a5ad8',c2:'#f0e0ff',acc:'dots'},{n:'小馴鹿',a:'deer',c:'#b07a4a',c2:'#fff0d8',acc:'scarf'},{n:'雪人寶寶',a:'slime',c:'#ffffff',c2:'#e8f4ff',acc:'scarf'},{n:'薑餅小熊',a:'bear',c:'#c98a4a',c2:'#ffffff',acc:'scarf'},{n:'發條小兔',a:'bunny',c:'#ff8ab0',c2:'#ffffff',acc:'key'},{n:'積木機器狗',a:'robot',c:'#4aa8ff',c2:'#ffd84a',acc:'none'},{n:'絨毛小熊',a:'bear',c:'#e8b88a',c2:'#fff0e0',acc:'none'},{n:'音符小鳥',a:'bird',c:'#8a6aff',c2:'#ffffff',acc:'note'},{n:'鼓鼓青蛙',a:'frog',c:'#ff8a5a',c2:'#ffe0c8',acc:'note'},{n:'小號小象',a:'pig',c:'#6ac8ff',c2:'#e0f4ff',acc:'note'},{n:'馬卡龍兔',a:'bunny',c:'#ffb8d8',c2:'#ffffff',acc:'none'},{n:'布丁小狗',a:'dog',c:'#ffd88a',c2:'#c98a3a',acc:'none'},{n:'冰淇淋貓',a:'cat',c:'#c8f0ff',c2:'#ffffff',acc:'cone'},{n:'果凍小熊',a:'bear',c:'#ff7ab0',c2:'#ffd0e8',acc:'glow'},{n:'果凍小魚',a:'fish',c:'#7ae0d8',c2:'#e0fffa',acc:'glow'},{n:'汽水史萊姆',a:'slime',c:'#6ad0ff',c2:'#e0f8ff',acc:'bubbles'},{n:'星座小羊',a:'sheep',c:'#e8e0ff',c2:'#ffffff',acc:'star'},{n:'星座小貓',a:'cat',c:'#c8b8ff',c2:'#ffffff',acc:'star'},{n:'雙子小兔',a:'bunny',c:'#ffe08a',c2:'#ffffff',acc:'star'},{n:'小金龍',a:'dragon',c:'#ffc84a',c2:'#fff0c0',acc:'horns'},{n:'雲朵小龍',a:'dragon',c:'#8fd8ff',c2:'#ffffff',acc:'cloud'},{n:'火焰龍寶寶',a:'dragon',c:'#ff6a4a',c2:'#ffe0c8',acc:'flame'},{n:'天使小貓',a:'cat',c:'#ffffff',c2:'#fff4d8',acc:'halo'},{n:'天馬寶寶',a:'horse',c:'#fff8f0',c2:'#ffe8f8',acc:'wings'},{n:'鳳凰寶寶',a:'bird',c:'#ff8a4a',c2:'#ffe24a',acc:'halo'}];SE.PETS_EXT.forEach(p=>{p.gen=1;SE.PETS.push(p)});
+/* R7：聖誕限定寵物 126–129（產生器 pets_gen 依 a/acc 自動建模；xr=稀有度） */
+SE.XPETS=[{n:'鈴鐺小熊',a:'bear',c:'#c8513f',c2:'#fff4e6',acc:'scarf',xr:0,xmas:1},{n:'雪花精靈',a:'slime',c:'#dff3ff',c2:'#ffffff',acc:'star',xr:1,xmas:1},{n:'禮物盒小貓',a:'cat',c:'#ff6a6a',c2:'#fff0d8',acc:'hat',xr:1,xmas:1},{n:'星光聖誕龍',a:'dragon',c:'#3fae5a',c2:'#fff2b0',acc:'halo',xr:2,xmas:1}];
+SE.XPID0=SE.PETS.length;SE.XPETS.forEach(p=>{p.gen=1;SE.PETS.push(p)});
+SE.EGGIMG=['egg_forest','egg_lake','egg_desert','egg_snow','egg_volcano','egg_space'].concat(Array(36).fill(null));
+
+/* ---------- 小工具 ---------- */
+SE.fmt=n=>{n=Math.floor(n);if(n<10000)return n.toLocaleString('zh-TW');const U=[[1e28,'穰'],[1e24,'秭'],[1e20,'垓'],[1e16,'京'],[1e12,'兆'],[1e8,'億'],[1e4,'萬']];for(const[v,u]of U)if(n>=v){const q=n/v;if(q>=1e4&&u==='穰')return Math.round(q).toLocaleString('zh-TW')+u;return q.toFixed(q<10?1:0).replace(/\.0$/,'')+u}};
+SE.rnd=(a,b)=>a+Math.random()*(b-a);
+SE.pickW=w=>{let t=w.reduce((a,b)=>a+b,0)*Math.random();for(let i=0;i<w.length;i++){if((t-=w[i])<=0)return i}return 0};
+SE.petId=p=>p.pid!=null?p.pid:p.b*3+p.r;
+
+/* ---------- 存檔（與 2D 版同一個 key 與雲端路徑，進度延續） ---------- */
+/* R14 兩個玩家共用一個登入、各自一份存檔。kid 沿用原本的 key 與雲端路徑（舊進度就是小玩家的），dad 另開一份 */
+SE.ROLES={kid:{n:'小玩家',sfx:'',pal:null,sc:1},dad:{n:'大玩家',sfx:'_dad',sc:1.16,pal:{HAT:'#3f86ee',HAT2:'#2a5cc0',SHIRT:'#fff6e6',BLUE:'#4fae6c',BLUE2:'#37894f',CAPE:'#ffb21f',HAIR:'#3b2a22'}}};
+/* 網頁版（公開、免登入）：四頂帽子，名字自己取 */
+if(window.SE_WEB){SE.WEB=1;SE.ROLES={kid:{n:'紅帽',col:'#ffb09a',sfx:'',pal:null,sc:1},dad:{n:'藍帽',col:'#9fd0ff',sfx:'_dad',sc:1,pal:{HAT:'#3f86ee',HAT2:'#2a5cc0',SHIRT:'#fff6e6',BLUE:'#ff9a3c',BLUE2:'#d9741f',CAPE:'#ffd23f',HAIR:'#3b2a22'}},grn:{n:'綠帽',col:'#a6f09a',sfx:'_grn',sc:1,pal:{HAT:'#3fb85a',HAT2:'#27863e',SHIRT:'#fff6e6',BLUE:'#8a5cf0',BLUE2:'#6a3fd0',CAPE:'#ff7a5a',HAIR:'#2e2420'}},pur:{n:'紫帽',col:'#dcb6ff',sfx:'_pur',sc:1,pal:{HAT:'#9a5cf0',HAT2:'#6f38c4',SHIRT:'#fff6e6',BLUE:'#2fb8a8',BLUE2:'#1f8a7e',CAPE:'#ff8ac0',HAIR:'#6b3a1a'}}};
+ for(const k in SE.ROLES)try{const v=localStorage.getItem('se_nick_'+k);if(v)SE.ROLES[k].n=v}catch(e){}}
+let role0='kid';try{const r=localStorage.getItem('stealegg_role');if(SE.ROLES[r])role0=r}catch(e){}
+SE.role=role0;SE.roleOK=!!navigator.webdriver&&!window.__askRole;   // 選好玩家之前：不連雲端、不寫存檔、不賺離線金幣
+let KEY='stealegg_v1'+SE.ROLES[SE.role].sfx;
+SE.defSave=()=>({v:2,coins:20,sp:0,tm:0,slot:0,hat:0,slots:[],index:{},pity:0,boot:0,luck:0,cb:0,fxs:{},trail:0,xm:{n:0,got:{},hat:0,day:''},lose:Array(42).fill(0),tut:0,stats:{eggs:0,hatched:0,earned:0},voice:1,adm:{xmas:'auto',guard:1,coin:1,hatch:1},pin:'1234',ts:Date.now()});
+SE.fix=function(s){const d=SE.defSave();s=Object.assign(d,s||{});s.adm=Object.assign(SE.defSave().adm,s.adm||{});s.stats=Object.assign(SE.defSave().stats,s.stats||{});if(!Array.isArray(s.slots))s.slots=[];
+ if(!(s.v>=2)){const BM=[0,2,3],RM=[0,0,1,1,2,2],cv=e=>{if(e&&e.b!=null){e.b=BM[e.b]??0;e.r=RM[e.r]??0}};
+  s.slots.forEach(x=>{cv(x.e);cv(x.p)});const ni={};Object.keys(s.index||{}).forEach(k=>{const b=BM[(k/6|0)],r=RM[k%6];if(b!=null)ni[b*3+r]=1});s.index=ni;
+  const v=160*(1+.12*(s.spd||0));s.sp=Math.max(0,Math.round(15*(Math.exp((v-140)/38)-1)));delete s.spd;s.lose=Array(42).fill(0);if(s.tut>=3)s.tut=3;s.v=2}
+ if(!Array.isArray(s.lose))s.lose=[];while(s.lose.length<SE.NB)s.lose.push(0);['boot','luck','cb','twin','sneak','night','fxl','gold'].forEach(k=>{if(!(s[k]>=0))s[k]=0});if(!['auto','high','save'].includes(s.adm.q))s.adm.q='auto';if(!s.fxs||typeof s.fxs!=='object')s.fxs={};if(!s.xm||typeof s.xm!=='object')s.xm={n:0,got:{},hat:0,day:''};if(!s.xm.got)s.xm.got={};if(!(s.xm.n>=0))s.xm.n=0;if(!['auto','on','off'].includes(s.adm.xmas))s.adm.xmas='auto';if(!(s.trail>=0&&s.trail<=SE.FXN))s.trail=0;return s};
+SE.prog=s=>(s.stats?.earned||0)+(s.stats?.hatched||0)*500+(s.sp||0);
+SE.S=SE.defSave();
+const H={};SE.on=(n,f)=>{(H[n]=H[n]||[]).push(f)};SE.emit=(n,d)=>{(H[n]||[]).forEach(f=>{try{f(d)}catch(e){console.error(n,e)}})};
+/* R8 存檔核心。規則：
+   1. 雲端沒有「確定讀到」之前絕不寫雲端；讀不到就一直自動重連。
+   2. 比新舊用 SE.newer：先比存檔世代 ep（重新開始／載入存檔碼會 +1），再比進度（扣掉這次的離線收益），平手比時間。
+   3. 平常 5 秒存一次雲端；買東西、放蛋、孵化約 1 秒內存；切到背景或關掉的瞬間立刻存。
+   4. 手動存檔 SE.saveNow() 等雲端真的寫完才回報成功，並多存一份備份 stealegg_bak。 */
+SE.hadLocal=false;
+try{const r=localStorage.getItem(KEY);if(r){SE.S=SE.fix(JSON.parse(r));SE.hadLocal=true}}catch(e){}
+const SID=Math.random().toString(36).slice(2)+Date.now().toString(36);
+let dirtyL=false,dirtyC=false,ref=null,bak=null,cloudOK=false,offG=0,baseTs=SE.S.ts,writing=null,lastW=0,soonT=0,connecting=false,retryT=0,hiddenAt=0;
+SE.cloudSt='只存在這台';SE.cloudReady=()=>cloudOK;SE.lastSaved=0;
+SE.mark=()=>{dirtyL=dirtyC=true;SE.S.ts=Date.now()};
+SE.saveLocal=()=>{if(!dirtyL||!SE.roleOK)return true;try{localStorage.setItem(KEY,JSON.stringify(SE.S));dirtyL=false;return true}catch(e){return false}};
+SE.setCloud=t=>{SE.cloudSt=t;SE.emit('cloud',t)};
+SE.newLine=s=>{s.ep=Math.max(s.ep||0,SE.S.ep||0)+1;offG=0;return s};
+const limit=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
+const packS=()=>({json:JSON.stringify(SE.S),p:SE.prog(SE.S),ts:SE.S.ts,sid:SID});
+/* 雲端存檔 cs 是否比手上的新 */
+SE.newer=cs=>{const a=cs.ep||0,b=SE.S.ep||0;if(a!==b)return a>b;const pa=SE.prog(cs),pb=SE.prog(SE.S)-offG;return pa!==pb?pa>pb:(cs.ts||0)>(baseTs||0)};
+/* 同一時間只寫一筆；寫的途中又有變動就接著再寫 */
+function saveCloud(){if(writing)return writing;if(!dirtyC||!ref||!cloudOK)return Promise.resolve(cloudOK&&!dirtyC);
+ dirtyC=false;const d=packS();lastW=Date.now();
+ writing=(async()=>{try{await limit(ref.set(d),12000);offG=0;baseTs=d.ts;SE.lastSaved=Date.now();SE.setCloud('已存到雲端 ✓');return true}
+  catch(e){dirtyC=true;SE.setCloud('雲端暫時存不了，先存在這台');return false}finally{writing=null}})();return writing}
+SE.saveSoon=()=>{if(soonT)return;soonT=setTimeout(()=>{soonT=0;SE.saveLocal();saveCloud()},Math.max(800,2500-(Date.now()-lastW)))};
+SE.saveNow=async()=>{SE.mark();const local=SE.saveLocal();
+ if(!cloudOK)try{await limit(connect(),8000)}catch(e){}
+ let cloud=false;if(cloudOK){if(writing)await writing;dirtyC=true;cloud=await saveCloud();if(cloud&&bak)try{await limit(bak.set(packS()),6000)}catch(e){}}
+ return{cloud,local}};
+const flush=()=>{SE.saveLocal();if(writing)writing.then(()=>saveCloud());else saveCloud()};
+setInterval(SE.saveLocal,1000);setInterval(saveCloud,5000);
+addEventListener('pagehide',flush);addEventListener('freeze',flush);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();flush()}
+ else if(ref&&cloudOK&&Date.now()-hiddenAt>1500){cloudOK=false;connect()}else if(!cloudOK)connect()});
+['buy','sold','hatched','fxGet','xmasProg','xmasHat','trail','saveReplaced'].forEach(k=>SE.on(k,()=>SE.saveSoon()));
+SE.applyOffline=function(s){const nl=s.night||0,sec=Math.min(7200+3600*nl,Math.max(0,(Date.now()-(s.ts||Date.now()))/1000));if(sec<30)return 0;
+ let g=0;s.slots.forEach(x=>{if(x.k==='pet')g+=SE.incOf(x.p,s);else x.t=Math.max(0,x.t-sec)});g=Math.round(g*sec*(.5+.05*nl));s.coins+=g;s.stats.earned+=g;if(s===SE.S)offG+=g;return g};
+function retry(ms){clearTimeout(retryT);retryT=setTimeout(connect,ms)}
+/* 連雲端：讀到「確定」的結果才算連上；回傳 Promise */
+let connP=null;
+function connect(){if(!SE.roleOK)return Promise.resolve(false);if(cloudOK)return Promise.resolve(true);if(connP)return connP;
+ connP=(async()=>{try{
+  if(!window.claude||!window.claude.use){SE.setCloud(SE.WEB?'進度存在這台裝置 ✓':'只存在這台（沒登入雲端）');return false}
+  if(!ref){const user=await window.claude.use('user'),d=await window.claude.use('db');
+   if(!user||!d){SE.setCloud('只存在這台（沒登入雲端）');retry(15000);return false}
+   const id=await user.id();if(!id){SE.setCloud('只存在這台（沒登入雲端）');return false}
+   const x=SE.ROLES[SE.role].sfx;SE.uid=id;SE.db=d;bak=d.doc('data/users/'+id+'/stealegg_bak'+x);ref=d.doc('data/users/'+id+'/stealegg'+x)}
+  const snap=await limit(ref.get(),10000),cached=!!(snap&&snap.metadata&&snap.metadata.fromCache);
+  if(snap&&snap.exists){const dt=snap.data();
+   if(dt.sid!==SID){let cs=null;try{cs=SE.fix(JSON.parse(dt.json))}catch(e){}
+    if(!cs||typeof cs.coins!=='number'){SE.setCloud('雲端存檔讀不出來，先存在這台');return false}
+    if(SE.newer(cs)){SE.S=cs;offG=0;baseTs=cs.ts;const g=SE.applyOffline(SE.S);SE.mark();SE.emit('saveReplaced',{offline:g})}}
+  }
+  if(cached){SE.emit('cloudLoad',{found:!!snap.exists});retry(2500);return false}
+  cloudOK=true;SE.setCloud('已連上雲端 ✓');SE.emit('cloudLoad',{ok:true,found:!!(snap&&snap.exists)});dirtyC=true;await saveCloud();return true;
+ }catch(e){SE.setCloud('雲端連不上，正在重連…');retry(4000);return false}finally{connP=null}})();return connP}
+SE.initCloud=connect;
+/* 選玩家／換人玩：先把目前這位的進度存完，再換成另一位的存檔 */
+SE.pickRole=async r=>{if(!SE.ROLES[r])return false;const sw=r!==SE.role;
+ if(SE.roleOK&&!sw)return true;
+ if(SE.roleOK){SE.saveLocal();clearTimeout(retryT);if(connP)try{await connP}catch(e){}if(writing)await writing;if(cloudOK){dirtyC=true;await saveCloud()}SE.roleOK=false}
+ clearTimeout(retryT);clearTimeout(soonT);soonT=0;ref=bak=null;cloudOK=false;offG=0;dirtyL=dirtyC=false;SE.lastSaved=0;
+ if(sw){SE.role=r;KEY='stealegg_v1'+SE.ROLES[r].sfx;SE.hadLocal=false;let s=null;try{const j=localStorage.getItem(KEY);if(j){s=SE.fix(JSON.parse(j));SE.hadLocal=true}}catch(e){}SE.S=s||SE.defSave()}
+ try{localStorage.setItem('stealegg_role',r)}catch(e){}
+ baseTs=SE.S.ts;SE.roleOK=true;const g=SE.applyOffline(SE.S);if(SE.hadLocal)SE.mark();else SE.S.ts=0;
+ SE.emit('role',{role:r});SE.emit('saveReplaced',{offline:g,reason:'role'});connect();return true};
+SE.mate=()=>SE.role==='kid'?'dad':'kid';
+
+/* ---------- 規則計算 ---------- */
+SE.incOf=(p,s=SE.S)=>Math.max(1,Math.round(SE.RINC[p.r]*SE.BIOMES[p.b].mult*SE.SZM[p.s]*SE.MM[p.m]*(p.fx?SE.FXB[SE.FX[p.fx].t]:1)*s.adm.coin*(1+.25*(s.cb||0))));
+SE.tmGain=()=>Math.round(SE.TM[SE.S.tm].g*(1+.3*(SE.S.boot||0)));
+SE.hatchT=e=>Math.max(2,Math.round(SE.RT[e.r]*.85**SE.S.hat*SE.S.adm.hatch));
+SE.capAt=l=>6+2*Math.min(l,21)+4*Math.max(0,l-21);SE.cap=()=>SE.capAt(SE.S.slot);
+/* ===== R7：聖誕節特別活動 =====
+   期間 2026/12/20–2027/1/1（不含 1/1）。家長後台 S.adm.xmas：'auto'（依日期）| 'on' | 'off'。
+   活動中巢裡會出現「聖誕禮物蛋」（e.ev=1，孵出聖誕限定寵物 126–129；b 是撿到的區，收入跟著那區倍率）。
+   聖誕襪進度 S.xm.n＝孵出的禮物蛋數；里程碑獎勵 SE.XMAS.goals，領過的記在 S.xm.got。 */
+SE.XMAS={start:new Date(2026,11,20),end:new Date(2027,0,1),xday:new Date(2026,11,25),
+ goals:[{n:1,k:'coins',min:10,t:'金幣大禮包'},{n:3,k:'hat',t:'主角聖誕帽'},{n:6,k:'fx',fx:21,t:'限定特效・聖誕彩燈'},{n:10,k:'egg',pid:3,t:'星光聖誕龍禮物蛋'},{n:15,k:'coins',min:60,t:'超級金幣大禮包'}],
+ on(){const m=SE.S.adm&&SE.S.adm.xmas;if(m==='on')return true;if(m==='off')return false;const d=new Date();return d>=this.start&&d<this.end},
+ isXday(){const d=new Date();return d.getFullYear()===2026&&d.getMonth()===11&&(d.getDate()===24||d.getDate()===25)},
+ chance(){return this.isXday()?.3:.15},
+ pick(){return SE.pickW([50,22,22,6])},
+ make(bi,pidx,base){const P=SE.PETS[SE.XPID0+pidx];const e=Object.assign({},base||{s:0,m:0,fx:0},{b:bi,r:P.xr,pid:SE.XPID0+pidx,ev:1});return e}};
+
+SE.mv=p=>140+38*Math.log(1+p/15);                       // 速度點數 → 移動 px/秒
+SE.pSpeed=egg=>SE.mv(SE.S.sp)*(egg?SE.SZSLOW[egg.s]:1);
+/* R16：速度遠超過這一區時，守衛至少跑到你的 82–92%（含抱蛋變慢），舊章重玩也有壓力；不會超過你，所以練速度永遠有用 */
+SE.gSpeed=(bi,egg)=>Math.max(bi===0?125:SE.mv(SE.BIOMES[bi].req)*.97,SE.S.tut>=4?SE.pSpeed(egg)*(.82+.02*(bi%SE.CHL)):0)*SE.S.adm.guard*Math.max(.7,1-.08*SE.S.lose[bi])*(SE.S.tut<2?.6:1);
+/* 第 l 級升下一級的價錢；SE.bulk 算一次買 n 級（最多買到錢夠為止）要多少 */
+SE.priceAt=(k,l)=>k==='tm'?(l>=SE.TMMAX?0:SE.TM[l+1].p):l>=SE.UPG[k].max?0:SE.UPG[k].price(l);
+SE.bulk=(k,n)=>{let l=SE.S[k]||0,sum=0,c=0;while(c<n){const p=SE.priceAt(k,l);if(!p||c&&sum+p>SE.S.coins)break;sum+=p;l++;c++}return{n:c,sum}};
+SE.price={tm:()=>SE.S.tm>=SE.TMMAX?0:SE.TM[SE.S.tm+1].p};Object.keys(SE.UPG).forEach(k=>{SE.price[k]=()=>(SE.S[k]||0)>=SE.UPG[k].max?0:SE.UPG[k].price(SE.S[k]||0)});
+SE.rollEgg=function(bi,depth,rainbow){
+ const L=1+.2*(SE.S.luck||0),w=[75,21,4].map((v,i)=>i>=1?v*(1+1.5*depth)*L:v);let r=SE.pickW(w);
+ if(SE.S.pity>=25&&r<1)r=1;
+ const s=Math.random()<.1?2:Math.random()<.28?1:0;const gk=1+.3*(SE.S.gold||0);let m=Math.random()<.02*gk?2:Math.random()<.08*gk?1:0;
+ if(rainbow){m=2;r=Math.min(2,r+1)}
+ let fx=0;const fc=(.05+.01*Math.min(15,SE.S.luck||0)+.015*(SE.S.fxl||0))*SE.FXC.q*(rainbow?3:1)*(1+r*.5);
+ if(Math.random()<fc){fx=SE.rollFx()}
+ return{b:bi,r,s,m,fx}};
+
+/* ---------- 事件匯流排 ---------- */
+
+/* 事件清單（game.js 發出，ui/world 可監聽）：
+   'grab' {egg}  'caught' {bi}  'deposit' {egg,slot}  'full'  'hatched' {slot}  'coins'  'buy' {k}
+   'rainbow' {bi}  'tmStep' {gain}  'tut' {step}  'cloud' text  'saveReplaced' {offline}  'biome' {bi} */
+})();
+/* R7：聖誕禮物蛋（包住 rollEgg，放在檔尾確保包到最後版本） */
+(function(){const SE=window.SE;const R=SE.rollEgg;SE.rollEgg=function(bi,depth,rainbow){const e=R.apply(this,arguments);
+ if(SE.XMAS.on()&&!rainbow&&Math.random()<SE.XMAS.chance()){const x=SE.XMAS.make(bi,SE.XMAS.pick(),e);if(!x.fx&&Math.random()<.12){const ids=[];for(let i=1;i<=SE.FXROLL;i++)if(SE.FX[i].t<=1)ids.push(i);x.fx=ids[Math.random()*ids.length|0]}return x}
+ return e}})();
