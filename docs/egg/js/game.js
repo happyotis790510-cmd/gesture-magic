@@ -500,7 +500,7 @@ function start(){if(started)return;window.__perfT={t0:performance.now()};
  SE.on('buy',d=>{const k=d&&d.k;if(k==='tm'){W.setTreadmill(S().tm);lastTm=S().tm}if(k==='slot')padSig='';U.refreshHUD();updPw()});
  SE.on('modal',d=>{if(d&&!d.on)lastT=performance.now()});
  bindInput();
- if(SE.fxAdm)SE.fxAdm.init();
+ if(SE.fxAdm)SE.fxAdm.init();if(SE.plAdm)SE.plAdm.init();
  SE.ch.init({PL,GUARDS,NESTS,K,U,scene,toScreen,isModal,spawnParts,starBurst,size:()=>[CW,CH],snap:()=>{CAM.init=false;curB=-2;updateCamera(0,true);updPw()}});
  if(SE.coop)SE.coop.init({PL,GUARDS,K,U,A,I,scene,camera,toScreen,txt,wrap,killVis,isModal,spawnParts,starBurst,size:()=>[CW,CH],updPw,onTM:()=>onTM,tmRun:()=>tmRun});
  setInterval(perSecond,1000);

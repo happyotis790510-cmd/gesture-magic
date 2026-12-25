@@ -728,6 +728,9 @@ textarea,.pin{width:100%;font:16px monospace;border:3px solid var(--ink);border-
 #saveWait{position:fixed;inset:0;z-index:29;display:none;align-items:center;justify-content:center;background:rgba(40,70,30,.55)}
 #saveWait.show{display:flex}#saveWait .stk{display:flex;align-items:center;gap:12px;padding:16px 24px}#saveWait .ic{width:52px;height:52px;animation:svb .5s infinite alternate ease-in-out}#saveWait .lt{font-size:26px}
 @media (orientation:portrait){#saveWait .lt{font-size:20px}.btns{gap:6px!important}.btns>.ib{width:45px}.btns>.ib b{font-size:12px}}
+/* R25 後台：玩家數值 */
+#mPl .row{margin:8px 0}#mPl .row label{min-width:4.6em}.pln{font:900 20px var(--font);letter-spacing:0;width:130px;max-width:130px;text-align:right;user-select:text;-webkit-user-select:text}.plu{font:900 18px var(--font);border:3px solid var(--ink);border-radius:12px;padding:8px 6px;background:#fff;color:var(--ink)}.plv{font-size:16px;color:#1e8a3a}.plv.bad{color:#d22}.plq{display:flex;gap:8px}#mPl .row b{min-width:3.6em}
+#mPl .plb{--c:#45a8ff;width:auto;margin:0;padding:8px 14px;font-size:17px;flex:none}#mPl .row input[type=range]{min-width:60px}#plF{display:flex;flex:none;align-items:center;gap:12px;border-top:4px dashed #e2c58c;padding:8px 14px 10px}@media (orientation:portrait){#mPl .row{gap:7px}#mPl .row label{min-width:4.2em;font-size:15px}#mPl .row b{min-width:2.9em;font-size:15px}#mPl .plb{padding:7px 10px}.plq{flex:1 1 100%}}#plF .tb{width:auto;margin:0;padding:10px 30px;font-size:20px}#plMsg{font-weight:900;font-size:16px}
 #who{overflow:auto;justify-content:safe center;padding:12px 10px}#who .ws{gap:clamp(10px,2vw,22px);flex-wrap:wrap;justify-content:center}#who button[data-r]{padding:8px 12px 8px;border-radius:26px}#who canvas{width:min(17vw,30vh,150px);height:min(17vw,30vh,150px)}
 #who .wn{font-size:21px;font-weight:900;color:var(--ink);line-height:28px}.wnin{width:110px;font:900 18px var(--font);text-align:center;border:3px solid var(--ink);border-radius:10px;height:32px;padding:0 4px;user-select:text;-webkit-user-select:text}#who.edit button[data-r]{outline:5px dashed #fff;outline-offset:7px}
 #who .wedit{display:block;flex:none;width:auto;--c:#ffb21f;font-size:17px;padding:8px 18px;border-radius:18px;background:linear-gradient(#ffd45e,#ffb21f)}.whint2{margin:0;max-width:620px;padding:0 14px;color:#fff;font-weight:900;font-size:14px;line-height:1.5;text-align:center;text-shadow:0 1px 3px #1c5a28}
@@ -804,6 +807,7 @@ window.__LP={n:14,d:0,shown:0,u(){const f=Math.min(1,this.d/Math.max(1,this.n));
   <div class="row"><label>守衛速度</label><input type="range" id="aG" min="0.5" max="1.5" step="0.05"><b id="aGv"></b></div>
   <div class="row"><label>金幣倍率</label><input type="range" id="aC" min="0.5" max="3" step="0.1"><b id="aCv"></b></div>
   <div class="row"><label>孵化時間</label><input type="range" id="aH" min="0.3" max="2" step="0.1"><b id="aHv"></b></div>
+  <div class="row"><button class="tb" id="aPl" style="--c:#45a8ff;font-size:20px;padding:10px 18px">🎛️ 設定金幣、速度、商店等級</button></div>
   <div class="row"><button class="tb" id="aFx" style="--c:#b264ff;font-size:20px;padding:10px 18px">✨ 特效上架管理</button><span id="aFxS" style="font-size:15px"></span></div>
   <div class="row" id="aQrow"><label>畫質</label><button class="tb qb" data-q="auto" style="--c:#5fd068">自動</button><button class="tb qb" data-q="high" style="--c:#45a8ff">高</button><button class="tb qb" data-q="save" style="--c:#b98cff">省電</button></div>
   <div class="row" id="aXrow"><label>聖誕活動</label><button class="tb qb" data-x="auto" style="--c:#5fd068">自動</button><button class="tb qb" data-x="on" style="--c:#ff5a4f">開</button><button class="tb qb" data-x="off" style="--c:#8a96a8">關</button></div>
@@ -824,6 +828,7 @@ window.__LP={n:14,d:0,shown:0,u(){const f=Math.min(1,this.d/Math.max(1,this.n));
    <div class="row"><button class="tb" id="faRst" style="--c:#8a96a8">機率恢復建議值</button><span id="faSt"></span></div></div>
   <div id="faG"></div>
 </div></div></div>
+<div class="modal" id="mPl"><div class="card"><h2><span class="ttl"><span class="lt sm" data-t="玩家數值" style="font-size:24px"><i>玩家數值</i></span><span class="cnt" id="plWho"></span></span><button class="tb x" data-close aria-label="關閉">✕</button></h2><div class="body"><div id="plB"></div></div><div id="plF"><button class="tb buy" id="plGo">套用</button><span id="plMsg" role="status"></span></div></div></div>
 <div id="tryBar"><span></span><button class="tb" style="--c:#ff5a4f">結束試穿</button></div>
 <div class="modal" id="hatch"><div class="card">
   <div class="hrib"><div class="ribbon"><span class="tail l"></span><span class="tail r"></span><span class="lt" id="hRibT" data-t="蛋要孵出來了…"><i>蛋要孵出來了…</i></span></div></div>
@@ -852,11 +857,12 @@ window.__LP={n:14,d:0,shown:0,u(){const f=Math.min(1,this.d/Math.max(1,this.n));
 <script src="js/ui.js?v=0a0fe02f"></script><script>__LP.done()</script>
 <script src="js/xmas.js?v=9073fb55"></script><script>__LP.done()</script>
 <script src="js/fxadm.js?v=00b585b6"></script>
+<script src="js/pladm.js?v=de6aeeba"></script>
 <script src="js/chap.js?v=e65ef63e"></script>
-<script src="js/net.js?v=88a8c69a"></script>
+<script src="js/net.js?v=ca7c2a27"></script>
 <script src="js/web.js?v=b6a7b514"></script>
 <script src="js/coop.js?v=ca6d5693"></script>
-<script src="js/game.js?v=b720dab2"></script><script>__LP.done()</script>
+<script src="js/game.js?v=513bd55d"></script><script>__LP.done()</script>
 <script>
 {const go=d=>{try{if(d&&d.json){const h=SE.fix(JSON.parse(d.json));if(d.role===SE.role&&SE.prog(h)>=SE.prog(SE.S)){SE.S=h;SE.roleOK=true}}}catch(e){}SE.ui.init();SE.game.start();__LP.finish();window.claude?.hot?.snapshot?.(()=>(SE.roleOK?{json:JSON.stringify(SE.S),role:SE.role}:{}))};
 window.claude?.hot?.ready?window.claude.hot.ready(go):go(window.claude?.hot?.data??{})}

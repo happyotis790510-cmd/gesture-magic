@@ -1,8 +1,8 @@
 /* 偷蛋小英雄 網頁版 — net.js：不用登入的房間連線
-   1) 兩個公開 MQTT 轉送站（走 443 類的加密 WebSocket）負責「找到彼此」與備援
+   1) 三個公開 MQTT 轉送站（加密 WebSocket，其中一個走 443，學校或公司網路也比較不會擋）負責「找到彼此」與備援
    2) 找到後手機之間直接連線（WebRTC），延遲最低；連不起來就繼續用轉送站
    對外介面和 Claude 版的 room 一樣：peers / onPeers / presence / on / emit / leave */
-(()=>{const BR=window.__BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],ICE=window.__ICE||[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
+(()=>{const BR=window.__BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'],ICE=window.__ICE||[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
 const E=new TextEncoder(),D=new TextDecoder(),rid=n=>{const a=crypto.getRandomValues(new Uint8Array(n));return[...a].map(v=>'0123456789abcdefghijklmnopqrstuvwxyz'[v%36]).join('')};
 /* ---------- 最小 MQTT 3.1.1（QoS 0） ---------- */
 function broker(url,topic,onMsg,onUp){let ws=null,up=false,dead=false,wait=1000,ka=0,to=0,buf=new Uint8Array(0),heard=0;
