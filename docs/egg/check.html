@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>連線檢查</title>
+<style>body{font:18px/1.7 system-ui,"PingFang TC",sans-serif;margin:0;padding:24px;background:#fff8e6;color:#4a2a12}h1{font-size:26px;margin:0 0 8px}input{font:900 28px monospace;width:130px;text-align:center;border:3px solid #4a2a12;border-radius:12px;padding:6px}button{font:900 18px inherit;border:3px solid #4a2a12;border-radius:12px;background:#ffd23f;padding:10px 20px}li{margin:4px 0}</style></head><body>
+<h1>偷蛋小英雄 連線檢查</h1><p>輸入房間密碼，看看這支手機連不連得到房間裡的人。</p><input id="c" inputmode="numeric" maxlength="4" aria-label="房間密碼"> <button id="b">檢查</button><p id="s"></p><ul id="l"></ul>
+<script src="js/net.js"></script><script>
+const $=i=>document.getElementById(i);let r=null,lat={};
+function go(){const c=$('c').value.replace(/\D/g,'');if(c.length!==4)return;if(r)r.leave();lat={};r=EGGNET.join(c);r.on('o',m=>{if(m.data&&m.data.to===r.me)lat[m.peer]=Math.min(lat[m.peer]||1e9,Math.round((performance.now()-m.data.t)/2))});r.on('p',m=>r.emit('o',{to:m.peer,t:m.data.t}))}
+$('b').onclick=go;const q=new URLSearchParams(location.search).get('r');if(q){$('c').value=q;go()}
+setInterval(()=>{if(!r)return;r.emit('p',{t:performance.now()});const d=r._dbg(),n=d.up.filter(Boolean).length;$('s').textContent='轉送站：'+n+'/'+d.up.length+' 個連得上';$('l').textContent='';const P=r.peers().filter(p=>!p.sameTab);if(!P.length){const e=document.createElement('li');e.textContent='房間裡還沒看到別人';$('l').append(e)}P.forEach((p,i)=>{const e=document.createElement('li');e.textContent='玩家 '+(i+1)+'：'+(p.direct?'直接連線':'經過轉送站')+(lat[p.peer]?'，延遲約 '+(lat[p.peer]/1000).toFixed(2)+' 秒':'')+'';$('l').append(e)})},1000);
+</script></body></html>
