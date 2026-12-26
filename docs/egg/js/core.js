@@ -224,8 +224,9 @@ if(window.SE_WEB){SE.WEB=1;SE.ROLES={kid:{n:'紅帽',col:'#ffb09a',sfx:'',pal:nu
 let role0='kid';try{const r=localStorage.getItem('stealegg_role');if(SE.ROLES[r])role0=r}catch(e){}
 SE.role=role0;SE.roleOK=!!navigator.webdriver&&!window.__askRole;   // 選好玩家之前：不連雲端、不寫存檔、不賺離線金幣
 let KEY='stealegg_v1'+SE.ROLES[SE.role].sfx;
-SE.defSave=()=>({v:2,coins:20,sp:0,tm:0,slot:0,hat:0,slots:[],index:{},pity:0,boot:0,luck:0,cb:0,fxs:{},trail:0,xm:{n:0,got:{},hat:0,day:''},lose:Array(42).fill(0),tut:0,stats:{eggs:0,hatched:0,earned:0},voice:1,adm:{xmas:'auto',guard:1,coin:1,hatch:1},pin:'1234',ts:Date.now()});
-SE.fix=function(s){const d=SE.defSave();s=Object.assign(d,s||{});s.adm=Object.assign(SE.defSave().adm,s.adm||{});s.stats=Object.assign(SE.defSave().stats,s.stats||{});if(!Array.isArray(s.slots))s.slots=[];
+SE.defSave=()=>({v:2,coins:20,sp:0,tm:0,slot:0,hat:0,slots:[],index:{},pity:0,boot:0,luck:0,cb:0,fxs:{},trail:0,xm:{n:0,got:{},hat:0,day:''},lose:Array(42).fill(0),tut:0,stats:{eggs:0,hatched:0,earned:0},voice:1,adm:{xmas:'auto',guard:1,coin:1,hatch:1},pin:'0510',pv:1,ts:Date.now()});
+SE.fix=function(s){const d=SE.defSave();/* R28：家長密碼統一改一次（pv＝已改過）；之後自己再改的會保留。網頁版只換掉舊的預設值，不動別人自己設的 */
+ const oldPin=s&&!s.pv?String(s.pin||''):null;s=Object.assign(d,s||{});if(oldPin!==null){if(!SE.WEB||oldPin==='1234'||!oldPin)s.pin='0510';s.pv=1}s.adm=Object.assign(SE.defSave().adm,s.adm||{});s.stats=Object.assign(SE.defSave().stats,s.stats||{});if(!Array.isArray(s.slots))s.slots=[];
  if(!(s.v>=2)){const BM=[0,2,3],RM=[0,0,1,1,2,2],cv=e=>{if(e&&e.b!=null){e.b=BM[e.b]??0;e.r=RM[e.r]??0}};
   s.slots.forEach(x=>{cv(x.e);cv(x.p)});const ni={};Object.keys(s.index||{}).forEach(k=>{const b=BM[(k/6|0)],r=RM[k%6];if(b!=null)ni[b*3+r]=1});s.index=ni;
   const v=160*(1+.12*(s.spd||0));s.sp=Math.max(0,Math.round(15*(Math.exp((v-140)/38)-1)));delete s.spd;s.lose=Array(42).fill(0);if(s.tut>=3)s.tut=3;s.v=2}
