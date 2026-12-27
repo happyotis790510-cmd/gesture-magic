@@ -331,12 +331,18 @@ function connect(){if(!SE.roleOK)return Promise.resolve(false);if(cloudOK)return
   if(snap&&snap.exists){const dt=snap.data();
    if(dt.sid!==SID){let cs=null;try{cs=SE.fix(JSON.parse(dt.json))}catch(e){}
     if(!cs||typeof cs.coins!=='number'){SE.setCloud('雲端存檔讀不出來，先存在這台');return false}
-    if(SE.newer(cs)){SE.S=cs;offG=0;baseTs=cs.ts;const g=SE.applyOffline(SE.S);SE.mark();SE.emit('saveReplaced',{offline:g})}}
+    const old=SE.S;if(!SE.newer(cs)){if(SE.union(SE.S,cs))SE.mark()}else{SE.union(cs,old);SE.S=cs;offG=0;baseTs=cs.ts;const g=SE.applyOffline(SE.S);SE.mark();SE.emit('saveReplaced',{offline:g})}}
   }
   if(cached){SE.emit('cloudLoad',{found:!!snap.exists});retry(2500);return false}
-  cloudOK=true;SE.setCloud('已連上雲端 ✓');SE.emit('cloudLoad',{ok:true,found:!!(snap&&snap.exists)});dirtyC=true;await saveCloud();return true;
+  cloudOK=true;SE.setCloud('已連上雲端 ✓');SE.emit('cloudLoad',{ok:true,found:!!(snap&&snap.exists)});SE.giftFix();dirtyC=true;await saveCloud();return true;
  }catch(e){SE.setCloud('雲端連不上，正在重連…');retry(4000);return false}finally{connP=null}})();return connP}
 SE.initCloud=connect;
+/* R31：兩台裝置（或兩份存檔）碰在一起時，只留進度多的那份，但收藏類（跑步機、圖鑑、特效、星星、皇冠）兩邊合併，不會再不見。家長改過數值（ep 不同）就以新的為準，不合併 */
+SE.union=(a,b)=>{if(!a||!b||(a.ep||0)!==(b.ep||0))return false;let ch=false;for(const k of['tmk','index','fxs','cst','star']){const x=a[k],y=b[k];if(!x||!y||typeof x!=='object'||typeof y!=='object')continue;for(const i in y){const v=y[i],w=x[i];if(w==null||typeof v==='number'&&typeof w==='number'&&v>w){x[i]=v;ch=true}}}return ch};
+/* R31：補發小玩家的銀河、彩虹天王跑步機（只發一次，只在自己家的版本） */
+SE.giftFix=()=>{const s=SE.S;if(SE.WEB||SE.role!=='kid'||s.g28)return;s.g28=1;[9,10].forEach(i=>{if(s.tmk[i]==null)s.tmk[i]=0});if(SE.tmkMul(10)>SE.tmkMul(s.tme))s.tme=10;SE.mark();SE.emit('tmk',{id:s.tme})};
+/* 玩的時候每 30 秒看一下雲端：如果另一台裝置也在存同一份，就把它的收藏併進來 */
+setInterval(async()=>{if(!cloudOK||!ref||writing||document.hidden||!SE.roleOK)return;const rf=ref;try{const n=await limit(rf.get(),8000);if(rf!==ref||!n||!n.exists)return;const d=n.data();if(d.sid===SID)return;if(SE.union(SE.S,SE.fix(JSON.parse(d.json)))){SE.mark();SE.emit('tmk',{id:SE.S.tme})}}catch(e){}},30000);
 /* 選玩家／換人玩：先把目前這位的進度存完，再換成另一位的存檔 */
 SE.pickRole=async r=>{if(!SE.ROLES[r])return false;const sw=r!==SE.role;
  if(SE.roleOK&&!sw)return true;
