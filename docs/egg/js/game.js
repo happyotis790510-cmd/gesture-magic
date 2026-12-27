@@ -135,7 +135,7 @@ function deposit(){const s=S();
 /* R15：蛋才佔孵化墊。每顆蛋分到最前面的空墊子，孵化前不會換位置；墊子滿了的蛋照樣孵，只是不畫（回傳 -1） */
 const padMap=new Map();function padOf(x){return padMap.has(x)?padMap.get(x):assignPads().has(x)?padMap.get(x):-1}
 function assignPads(){const L=S().slots;for(const x of padMap.keys())if(x.k!=='egg'||!L.includes(x))padMap.delete(x);const used=new Set(padMap.values()),C=Math.min(SE.SLOTMAX,SE.cap());let j=0;for(const x of L){if(x.k!=='egg'||padMap.has(x))continue;while(used.has(j))j++;if(j>=C)break;used.add(j);padMap.set(x,j)}return padMap}
-function updPw(){if(curB<0){U.setPw(-1,false);return}U.setPw(curB,SE.pSpeed(PL.carry)>=SE.gSpeed(curB,PL.carry)*1.02)}
+function updPw(){if(curB<0){U.setPw(-1,false);return}U.setPw(curB,curB>=SE.CH0?SE.canWin(curB):SE.pSpeed(PL.carry)>=SE.gSpeed(curB,PL.carry)*1.02)}
 
 /* ---------- 特效：星星爆開、金幣飛向 HUD、光柱、揚塵、速度線 ---------- */
 const FXI={};let PILLAR_GEO=null;
@@ -188,7 +188,7 @@ function update(dt){
  tAll+=dt;const s=S();
  updateFx(dt);
  if(hitStop>0){hitStop-=dt;return}          // 偷到蛋的停格
- if(s!==lastS)onSaveChanged(true);
+ if(s!==lastS)onSaveChanged(true);SE._px=PL.x;
  let ix=0,iy=0;if(keys.arrowleft||keys.a)ix-=1;if(keys.arrowright||keys.d)ix+=1;if(keys.arrowup||keys.w)iy-=1;if(keys.arrowdown||keys.s)iy+=1;
  if(joy){ix+=joy.dx;iy+=joy.dy}
  let m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m;m=1}
@@ -207,7 +207,7 @@ function update(dt){
  const B=SE.BOUNDS;PL.x=Math.max(B.x0,Math.min(B.x1,PL.x));PL.y=Math.max(B.y0,Math.min(B.y1,PL.y));
  if(PL.carry&&PL.x<SE.BASE_X1-30&&PL.knock<=0)deposit();
  for(const n of NESTS){if(!n.egg&&!n.taken&&SE.inCh(n.bi)){n.re-=dt;if(n.re<=0)n.egg=SE.ch.roll(n)}}
- SE.ch.moves(dt);
+ SE.ch.moves(dt);SE.chal.step(dt);
  let chased=false;
  for(const G of GUARDS){if(!SE.inCh(G.bi))continue;const gs=SE.gSpeed(G.bi,PL.carry);
   // R14：守衛正在追隊友 → 跟著隊友那邊的位置跑，不理我；隊友脫身後走回家
@@ -274,7 +274,7 @@ function penPush(p){const P=SE.PEN;for(const o of penObs()){const ox=p.x-o.x,oy=
 /* ---------- 3D 同步 ---------- */
 const v3=new THREE.Vector3(),v3b=new THREE.Vector3();
 function syncScene(dt){const s=S(),t=tAll;
- if(SE.coop)SE.coop.update(dt,t);SE.ch.draw3(dt,t);
+ if(SE.coop)SE.coop.update(dt,t);SE.ch.draw3(dt,t);SE.chal.draw3(dt,t);
  // 玩家
  PLV.holder.position.set(PL.x*K,0,PL.y*K);
  PLV.vis.update(dt,t,{moving:PL.mv>.1?Math.min(1,PL.mv):0,running:onTM&&tmRun,onTM,carrying:PL.carry,knock:Math.max(0,PL.knock),face:PL.face,chased:PL.chased});
@@ -413,7 +413,7 @@ function drawOverlay(){const g=octx,t=tAll,s=S();g.setTransform(DPR,0,0,DPR,0,0)
  // 粒子
  for(const p of parts){const q=toScreen(p.x,p.y,p.h);if(q.z>1)continue;g.globalAlpha=Math.max(0,Math.min(1,p.life));g.fillStyle=p.col;g.beginPath();g.arc(q.x,q.y,p.r,0,7);g.fill()}g.globalAlpha=1;
  drawFx(g);
- SE.ch.draw(g,t);if(SE.coop)SE.coop.draw(g,t);
+ SE.ch.draw(g,t);SE.chal.draw(g,t);if(SE.coop)SE.coop.draw(g,t);
  // 浮動數字
  for(const f of floats){const q=toScreen(f.x,f.y,f.h);if(q.z>1)continue;g.globalAlpha=Math.min(1,f.life*2);txt(g,f.t,q.x,q.y,22,f.col,5)}g.globalAlpha=1;
  // 守衛在畫面外追來：紅色警示箭頭
@@ -508,14 +508,14 @@ function start(){if(started)return;window.__perfT={t0:performance.now()};
  SE.on('modal',d=>{if(d&&!d.on)lastT=performance.now()});
  bindInput();
  if(SE.fxAdm)SE.fxAdm.init();if(SE.plAdm)SE.plAdm.init();if(SE.tmUI){SE.onTM=()=>onTM;SE.tmUI.init()}
- SE.ch.init({PL,GUARDS,NESTS,K,U,scene,toScreen,isModal,spawnParts,starBurst,size:()=>[CW,CH],snap:()=>{CAM.init=false;curB=-2;updateCamera(0,true);updPw()}});
+ SE.chal.init({PL,GUARDS,K,U,scene,toScreen,isModal,spawnParts,starBurst});SE.ch.init({PL,GUARDS,NESTS,K,U,scene,toScreen,isModal,spawnParts,starBurst,size:()=>[CW,CH],snap:()=>{CAM.init=false;curB=-2;updateCamera(0,true);updPw()}});
  if(SE.coop)SE.coop.init({PL,GUARDS,K,U,A,I,scene,camera,toScreen,txt,wrap,killVis,isModal,spawnParts,starBurst,size:()=>[CW,CH],updPw,onTM:()=>onTM,tmRun:()=>tmRun});
  setInterval(perSecond,1000);
  started=true;lastT=performance.now();requestAnimationFrame(loop);window.__perfT.startDone=performance.now();requestAnimationFrame(()=>{window.__perfT.firstFrame=performance.now()});
  setTimeout(()=>SE.initCloud(),50);
  window.__game={slotStats:()=>{const o={};for(const v of slotV.values()){if(!v.holder)continue;const k=v.kind+(v.fxh?'+fx':'');o[k]=o[k]||{n:0,tri:0,mesh:0};o[k].n++;v.holder.traverse(m=>{if(m.isMesh||m.isPoints){if(!m.visible)return;o[k].mesh++;const g=m.geometry;if(g)o[k].tri+=(g.index?g.index.count:g.attributes.position.count)/3*(m.isInstancedMesh?m.count:1)}})}return o},S:()=>SE.S,PL,NESTS,GUARDS,act,BIOMES:SE.BIOMES,get stubs(){return stubs},get revealQ(){return revealQ.length},pets:()=>[...slotV.values()].filter(v=>v.kind==='pet').map(v=>({x:v.pos.x,y:v.pos.y})),fxCount:()=>({fx:fx.length,coins:coinsFx.length,pillars:pillars.length}),
   zoom(z){if(z!=null)setZoom(z);return zoomT},
-  sim(up,dn){keys.arrowleft=1;keys.arrowup=up;keys.arrowdown=dn;hitStop=0;update(1/60);keys.arrowleft=keys.arrowup=keys.arrowdown=0},
+  sim(up,dn,j){if(j)joy={dx:j[0],dy:j[1]};else keys.arrowleft=1;keys.arrowup=up;keys.arrowdown=dn;hitStop=0;update(1/60);keys.arrowleft=keys.arrowup=keys.arrowdown=0;if(j)joy=null},
   perf:{pause(on){perfPause=!!on;lastT=performance.now()},quality(){applyQuality(false);return{q:curQ,QL,pr:renderer.getPixelRatio()}},pr(v){const i=PR_STEPS.indexOf(v);if(i>=0)setPR(i);return renderer.getPixelRatio()},step(n,dt){applyQuality(false);dt=dt||1/60;const g=renderer.getContext(),px=new Uint8Array(4),T=[];for(let i=0;i<(n||1);i++){const t0=performance.now();frameStep(dt);const t1=performance.now();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);T.push([t1-t0,performance.now()-t0])}return T},get renderer(){return renderer},get scene(){return scene},get camera(){return camera}},
   info:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures,modal:isModal(),onTM,tmRun})};
 }

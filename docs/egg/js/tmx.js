@@ -112,5 +112,5 @@ const BUILD=[null,
  return(dt,t,k)=>{const f=S(t*(1.7+k*3.4));wg.forEach((q,i)=>{q.rotation.z=(i?1:-1)*(.12+f*.2);q.rotation.y=(i?-1:1)*(.18+f*.12)});cr.position.y=3.75+S(t*1.6)*.18;cr.rotation.y=t*(.7+k*1.4);hl.forEach((q,i)=>{q.position.set(0,.45+i*.42+S(t*1.2+i)*.1,-.2);q.rotation.set(-PI/2+.05*S(t+i),0,0);q.rotation.z=t*(.3+i*.12+k*.6)*(i%2?-1:1)});for(let i=0;i<14;i++){const u=(t*(.14+k*.16)+i/14)%1,a=u*PI;st.put(i,-C(a)*6.1,.4+S(a)*5.9,-3.7,0,t*2+i,t+i,.55+.9*S(a))}}}
 ];
 function make(id){const K=SE.TMK[id];if(!K||!BUILD[id])return null;const R=rig(id,K.pal),up=BUILD[id](R);let rn=0;R.id=id;R.update=(dt,t,run)=>{rn+=(run-rn)*Math.min(1,dt*5);R.U.uT.value=t%600;R.U.uPw.value=rn;R.U.uOff.value=(R.U.uOff.value+dt*(R.bs||0))%792;up(dt,t%600,rn)};return R}
-SE.tmx={make,L,D,_n:BUILD.length-1};
+SE.tmx={rig,make,L,D,_n:BUILD.length-1};
 })();

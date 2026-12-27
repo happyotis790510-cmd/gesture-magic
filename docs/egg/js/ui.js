@@ -149,7 +149,7 @@ const XFB={
   ol(g,5);rrect(g,14,58,68,28,8);g.fillStyle='#b86a2a';g.fill();g.stroke();one(26,52,15);one(70,52,15);one(38,40,16);one(58,40,16);one(48,26,17);
   ol(g,4);g.fillStyle='#ffd23f';rrect(g,14,58,68,8,4);g.fill();g.stroke();g.fillStyle='#fff';spark4(g,84,16,9,'#fff6a8');spark4(g,12,22,7,'#fff')}};
 function xCanvas(k,px){const c=document.createElement('canvas');c.width=c.height=px||96;const g=c.getContext('2d');g.scale(c.width/96,c.width/96);try{XFB[k](g)}catch(e){}return c}
-const isXPet=p=>!!p&&(p.ev===1||(SE.XPID0!=null&&SE.petId(p)>=SE.XPID0));
+const isXPet=p=>!!p&&(p.ev===1||(SE.petId(p)>=SE.XPID0&&SE.petId(p)<SE.XPID0+SE.XPETS.length));
 // 產生器寵物（id 36+，只有 a 原型）的 2D 退回畫法：原型 → 耳朵型
 const ARCH_E={bunny:'long',fox:'tri',cat:'tri',dog:'round',mouse:'round',panda:'round',bear:'round',monkey:'round',lion:'round',sheep:'round',pig:'round',deer:'round',horse:'tri',dragon:'horn',dino:'none',bird:'comb',owl:'tri',slime:'none',snake:'none',frog:'none',turtle:'none',crab:'none',seal:'none',penguin:'none',fish:'none',octopus:'none',robot:'none',bee:'none',ghost:'none'};
 const EGGCOL=['#fff2d0','#a8e0f5','#bfe8c8','#d8efff','#ff8a4a','#9a7fe0','#ffc2e2','#7fd6e8','#f4f8ff','#b9a3ff','#c9d2de','#ffe6a8'];
@@ -484,13 +484,13 @@ setInterval(()=>{if(modal&&$('mShop')?.classList.contains('show')){const sc=$('s
 /* ---------- 圖鑑（42 區 × 3 = 126 隻；每 6 區一個「世界」，一次只畫一個世界） ---------- */
 const WPER=6;let dexW=-1;
 function dexWorlds(){return Math.ceil(SE.BIOMES.length/WPER)}
-function renderDex(){const G=$('dexG');if(!G)return;G.innerHTML='';const s=S(),NBm=SE.BIOMES.length,total=NBm*3;let n=0;for(let i=0;i<total;i++)if(s.index[i])n++;$('dexT').textContent=n+'/'+total;
+function renderDex(){const G=$('dexG');if(!G)return;G.innerHTML='';const s=S(),NBm=SE.BIOMES.length,total=NBm*3;let n=0;for(let b=0;b<NBm;b++)for(let r=0;r<3;r++)if(s.index[SE.pidOf(b,r)])n++;$('dexT').textContent=n+'/'+total;
  const NW=dexWorlds(),XN=(SE.XPETS||[]).length,xGot=XN?SE.XPETS.filter((_,j)=>s.index[SE.XPID0+j]).length:0,xTab=XN>0&&((SE.XMAS&&SE.XMAS.on())||xGot>0);
  if(dexW>=NW&&!xTab)dexW=-1;
  if(dexW<0){let hi=0;SE.BIOMES.forEach((b,bi)=>{if(s.sp>=b.req)hi=bi});dexW=Math.min(NW-1,(hi/WPER)|0)}
  // 世界分頁
  const wn=document.createElement('div');wn.className='dexworlds';G.appendChild(wn);
- for(let w=0;w<NW;w++){let gw=0,tw=0;for(let bi=w*WPER;bi<Math.min(NBm,(w+1)*WPER);bi++)for(let r=0;r<3;r++){tw++;if(s.index[bi*3+r])gw++}
+ for(let w=0;w<NW;w++){let gw=0,tw=0;for(let bi=w*WPER;bi<Math.min(NBm,(w+1)*WPER);bi++)for(let r=0;r<3;r++){tw++;if(s.index[SE.pidOf(bi,r)])gw++}
   const bt=document.createElement('button');bt.className='dw'+(w===dexW?' on':'')+(gw===tw?' full':'')+(s.sp<SE.BIOMES[w*WPER].req?' far':'');
   const b0=SE.BIOMES[w*WPER];bt.style.setProperty('--g',b0.ground);bt.style.setProperty('--k',b0.sky);
   bt.innerHTML='<span class="wl">世界</span><span class="wn">'+(w+1)+'</span><span class="wc">'+(gw===tw?'<span class="crown"></span>':gw+'/'+tw)+'</span>';
@@ -513,13 +513,13 @@ function renderDex(){const G=$('dexG');if(!G)return;G.innerHTML='';const s=S(),N
  const nav=document.createElement('div');nav.className='dexnav';G.appendChild(nav);
  const wrap=document.createElement('div');wrap.className='dexwrap';
  for(let bi=dexW*WPER;bi<Math.min(NBm,(dexW+1)*WPER);bi++){const b=SE.BIOMES[bi];const blk=document.createElement('div');blk.className='dexb';blk.style.setProperty('--g',b.ground);blk.style.setProperty('--k',b.sky);
-  const got=[0,1,2].filter(r=>s.index[bi*3+r]).length;const far=s.sp<b.req;
+  const got=[0,1,2].filter(r=>s.index[SE.pidOf(bi,r)]).length;const far=s.sp<b.req;
   const h=document.createElement('div');h.className='dexh';h.innerHTML='<span class="no">'+(bi+1)+'</span>'+lt(b.name,'sm')+'<span class="sp"></span><b>'+got+'/3</b>';if(got===3)h.classList.add('full');blk.appendChild(h);
   const chip=document.createElement('button');chip.textContent=(bi+1)+' '+b.name;if(far)chip.classList.add('far');
   if(got===3){chip.classList.add('full');chip.insertAdjacentHTML('afterbegin','<span class="crown" aria-label="收集完"></span>');h.querySelector('b').insertAdjacentHTML('afterbegin','<span class="crown"></span>')}
   chip.onclick=()=>{blk.scrollIntoView({behavior:'smooth',block:'start'});say(b.name)};nav.appendChild(chip);
   const gr=document.createElement('div');gr.className='dexg';
-  for(let r=0;r<3;r++){const id=bi*3+r,has=s.index[id],P=SE.PETS[id];if(!P)continue;const d=document.createElement('div');d.className='it dx r'+r;if(!has)d.classList.add('lock');
+  for(let r=0;r<3;r++){const id=SE.pidOf(bi,r),has=s.index[id],P=SE.PETS[id];if(!P)continue;const d=document.createElement('div');d.className='it dx r'+r;if(!has)d.classList.add('lock');
    d.appendChild(petThumb(id,0,0,!has));if(!has)d.insertAdjacentHTML('beforeend','<span class="qm">?</span>');const nm=document.createElement('div');nm.className='nm';nm.textContent=has?P.n:'？？？';d.appendChild(nm);d.appendChild(rarTag(r));
    d.onclick=()=>say(has?SE.RN[r]+'的'+P.n:'還沒找到，去'+b.name+'偷'+SE.RN[r]+'的蛋');gr.appendChild(d)}
   blk.appendChild(gr);wrap.appendChild(blk)}
@@ -704,6 +704,7 @@ let resetArm=false,resetT=0;
 function syncQ(){const q=S().adm.q||'auto';document.querySelectorAll('#aQrow .qb').forEach(b=>{b.classList.toggle('on',b.dataset.q===q);b.onclick=()=>{S().adm.q=b.dataset.q;SE.mark();syncQ();admMsg('畫質：'+b.textContent+(b.dataset.q==='auto'?'（會依手機速度自動調整）':b.dataset.q==='save'?'（比較省電、比較不燙）':''))}})}
 function syncXA(){const x=S().adm.xmas||'auto';document.querySelectorAll('#aXrow .qb').forEach(b=>{b.classList.toggle('on',b.dataset.x===x);b.onclick=()=>{S().adm.xmas=b.dataset.x;SE.mark();syncXA();const on=!!(SE.XMAS&&SE.XMAS.on());SE.emit('xmasToggle',{on});admMsg('聖誕活動：'+b.textContent+'（現在'+(on?'開著':'關著')+'）')}})}
 function openAdm(){openModal('mAdm');const a=S().adm;syncQ();syncXA();
+ {const L=[...$('aCh').querySelectorAll('.qb')],sy=()=>L.forEach(b=>b.classList.toggle('on',+b.dataset.v===(S().adm.chal||1)));L.forEach(b=>b.onclick=()=>{S().adm.chal=+b.dataset.v;SE.mark();SE.saveSoon();sy()});sy()}
  [['aG','guard'],['aC','coin'],['aH','hatch']].forEach(([id,k])=>{$(id).value=a[k];$(id+'v').textContent='×'+(+a[k]).toFixed(2).replace(/\.?0+$/,'');$(id).oninput=e=>{S().adm[k]=+e.target.value;$(id+'v').textContent='×'+(+e.target.value).toFixed(2).replace(/\.?0+$/,'');SE.mark()}});
  $('aCode').value=enc(JSON.stringify(S()));setCloudText(SE.cloudSt);$('aMsg').textContent='';resetArm=false;$('aReset').textContent='重新開始'}
 function admMsg(t,ok=true){const m=$('aMsg');m.textContent=t;m.style.color=ok?'#1e8a3a':'#d22'}

@@ -63,7 +63,7 @@ function draw(g,t){const P=X.PL,[CW,CH]=X.size();
 /* ---------- 頭目蛋：每章第 6 區最裡面那個巢，10 分鐘一次 ---------- */
 const bossNest=c=>X.NESTS[(c*SE.CHL+SE.CHL-1)*5+4],ready=c=>SE.S.tut>=4&&Date.now()-((SE.S.boss||{})[c]||0)>600000;
 function roll(n){if(n===bossNest(SE.chap)&&ready(SE.chap)){const fx=Math.random()<.5?SE.rollFx():0;return{b:n.bi,r:2,s:1,m:Math.random()<.35?2:1,fx,boss:1}}return SE.rollEgg(n.bi,n.depth)}
-const winable=bi=>SE.pSpeed(null)>=SE.mv(SE.BIOMES[bi].req)*1.0;
+const winable=SE.canWin;
 /* ---------- 特殊蛋提示 ---------- */
 function setSP(n,k){SP={n,k,e:n.egg,left:45,im:null,said:0};const e=n.egg;try{const c=SE.items.thumb('egg',{b:e.b,r:e.r,s:0,m:e.m||0,ev:e.ev,pid:e.pid},128);SP.im=c;const g=$('spCv').getContext('2d');g.clearRect(0,0,128,128);g.drawImage(c,0,0,128,128)}catch(err){}
  $('spCh').textContent=SE.inCh(n.bi)?'':SE.chOf(n.bi)+1;$('spCh').style.display=SE.inCh(n.bi)?'none':'';$('spEgg').dataset.k=k;$('spK').textContent=k==='boss'?'👑':k==='xmas'?'🎁':'🌈'}
@@ -88,13 +88,13 @@ function go(c,after){if(going||!X)return;const P=X.PL;if(P.carry){X.U.toast('先
   setTimeout(()=>{f.classList.remove('show');going=false;if(!after){X.U.banner('第 '+(c+1)+' 章　'+SE.CHAPS[c][0]);X.U.say('第'+(c+1)+'章，'+SE.CHAPS[c][0]+'！')}},420)},330)}
 function openMap(){if(X.PL.carry){X.U.toast('先把蛋帶回家');X.U.say('先把蛋帶回家，再換地圖');return}const G=$('chG'),s=SE.S,top=SE.chTop();G.innerHTML='';
  for(let c=0;c<SE.NCH;c++){const op=SE.chOpen(c),b=document.createElement('button');b.className='chc'+(op?'':' lock')+(c===SE.chap?' now':'')+(c===top&&c!==SE.chap?' hint':'');b.style.setProperty('--c',SE.CHAPS[c][1]);
-  const n=document.createElement('b');n.className='cn';n.textContent=c+1;b.appendChild(n);const p=X.U.petThumb(c*SE.CHL*3+2,0,0,!op);p.classList.add('cp');b.appendChild(p);
+  const n=document.createElement('b');n.className='cn';n.textContent=c+1;b.appendChild(n);const p=X.U.petThumb(SE.pidOf(c*SE.CHL,2),0,0,!op);p.classList.add('cp');b.appendChild(p);
   const nm=document.createElement('span');nm.className='cm';nm.textContent=SE.CHAPS[c][0];b.appendChild(nm);
-  const e=document.createElement('div');e.className='ce';if(op){for(let j=0;j<SE.CHL;j++){const i=document.createElement('i'),bi=c*SE.CHL+j;if([0,1,2].some(r=>s.index[bi*3+r]))i.className='on';e.appendChild(i)}}else{const q=document.createElement('i');q.className='bar';const need=Math.log(1+SE.BIOMES[c*SE.CHL].req),k=document.createElement('u');k.style.width=Math.round(100*Math.min(1,Math.log(1+s.sp)/need))+'%';q.appendChild(k);e.append('👟',q)}b.appendChild(e);
-  const d=document.createElement('div');d.className='cd';d.textContent=(op?(winable(c*SE.CHL+5)?'😄 ':winable(c*SE.CHL+2)?'😮 ':'😰 '):'🔒 ')+'🌶️'.repeat(1+(c/2.4|0));b.appendChild(d);
+  const e=document.createElement('div');e.className='ce';if(op){for(let j=0;j<SE.CHL;j++){const i=document.createElement('i'),bi=c*SE.CHL+j;if([0,1,2].some(r=>s.index[SE.pidOf(bi,r)]))i.className='on';e.appendChild(i)}}else{const q=document.createElement('i');q.className='bar';const need=Math.log(1+SE.BIOMES[c*SE.CHL].req),k=document.createElement('u');k.style.width=Math.round(100*Math.min(1,Math.log(1+s.sp)/need))+'%';q.appendChild(k);e.append('👟',q)}b.appendChild(e);
+  const d=document.createElement('div');d.className='cd';d.textContent=c*SE.CHL>=SE.CH0&&op?'⭐ '+SE.chal.total(c)+'/18':(op?(winable(c*SE.CHL+5)?'😄 ':winable(c*SE.CHL+2)?'😮 ':'😰 '):'🔒 ')+'🌶️'.repeat(1+(c/2.4|0));b.appendChild(d);
   if((s.star||{})[c]){const w=document.createElement('span');w.className='cw';w.textContent='👑';b.appendChild(w)}if(SP&&SE.chOf(SP.n.bi)===c){const w=document.createElement('span');w.className='cs';w.textContent=$('spK').textContent;b.appendChild(w)}
   b.onclick=()=>{if(!op){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');locked();return}X.U.closeModal();if(c===SE.chap){X.U.say('你已經在第'+(c+1)+'章了');return}go(c)};G.appendChild(b)}
- X.U.openModal('mCh');X.U.say('要去哪一章冒險？')}
+ X.U.openModal('mCh');{const q=G.querySelector('.hint')||G.querySelector('.now');if(q)q.scrollIntoView({block:'center'})}X.U.say('要去哪一章冒險？')}
 function init(ctx){X=ctx;mk();$('bMap').onclick=()=>{if(!X.isModal())openMap()};$('spEgg').onclick=flyEgg;
  SE.on('deposit',d=>{fails=0;const e=d&&d.egg;if(e&&e.boss){const c=SE.chOf(e.b),s=SE.S,first=!(s.star||{})[c];s.boss=Object.assign({},s.boss,{[c]:Date.now()});s.star=Object.assign({},s.star,{[c]:1});SE.mark();SE.saveSoon();setTimeout(()=>{X.U.banner('👑 頭目蛋到手！');X.U.say(first?'太厲害了！第'+(c+1)+'章過關，拿到皇冠！':'太厲害了！頭目蛋到手！')},700)}});
  SE.on('caught',()=>{clear();if(++fails===3){fails=0;setTimeout(()=>{X.U.toast('👟 去跑步機練快一點，再來挑戰！',3500);X.U.say('去跑步機練快一點，再來挑戰！')},1500)}})}

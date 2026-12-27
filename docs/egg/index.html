@@ -582,7 +582,7 @@ textarea,.pin{width:100%;font:16px monospace;border:3px solid var(--ink);border-
 #emoCard{position:fixed;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 4px);transform:translate(-50%,160%);z-index:16;display:flex;align-items:center;gap:10px;background:linear-gradient(#fff6c8,#ffd76a);border:5px solid var(--ink);border-radius:28px;box-shadow:0 0 0 4px #fff,0 8px 0 4px rgba(74,42,18,.4);padding:6px 20px 6px 10px;opacity:0;pointer-events:none;transition:transform .32s cubic-bezier(.3,1.6,.5,1),opacity .2s;white-space:nowrap}#emoCard.show{transform:translate(-50%,0);opacity:1}#emoCard.me{background:linear-gradient(#fff,#dff3ff)}
 #emoFace{width:64px;height:64px}#emoE{font-size:58px;line-height:70px}#emoCard.show #emoE{animation:hop .5s 5}#emoN{font-size:23px;font-weight:900;color:var(--ink)}
 /* R16 章節地圖、特殊蛋泡泡 */
-#chG{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;padding:8px 2px 4px}
+#chG{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:8px 2px 4px}
 .chc{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 9px;border:4px solid var(--ink);border-radius:20px;background:linear-gradient(#fff,color-mix(in srgb,var(--c) 45%,#fff));box-shadow:0 5px 0 rgba(74,42,18,.45);font-family:inherit;color:var(--ink);cursor:pointer;min-width:0}.chc:active{transform:translateY(3px)}
 .chc .cn{font-size:30px;line-height:1;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}.chc .cp{width:100%;max-width:84px;height:auto;aspect-ratio:1}.chc .cm{font-weight:900;font-size:13px;white-space:nowrap}.chc .cd{font-size:15px;white-space:nowrap}
 .ce{display:flex;gap:3px;align-items:center;font-size:14px;width:88%;justify-content:center}.ce i{width:9px;height:12px;border:2px solid var(--ink);border-radius:50% 50% 48% 48%/60% 60% 40% 40%;background:#fff}.ce i.on{background:#ffd23f}.ce i.bar{flex:1;height:10px;border-radius:9px;overflow:hidden}.ce u{display:block;height:100%;background:#5fd068}
@@ -814,6 +814,7 @@ window.__LP={n:14,d:0,shown:0,u(){const f=Math.min(1,this.d/Math.max(1,this.n));
 <div id="who"><div class="lt" data-t="今天是誰要玩？"><i>今天是誰要玩？</i></div><div class="ws"><button data-r="kid"><canvas width="240" height="240"></canvas><span class="lt" data-t="小玩家"><i>小玩家</i></span></button><button data-r="dad"><canvas width="240" height="240"></canvas><span class="lt" data-t="大玩家"><i>大玩家</i></span></button></div></div>
 <div class="modal" id="mPin"><div class="card" style="width:min(380px,100%);text-align:center"><h2><span class="ttl"><span class="lt sm" data-t="家長設定" style="font-size:24px"><i>家長設定</i></span></span><button class="tb x" data-close aria-label="關閉">✕</button></h2><div class="body"><p style="font-weight:900;margin:4px 0 10px">請輸入家長密碼</p><input class="pin" id="pinIn" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><p><button class="tb buy" id="pinOk">進入</button></p><p id="pinErr" style="color:#d22;font-weight:900;margin:0"></p></div></div></div>
 <div class="modal" id="mAdm"><div class="card"><h2><span class="ttl"><span class="lt sm" data-t="家長後台" style="font-size:24px"><i>家長後台</i></span></span><button class="tb x" data-close aria-label="關閉">✕</button></h2><div class="body">
+  <div class="row" id="aCh"><label>機關難度</label><button class="tb qb" data-v="0.75" style="--c:#5fcf55">輕鬆</button><button class="tb qb" data-v="1" style="--c:#5fcf55">正常</button><button class="tb qb" data-v="1.25" style="--c:#5fcf55">困難</button></div>
   <div class="row"><label>守衛速度</label><input type="range" id="aG" min="0.5" max="1.5" step="0.05"><b id="aGv"></b></div>
   <div class="row"><label>金幣倍率</label><input type="range" id="aC" min="0.5" max="3" step="0.1"><b id="aCv"></b></div>
   <div class="row"><label>孵化時間</label><input type="range" id="aH" min="0.3" max="2" step="0.1"><b id="aHv"></b></div>
@@ -853,14 +854,14 @@ window.__LP={n:14,d:0,shown:0,u(){const f=Math.min(1,this.d/Math.max(1,this.n));
 
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:30;font-size:28px;font-weight:900" class="out"><img id="logo" src="art/logo.png" alt="偷蛋小英雄" style="width:60vw;max-width:560px;max-height:55vh;object-fit:contain;display:none" onload="this.style.display='block';this.dataset.ok=1;__LP.done()" onerror="this.remove();__LP.done()"><div id="lTitle">偷蛋小英雄</div><div class="lwrap"><div class="lbar"><i id="lFill"></i></div><span class="legg" id="lEgg"></span></div><div id="lTxt"><span>載入中…</span><span id="lPct">0%</span></div></div>
 <script src="js/three.min.js?v=eb854986"></script><script>__LP.done()</script>
-<script src="js/core.js?v=cca080ee"></script><script>__LP.done()</script>
-<script src="js/world.js?v=67d1decb"></script><script>__LP.done()</script>
+<script src="js/core.js?v=99c5c3a9"></script><script>__LP.done()</script>
+<script src="js/world.js?v=96f64fb0"></script><script>__LP.done()</script>
 <script src="js/actors.js?v=2fd915fe"></script><script>__LP.done()</script>
 <script src="js/items.js?v=a4d2f37c"></script><script>__LP.done()</script>
 <script src="js/pets_ext.js?v=970e0121"></script><script>__LP.done()</script>
 <script src="js/pets_gen.js?v=ad9cc042"></script><script>__LP.done()</script>
-<script src="js/eggs_gen.js?v=ae1125a3"></script><script>__LP.done()</script>
-<script src="js/guards_gen.js?v=3b7f31af"></script><script>__LP.done()</script>
+<script src="js/eggs_gen.js?v=a1fb99d9"></script><script>__LP.done()</script>
+<script src="js/guards_gen.js?v=96bf0ba0"></script><script>__LP.done()</script>
 <script src="js/post.js?v=3bc3d1e7"></script>
 <script src="js/fx2.js?v=02e9f714"></script>
 <script src="js/fx.js?v=e0d4fe7a"></script>
@@ -878,17 +879,18 @@ window.__LP={n:14,d:0,shown:0,u(){const f=Math.min(1,this.d/Math.max(1,this.n));
 <script src="js/fx14.js?v=6d57bc09"></script>
 <script src="js/fx15.js?v=bdb31c87"></script>
 <script src="js/fx16.js?v=ebe74fe9"></script><script>__LP.done()</script>
-<script src="js/ui.js?v=fd428d49"></script><script>__LP.done()</script>
+<script src="js/ui.js?v=1c3ee0d5"></script><script>__LP.done()</script>
 <script src="js/xmas.js?v=9073fb55"></script><script>__LP.done()</script>
 <script src="js/fxadm.js?v=fd5aea65"></script>
 <script src="js/pladm.js?v=7c3aef41"></script>
-<script src="js/tmx.js?v=28a0dc74"></script>
+<script src="js/tmx.js?v=be739f71"></script>
 <script src="js/tmui.js?v=5ebdd653"></script>
-<script src="js/chap.js?v=e65ef63e"></script>
+<script src="js/chal.js?v=c14ebf5c"></script>
+<script src="js/chap.js?v=88888551"></script>
 <script src="js/net.js?v=b3ed5292"></script>
 <script src="js/web.js?v=b6a7b514"></script>
 <script src="js/coop.js?v=d7032ae9"></script>
-<script src="js/game.js?v=09931521"></script><script>__LP.done()</script>
+<script src="js/game.js?v=4a9f7758"></script><script>__LP.done()</script>
 <script>
 {const go=d=>{try{if(d&&d.json){const h=SE.fix(JSON.parse(d.json));if(d.role===SE.role&&SE.prog(h)>=SE.prog(SE.S)){SE.S=h;SE.roleOK=true}}}catch(e){}SE.ui.init();SE.game.start();__LP.finish();window.claude?.hot?.snapshot?.(()=>(SE.roleOK?{json:JSON.stringify(SE.S),role:SE.role}:{}))};
 window.claude?.hot?.ready?window.claude.hot.ready(go):go(window.claude?.hot?.data??{})}
