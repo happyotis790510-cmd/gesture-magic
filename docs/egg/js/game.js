@@ -91,7 +91,7 @@ let CW=1,CH=1,DPR=1;
 let tAll=0,lastT=0,started=false;
 let parts=[],floats=[],revealQ=[],fx=[],coinsFx=[],pillars=[],hitStop=0,dustT=0,tmTime=0,tmExitHint=false;
 let rainbowT=90,popT=0;
-let actOn=null,curB=-2,onTM=false,tmRun=false,tmAcc=0,tmSteps=0,tmHint=false,pwT=0;
+let lastTmk=0,actOn=null,curB=-2,onTM=false,tmRun=false,tmAcc=0,tmSteps=0,tmHint=false,pwT=0;
 let lastS=null,lastTm=-1,lastSp=-1,signT=0,padSig='',beltSpd=-1;
 const keys={};let joy=null;
 const isModal=()=>!!(U&&U.isModal&&U.isModal());
@@ -240,10 +240,13 @@ function update(dt){
  pwT+=dt;if(bi>=0&&pwT>1){pwT=0;updPw()}
  // 世界同步：跑步機等級、招牌、孵化格
  if(s.tm!==lastTm){lastTm=s.tm;W.setTreadmill(s.tm)}
+ if(s.tme!==lastTmk){lastTmk=s.tme;if(W.setTmk)W.setTmk(s.tme)}
  signT-=dt;if(s.sp!==lastSp&&signT<=0){lastSp=s.sp;signT=.5;W.refreshSigns()}
 }
 // 孵化彈窗按「好棒！」後：ui 已寫入 S.index、獎勵、tut 2→3（含語音/橫幅），這裡只同步畫面
 function hatchDone(x){U.refreshHUD();updPw();
+ // R29：每孵出一隻寵物，都有機會從蛋裡掉出造型跑步機
+ if(SE.tmUI&&x&&x.p){const id=SE.rollTm(x.p.b);if(id)setTimeout(()=>SE.tmUI.reveal(id),350)}
  // R5：帶特效的寵物孵出 → 在樂園牠身上來一次大爆發（ui.js 已經登錄 S.fxs／自動裝上拖尾）
  const p=x&&x.p;if(p&&p.fx&&SE.fx&&SE.fx.burst){const v=slotV.get(x),P=SE.PEN;const pos=v&&v.holder?v.holder.position:new THREE.Vector3((P.x0+P.x1)/2*K,0,(P.y0+P.y1)/2*K);try{SE.fx.burst(scene,pos,p.fx)}catch(e){console.warn('[fx] burst',e)}}}
 // 存檔被換掉（雲端載入 / 存檔碼 / 重新開始）：清手上的蛋、重 roll 所有巢、守衛回家、重建寵物與孵化格
@@ -501,10 +504,10 @@ function start(){if(started)return;window.__perfT={t0:performance.now()};
  // R7 聖誕活動：家長切換活動 / 拿到聖誕帽；auto 模式跨日期（1/1 結束）每 30 秒自我檢查
  SE.on('xmasToggle',()=>applyXmas());SE.on('xmasHat',()=>applyXmas());setInterval(()=>{if(SE.XMAS&&SE.XMAS.on()!==xmasNow)applyXmas()},30000);
  SE.on('trail',()=>{if(trailH)trailH.setFx(SE.tryFx||S().trail||0)});
- SE.on('buy',d=>{const k=d&&d.k;if(k==='tm'){W.setTreadmill(S().tm);lastTm=S().tm}if(k==='slot')padSig='';U.refreshHUD();updPw()});
+ SE.on('buy',d=>{const k=d&&d.k;if(k==='tm'){W.setTreadmill(S().tm);lastTm=S().tm}if(k==='slot')padSig='';if(k==='boot')W.setTreadmill(S().tm);U.refreshHUD();updPw()});SE.on('tmk',()=>{lastTmk=S().tme;if(W.setTmk)W.setTmk(lastTmk);W.setTreadmill(S().tm)});
  SE.on('modal',d=>{if(d&&!d.on)lastT=performance.now()});
  bindInput();
- if(SE.fxAdm)SE.fxAdm.init();if(SE.plAdm)SE.plAdm.init();
+ if(SE.fxAdm)SE.fxAdm.init();if(SE.plAdm)SE.plAdm.init();if(SE.tmUI){SE.onTM=()=>onTM;SE.tmUI.init()}
  SE.ch.init({PL,GUARDS,NESTS,K,U,scene,toScreen,isModal,spawnParts,starBurst,size:()=>[CW,CH],snap:()=>{CAM.init=false;curB=-2;updateCamera(0,true);updPw()}});
  if(SE.coop)SE.coop.init({PL,GUARDS,K,U,A,I,scene,camera,toScreen,txt,wrap,killVis,isModal,spawnParts,starBurst,size:()=>[CW,CH],updPw,onTM:()=>onTM,tmRun:()=>tmRun});
  setInterval(perSecond,1000);

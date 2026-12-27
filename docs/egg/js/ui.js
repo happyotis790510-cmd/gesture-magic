@@ -378,7 +378,7 @@ function renderFx(){const G=$('fxG');if(!G)return;stopPreviews();FTQ.length=0;G.
 /* ---------- 商店 ---------- */
 const UP=[
  {k:'tm',n:'跑步機',col:'#45a8ff',img:'up_tm',lv:s=>s.tm,max:()=>SE.TMMAX,
-  ef:s=>{const now=SE.tmGain();if(s.tm>=SE.TMMAX)return '每步 <b>+'+SE.fmt(now)+'</b>';const nx=Math.round(SE.TM[s.tm+1].g*(1+.3*(s.boot||0)));return '每步 +'+SE.fmt(now)+' → <b>+'+SE.fmt(nx)+'</b>'},
+  ef:s=>{const now=SE.tmGain();if(s.tm>=SE.TMMAX)return '每步 <b>+'+SE.fmt(now)+'</b>';const nx=Math.round(SE.TM[s.tm+1].g*(1+.3*(s.boot||0))*SE.tmkMul(s.tme));return '每步 +'+SE.fmt(now)+' → <b>+'+SE.fmt(nx)+'</b>'},
   sub:s=>s.tm>=SE.TMMAX?SE.TM[s.tm].n:'下一台：'+SE.TM[s.tm+1].n,v:'跑步機升級，每一步練更多速度',ok:'跑步機升級了！每一步練更多速度'},
  {k:'slot',n:'孵化器',col:'#ffb21f',img:'up_slot',lv:s=>s.slot,max:()=>SE.UPG.slot.max,
   ef:s=>s.slot>=SE.UPG.slot.max?'<b>'+SE.cap()+' 格</b>':SE.cap()+' 格 → <b>'+SE.capAt(s.slot+1)+' 格</b>',sub:()=>'可以放更多蛋和寵物',v:'孵化器變大，可以放更多蛋',ok:'孵化器變大了！'},
@@ -420,7 +420,7 @@ function renderShop(){const G=$('shopG');if(!G)return;const s=S();G.innerHTML=''
   if(isTm){// 手機看不到 title：下一台的名字用小字副標放進卡片（去掉「跑步機」三個字，字才不會太長）
    const nx=s.tm>=SE.TMMAX?SE.TM[s.tm]:SE.TM[s.tm+1],sb=document.createElement('div');sb.className='sub';d.classList.add('hs');
    const sw=document.createElement('span');sw.className='sw'+(nx.c==='rainbow'?' rb':'');if(nx.c!=='rainbow')sw.style.setProperty('--tc',nx.c);sb.appendChild(sw);
-   sb.appendChild(document.createTextNode((s.tm>=SE.TMMAX?'最高級：':'下一台：')+nx.n.replace(/跑步機$/,'')));d.appendChild(sb)}
+   sb.appendChild(document.createTextNode((s.tm>=SE.TMMAX?'最高級：':'下一台：')+nx.n.replace(/跑步機$/,'')));d.appendChild(sb);if(SE.tmUI){const mb=document.createElement('button');mb.className='tmkb';mb.textContent='🏃 換造型 '+Object.keys(s.tmk).length+'/'+SE.TMKN;mb.onclick=()=>SE.tmUI.open();d.appendChild(mb)}}
   const b=document.createElement('button');b.className='tb buy';
   if(!pr){b.innerHTML='滿級 ✦';b.disabled=true}else{b.innerHTML=(BK.n>1?'<small>+'+BK.n+' 級</small>':'')+'<span>'+coinH()+SE.fmt(pr)+'</span>';b.classList.toggle('lg',SE.fmt(pr).length>4);if(BK.n>1)b.classList.add('multi');b.classList.toggle('poor',s.coins<pr)}
   b.onclick=()=>{const B=SE.bulk(it.k,shopN),p=B.n?B.sum:0;if(!p)return;if(S().coins<p){say('金幣不夠喔，再多偷幾顆蛋');b.innerHTML='<small>還差</small><span>'+coinH()+SE.fmt(p-S().coins)+'</span>';b.classList.add('need');clearTimeout(b._t);b._t=setTimeout(()=>{if(b.isConnected){b.classList.remove('need');b.innerHTML='<span>'+coinH()+SE.fmt(SE.price[it.k]())+'</span>'}},1600);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}

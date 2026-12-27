@@ -908,5 +908,5 @@ function thumb(id,px){px=px||160;const key=id+'_'+px;if(!THC[key]){const c=docum
  const o=document.createElement('canvas');o.width=o.height=px;o.getContext('2d').drawImage(THC[key],0,0);return o}
 function info(id){const f=SE.FX[id];if(!f)return null;return{n:f.n,t:f.t,tn:SE.FXT[f.t],tc:SE.FXTC[f.t],d:DESC[id]||''}}
 
-SE.fx={heroAdd,attach,burst,preview,thumb,artReady,info,DESC,_E:E,_atlas:atlasTex,_layer:s=>s&&s.userData.__sefx};
+SE.fx={_pr:prR,_stage:mkStage,heroAdd,attach,burst,preview,thumb,artReady,info,DESC,_E:E,_atlas:atlasTex,_layer:s=>s&&s.userData.__sefx};
 })();

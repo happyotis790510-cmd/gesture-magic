@@ -193,5 +193,5 @@ function burstWake(id,L,scene,P0,k,save){if(!S[id])return null;const U=mkU(S[id]
  const fl=new T.Mesh(quad(),mat(VQ,floorF(S[id].floor),U));fl.rotation.x=-PI/2;fl.position.set(P0.x,.09,P0.z);fl.renderOrder=25;fl.frustumCulled=false;fl.userData.__r10=1;scene.add(w.m,fl);let t=0;
  return{step(dt){t+=dt;U.uT.value+=dt;U.uBt.value=t<.8?Math.max(.002,t):0;const e=Math.min(1,t*3);fl.scale.setScalar(S[id].R*2*k*(.2+.8*(1-Math.pow(1-e,3))));U.uFade.value=Math.min(1,Math.max(0,(2.5-t)/.6));for(const p of w.list)p.age+=dt;w.list=w.list.filter(p=>p.age<p.life);w.write(w.list,k)},
   free(){scene.remove(w.m,fl);w.m.geometry.dispose();w.m.material.dispose();fl.material.dispose()}}}
-SE.fx2={geo,merge,M4,flat,petal,lotus,burst:burstWake,has:hasFx,build,step,free,wake,mkU,_S:S};
+SE.fx2={LIB,geo,merge,M4,flat,petal,lotus,burst:burstWake,has:hasFx,build,step,free,wake,mkU,_S:S};
 })();

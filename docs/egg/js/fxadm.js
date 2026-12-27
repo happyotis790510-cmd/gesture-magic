@@ -16,6 +16,7 @@ function nums(){const P=pct(),all=[];for(let i=1;i<=SE.FXN;i++)if(!SE.FX[i].xmas
  document.querySelectorAll('#faW .fw').forEach((d,i)=>{d.querySelector('i').style.width=P[i]+'%';d.querySelector('b').textContent=p1(P[i])});
  const L=SE.S.luck||0,fc=(.05+.01*Math.min(15,L)+.015*(SE.S.fxl||0))*C().q*100;$('faNote').textContent='一般蛋約 '+p1(Math.min(100,fc))+' 會帶特效，其中神話佔 '+p1(P[3])+'，等於每顆蛋約 '+p1(Math.min(100,fc)*P[3]/100)+' 開到神話（用現在這位玩家的幸運星計算，大蛋和彩虹蛋更高）。神話會先給還沒收集到的。';
  document.querySelectorAll('#faQ .qb').forEach(b=>b.classList.toggle('on',+b.dataset.v===C().q));
+ document.querySelectorAll('#faTm .qb').forEach(b=>b.classList.toggle('on',+b.dataset.v===C().tm));
  document.querySelectorAll('.fsr').forEach(h=>{const L=grp(+h.dataset.s);h.querySelector('small').textContent=L.filter(SE.fxOn).length+'/'+L.length+(innerWidth<500?'':' 上架')});
  document.querySelectorAll('.fac').forEach(sync)}
 const grp=s=>{const o=[];for(let i=1;i<=SE.FXN;i++)if(!SE.FX[i].xmas&&SE.srOf(i)===s)o.push(i);return o};
@@ -27,6 +28,7 @@ const pctRaw=()=>{const t=C().w.reduce((a,b)=>a+b,0)||1;return C().w.map(v=>v*10
 function open(){U.openModal('mFxA');sel=0;$('faDet').classList.remove('show');render()}
 function render(){const W=$('faW');W.innerHTML='';for(let i=3;i>=0;i--){const d=document.createElement('div');d.className='fw';d.style.setProperty('--c',SE.FXTC[i]);d.style.order=i;d.innerHTML='<span>'+SE.FXT[i]+'</span><button class="tb" style="--c:#8a96a8" aria-label="減少">−</button><div class="fbar"><i></i></div><button class="tb" style="--c:#5fd068" aria-label="增加">＋</button><b></b>';const B=d.querySelectorAll('.tb');B[0].onclick=()=>bump(i,-1);B[1].onclick=()=>bump(i,1);W.prepend(d)}
  const Q=$('faQ');Q.querySelectorAll('.qb').forEach(b=>b.remove());[[.5,'少一半'],[1,'正常'],[1.5,'多一半'],[2,'兩倍']].forEach(([v,n])=>{const b=document.createElement('button');b.className='tb qb';b.dataset.v=v;b.textContent=n;b.style.setProperty('--c','#45a8ff');b.onclick=()=>{C().q=v;changed()};Q.appendChild(b)});
+ const Z=$('faTm');Z.querySelectorAll('.qb').forEach(b=>b.remove());[[0,'關閉'],[.04,'4%'],[.08,'8%'],[.15,'15%'],[.3,'30%'],[1,'每顆都有']].forEach(([v,n])=>{const b=document.createElement('button');b.className='tb qb';b.dataset.v=v;b.textContent=n;b.style.setProperty('--c','#ff8a3c');b.onclick=()=>{C().tm=v;changed()};Z.appendChild(b)});
  const Tb=$('faTab');Tb.innerHTML='';['全部','上架中','庫存','🎲 機率'].forEach((n,i)=>{const b=document.createElement('button');b.className='tb qb'+(tab===i?' on':'');b.textContent=n;b.style.setProperty('--c','#ffb21f');b.onclick=()=>{tab=i;render()};Tb.appendChild(b)});
  $('faBox').style.display=tab===3?'':'none';$('faG').innerHTML='';if(io)io.disconnect();if(tab===3){nums();return}
  io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const h=e.target;io.unobserve(h);const c=U.fxThumbEl(+h.dataset.id,false,128);c.onclick=()=>detail(+h.dataset.id);h.replaceWith(c)}),{root:$('mFxA').querySelector('.body'),rootMargin:'120px'});
@@ -42,7 +44,7 @@ function detail(id){sel=id;armId=0;U.stopPreviews();const D=$('faDet'),f=SE.FX[i
  const who=(SE.ROLES[SE.role]||{}).n||'這位玩家';if(!SE.S.fxs[id])add('🎁 直接送給'+who,'#ff8a3a',b=>{if(armId!==id){armId=id;b.textContent='再按一次就送出';return}U.gainFx(id);SE.saveSoon();U.toast(f.n+' 送給'+who+'了！');render();detail(id)});add('關閉預覽','#8a96a8',()=>{U.stopPreviews();D.classList.remove('show')});D.appendChild(t);$('mFxA').querySelector('.body').scrollTo({top:0,behavior:'smooth'})}
 function tryOn(id){U.stopPreviews();U.closeModal();SE.tryFx=id;SE.emit('trail',{});const b=$('tryBar');let n=30;const s=b.querySelector('span'),tx=()=>s.textContent='試穿 '+SE.FX[id].n+'　'+n;tx();b.classList.add('show');clearInterval(tryT);tryT=setInterval(()=>{n--;tx();if(n<=0)tryOff()},1000)}
 function tryOff(){clearInterval(tryT);SE.tryFx=0;$('tryBar').classList.remove('show');SE.emit('trail',{})}
-SE.fxAdm={init(){U=SE.ui;$('aFx').onclick=open;$('faRst').onclick=()=>{C().w=SE.FXCD.w.slice();C().q=1;changed()};$('tryBar').querySelector('button').onclick=()=>{tryOff();open()};
+SE.fxAdm={init(){U=SE.ui;$('aFx').onclick=open;$('faRst').onclick=()=>{C().w=SE.FXCD.w.slice();C().q=1;C().tm=.08;changed()};$('tryBar').querySelector('button').onclick=()=>{tryOff();open()};
  SE.on('fxcfg',()=>{if($('mFxA').classList.contains('show'))render()});SE.on('cloudLoad',d=>{if(d&&d.ok)cloud()});if(SE.cloudReady())cloud();
  $('bAdm').addEventListener('click',()=>setTimeout(()=>{const on=[];for(let i=1;i<=SE.FXN;i++)if(SE.fxOn(i))on.push(i);$('aFxS').textContent=on.length+' 款上架'},50))},_open:open,_detail:detail,_try:tryOn}
 })();

@@ -516,6 +516,7 @@ const GLOWTYPES={cone:'coneGlow',bigVolc:'bigVolcGlow'};
 const OUTL={neon:.04,treeC:.07,treeC2:.07,treeR:.07,treeR2:.07,lolliA:.05,lolliB:.05,lolliC:.05,cupcake:.05,crate:.04,chest:.04,windmill:.05,balloonA:.05,balloonB:.05,island:.05,robotSt:.04,pipes:.04,lamp:.03,crateM:.04,heartTree:.05,cart:.04,treeA:.07,treeB:.07,treeF:.07,treeL:.07,treeL2:.07,pine:.05,pineG:.05,cac1:.05,cac2:.05,cone:.05,rock2:.04,snowman:.04,rocket:.04,stump:.04,mesa:.06};
 let GL=[];
 function buildDecor(list,tag){GL=[];
+ if(tag==='base')list=list.filter(d=>!(/^tree/.test(d.type)&&d.x>-10&&d.x<300&&d.y>535&&d.y<690)); // 跑步機正前方不放樹，才看得到造型
  const by={};list.forEach(d=>{const k=d.type+'|'+Math.floor(d.x/500)+'|'+Math.floor((d.y+600)/300);(by[k]=by[k]||[]).push(d)});
  for(const key in by){const items=by[key],type=key.split('|')[0];
   const mk=(geoKey,mat,opts={})=>{const base=gget(geoKey);if(!base)return;const geo=share(base),m=new THREE.InstancedMesh(geo,mat,items.length),mx=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
@@ -700,11 +701,15 @@ function buildTreadmill(){
  const sc=canvas(512,256);tm.sc=sc;tm.scTex=new THREE.CanvasTexture(sc);tm.scTex.anisotropy=8;
  const scr=new THREE.Mesh(new THREE.PlaneGeometry(3.5,1.75),new THREE.MeshBasicMaterial({map:tm.scTex}));scr.position.z=.17;pnl.add(scr);
  // 前端小燈
+ tm.cx=cx;tm.cz=cz;tm.std=g.children.filter(o=>o!==pnl).concat(frame);
  tm.lamp=new THREE.Mesh(SG(.2,10,7),new THREE.MeshBasicMaterial({color:'#62ff9a'}));tm.lamp.position.set(1.6,1.1,.1);pnl.add(tm.lamp);
 }
+/* R29：造型跑步機。把原本的台身藏起來換成 tmx.js 的造型；螢幕共用同一片，數字改成實際每步速度 */
+let tmkNow=0,tmkRig=null;
+W.setTmk=function(id){id=id|0;if(!tm.group||id===tmkNow)return;if(tmkRig){tm.group.remove(tmkRig.g);tmkRig.free();tmkRig=null}tmkNow=id;if(id&&SE.tmx){const r=SE.tmx.make(id);if(r){r.g.position.set(tm.cx,0,tm.cz);tm.group.add(r.g);tmkRig=r}else tmkNow=0}tm.std.forEach(o=>o.visible=!tmkRig);tm.shake=1;drawScreen(tierNow)};
 function drawScreen(tier){const g=tm.sc.getContext('2d'),T=SE.TM[tier];g.clearRect(0,0,512,256);rr(g,6,6,500,244,34);g.fillStyle='#1b2a3a';g.fill();g.lineWidth=10;g.strokeStyle='#0d1620';g.stroke();
  g.save();rr(g,6,6,500,244,34);g.clip();const gr=g.createLinearGradient(0,0,512,0);if(T.c==='rainbow'){['#ff4f4f','#ffb21f','#ffe14f','#62d26f','#45a8ff','#b98cff'].forEach((c,i)=>gr.addColorStop(i/5,c))}else{gr.addColorStop(0,T.c);gr.addColorStop(1,T.c)}g.fillStyle=gr;g.fillRect(0,0,512,96);g.restore();
- txt(g,T.n,256,54,62,'#ffffff','#4a2a12',12);txt(g,'每步 +'+SE.fmt(T.g),256,170,80,'#62ff9a','#0d1620',10);tm.scTex.needsUpdate=true}
+ const TK=SE.TMK[tmkNow];txt(g,TK?TK.n:T.n,256,54,62,'#ffffff','#4a2a12',12);if(TK){txt(g,'每步 +'+SE.fmt(SE.tmGain()),256,146,70,'#62ff9a','#0d1620',10);txt(g,'速度 ×'+(+SE.tmkMul(tmkNow).toFixed(1)),256,216,46,'#ffe14f','#0d1620',9)}else txt(g,'每步 +'+SE.fmt(SE.tmGain()),256,170,80,'#62ff9a','#0d1620',10);tm.scTex.needsUpdate=true}
 
 /* ---------- 遠方背景、天空、粒子 ---------- */
 function ptex(kind){const c=canvas(64,64),g=c.getContext('2d');g.translate(32,32);
@@ -1441,6 +1446,7 @@ W.update=function(dt,t,st){st=st||{};dt=Math.min(dt||0,.1);const px=(st.px!=null
  M.waterTex.offset.set(t*.03,t*.02);if(M.bulb)M.bulb.color.setHSL(.14,1,.7+.15*Math.sin(t*3));
  // 跑步機
  if(beltSpeed>0){tm.belt.offset.x+=beltSpeed/1.5*dt;tm.rollers.forEach(r=>r.rotation.y-=beltSpeed/.3*dt)}
+ if(tmkRig&&Math.abs(px-tm.cx)<34){tmkRig.bs=beltSpeed;tmkRig.update(dt,t,beltSpeed>8?1:beltSpeed>0?.4:0)}if(tm.shake>0){tm.shake=Math.max(0,tm.shake-dt*1.6);const q=1+.1*Math.sin(tm.shake*18)*tm.shake;tm.group.position.set(tm.cx*(1-q),0,tm.cz*(1-q));tm.group.scale.setScalar(q)}
  tm.lamp.material.color.setHex(beltSpeed>0?(Math.sin(t*12)>0?0x62ff9a:0xc8ffd8):0x62ff9a);
  if(SE.TM[tierNow].c==='rainbow'){tm.mat.color.setHSL((t*.22)%1,.8,.62);tm.trim.color.setHSL((t*.22+.5)%1,.7,.5)}
  // 孵化格愛心

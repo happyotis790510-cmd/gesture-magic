@@ -82,6 +82,26 @@ SE.TM=[{n:'木頭跑步機',g:1,p:0,c:'#b07a45'},{n:'科幻跑步機',g:3,p:60,c
  const C=['#7fe0b0','#6fbf5a','#ff9fbf','#e07a3a','#3fc45a','#8fbf5a','#d9824f','#d8c26a','#4fc0a0','#9fe3ff','#7af0d8','#7d8aa6','#e8e8ff','#e0603a','#b9a2e0','#a07aff','#9cbf5e','#d8c39a','#ffc84a','#c98a3a','#8a6aff','#ff9a3a','#ff5a5a','#ff8ab0','#8a6aff','#ffb8d8','#6ad0ff','#c8b8ff','#ffc84a','rainbow'];
  for(let i=0;i<30;i++){SE.TM.push({n:N[i]+'跑步機',g:Math.round(300000*2.6**(i+1)),p:Math.round(3e5*30000*2.5**i),c:C[i]})}})();
 SE.TMMAX=SE.TM.length-1;
+/* R29：造型跑步機（從蛋裡開出來）。mul＝每步速度再乘幾倍，w＝開到的權重，pal＝主色；造型在 tmx.js
+   存檔：S.tmk={編號:星數}（0 顆星起，重複開到 +1 星，最多 5 星，每星倍率再 +20%）、S.tme＝現在用哪一台（0＝原本的）、S.tmp＝連續幾顆蛋沒開到 */
+SE.TMK=[null,
+ {n:'蝸牛慢慢跑',mul:1.5,w:26,pal:['#3a2a10','#ffb86a','#fff0c8'],v:'蝸牛跑步機，慢慢跑也會變快'},
+ {n:'西瓜跳跳跑',mul:2,w:21,pal:['#0c3a18','#ff5a66','#7ae06a'],v:'西瓜跑步機，踩著西瓜往前衝'},
+ {n:'恐龍大腳跑',mul:3,w:16,pal:['#12401a','#ff9a3a','#a8f07a'],v:'恐龍跑步機，跟恐龍一起跺腳跑'},
+ {n:'火焰賽車跑',mul:4.5,w:12,pal:['#2a0a0a','#ffb02a','#ff4a2a'],v:'火焰賽車跑步機，引擎噴火了'},
+ {n:'冰晶極光跑',mul:7,w:9,pal:['#0a2a4a','#bff0ff','#7ad0ff'],v:'冰晶跑步機，頭上有漂亮的極光'},
+ {n:'火山爆發跑',mul:10,w:6.5,pal:['#2a0a10','#ff9a2a','#ff3a1a'],v:'火山跑步機，火山爆發了，快跑'},
+ {n:'雷神機甲跑',mul:15,w:4.3,pal:['#060c24','#5ae8ff','#ffe14f'],v:'雷神跑步機，閃電幫你加速'},
+ {n:'黃金神龍跑',mul:25,w:2.7,pal:['#3a0608','#ffd24a','#ff6a3a'],v:'黃金神龍跑步機，神龍陪你跑'},
+ {n:'銀河傳送跑',mul:40,w:1.6,pal:['#0a0424','#d88aff','#6ae0ff'],v:'銀河跑步機，跑進宇宙裡'},
+ {n:'彩虹天王跑',mul:70,w:.9,pal:['#2a1050','#fff0b0','#ff9ad8'],v:'彩虹天王跑步機，全世界最厲害的跑步機'}];
+SE.TMKN=SE.TMK.length-1;SE.TMSTAR=5;SE.TMPITY=20;
+SE.tmkMul=(id,st)=>id&&SE.TMK[id]?SE.TMK[id].mul*(1+.2*(st==null?(SE.S.tmk[id]||0):st)):1;
+/* 每孵出一隻寵物抽一次：基本機率 SE.FXC.tm（家長可調）；第一台最多等 5 顆蛋，之後最多等 20 顆；越後面的章節越容易開到高級的 */
+SE.rollTm=(bi,rnd)=>{rnd=rnd||Math.random;const s=SE.S,c=SE.FXC.tm;if(!(c>0))return 0;const own=Object.keys(s.tmk).length;s.tmp=(s.tmp||0)+1;if(!(rnd()<c||s.tmp>=(own?SE.TMPITY:5)))return 0;s.tmp=0;
+ const ch=Math.max(0,Math.floor((bi||0)/6)),w=SE.TMK.map((k,i)=>!k?0:k.w*Math.pow(1+.22*ch,(i-1)/2)*(s.tmk[i]==null?2.5:s.tmk[i]>=SE.TMSTAR?.25:1));let r=rnd()*w.reduce((a,b)=>a+b,0);for(let i=1;i<w.length;i++){r-=w[i];if(r<=0)return i}return 1};
+/* 收下一台：新的→擁有（比現在這台強就自動換上）；重複→升星；五顆星滿了→換金幣 */
+SE.gainTm=id=>{const s=SE.S,o={id,isNew:s.tmk[id]==null,coins:0,star:0,equipped:false};if(o.isNew)s.tmk[id]=0;else if(s.tmk[id]<SE.TMSTAR)s.tmk[id]++;else{let inc=0;s.slots.forEach(x=>{if(x.k==='pet')inc+=SE.incOf(x.p)});o.coins=Math.round(Math.max(100,inc*60*id));s.coins+=o.coins}o.star=s.tmk[id];if(SE.tmkMul(id)>SE.tmkMul(s.tme)){s.tme=id;o.equipped=true}SE.mark();SE.emit('tmk',{id:s.tme});return o};
 /* 新升級（商店）：lv 存在 SE.S[k]，最高 max 級 */
 SE.UPG={
  slot:{max:45,price:l=>Math.round(l<9?100*1.9**l:l<21?100*1.9**9*4**(l-8):100*1.9**9*4**13*2.2**(l-21))},   // R15：21 級以後每級 +4 格，最多 144
@@ -155,8 +175,8 @@ SE.SR=[['經典特效','✨'],['守護神獸','🐉'],['夢幻光影','🌌'],['
 SE.srOf=id=>{const f=SE.FX[id];return !f?0:f.sr!=null?f.sr:f.t<3?0:id>=35?2:1};
 SE.FXN=SE.FX.length-1;SE.FXROLL=20; // 1–20 是第一批；21 聖誕彩燈是活動獎勵、不開放抽；22 起是自然元素
 /* R22：特效上架設定（管理者後台）。大玩家和小玩家共用一份：on=上架、w=四個等級的機率、x=單一款的出現倍率、q=蛋帶特效的倍率 */
-SE.FXSTOCK=45;SE.FXCD={v:1,ts:0,w:[45,25,15,15],on:{},x:{},q:1};SE.FXC=JSON.parse(JSON.stringify(SE.FXCD));
-SE.fxFix=c=>{const o=JSON.parse(JSON.stringify(SE.FXCD));if(!c||typeof c!=='object')return o;const n=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?Math.min(b,Math.max(a,v)):d;o.ts=n(c.ts,0,1e14,0);if(Array.isArray(c.w)&&c.w.length===4)o.w=c.w.map((v,i)=>n(v,0,100,o.w[i]));if(!(o.w[0]+o.w[1]+o.w[2]+o.w[3]>0))o.w=SE.FXCD.w.slice();o.q=n(c.q,.25,3,1);
+SE.FXSTOCK=45;SE.FXCD={v:1,ts:0,w:[45,25,15,15],on:{},x:{},q:1,tm:.08};SE.FXC=JSON.parse(JSON.stringify(SE.FXCD));
+SE.fxFix=c=>{const o=JSON.parse(JSON.stringify(SE.FXCD));if(!c||typeof c!=='object')return o;const n=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?Math.min(b,Math.max(a,v)):d;o.ts=n(c.ts,0,1e14,0);if(Array.isArray(c.w)&&c.w.length===4)o.w=c.w.map((v,i)=>n(v,0,100,o.w[i]));if(!(o.w[0]+o.w[1]+o.w[2]+o.w[3]>0))o.w=SE.FXCD.w.slice();o.q=n(c.q,.25,3,1);o.tm=n(c.tm,0,1,.08);
  for(let i=1;i<=SE.FXN;i++){if(c.on&&(c.on[i]===0||c.on[i]===1))o.on[i]=c.on[i];if(c.x&&typeof c.x[i]==='number')o.x[i]=n(c.x[i],.1,5,1)}return o};
 SE.fxOn=id=>{const f=SE.FX[id];if(!f||f.xmas)return false;const v=SE.FXC.on[id];return v==null?id<SE.FXSTOCK:!!v};
 try{const j=localStorage.getItem('stealegg_fxcfg');if(j)SE.FXC=SE.fxFix(JSON.parse(j))}catch(e){}
@@ -224,13 +244,13 @@ if(window.SE_WEB){SE.WEB=1;SE.ROLES={kid:{n:'紅帽',col:'#ffb09a',sfx:'',pal:nu
 let role0='kid';try{const r=localStorage.getItem('stealegg_role');if(SE.ROLES[r])role0=r}catch(e){}
 SE.role=role0;SE.roleOK=!!navigator.webdriver&&!window.__askRole;   // 選好玩家之前：不連雲端、不寫存檔、不賺離線金幣
 let KEY='stealegg_v1'+SE.ROLES[SE.role].sfx;
-SE.defSave=()=>({v:2,coins:20,sp:0,tm:0,slot:0,hat:0,slots:[],index:{},pity:0,boot:0,luck:0,cb:0,fxs:{},trail:0,xm:{n:0,got:{},hat:0,day:''},lose:Array(42).fill(0),tut:0,stats:{eggs:0,hatched:0,earned:0},voice:1,adm:{xmas:'auto',guard:1,coin:1,hatch:1},pin:'0510',pv:1,ts:Date.now()});
+SE.defSave=()=>({v:2,coins:20,sp:0,tm:0,slot:0,hat:0,slots:[],index:{},pity:0,boot:0,luck:0,cb:0,fxs:{},trail:0,tmk:{},tme:0,tmp:0,xm:{n:0,got:{},hat:0,day:''},lose:Array(42).fill(0),tut:0,stats:{eggs:0,hatched:0,earned:0},voice:1,adm:{xmas:'auto',guard:1,coin:1,hatch:1},pin:'0510',pv:1,ts:Date.now()});
 SE.fix=function(s){const d=SE.defSave();/* R28：家長密碼統一改一次（pv＝已改過）；之後自己再改的會保留。網頁版只換掉舊的預設值，不動別人自己設的 */
  const oldPin=s&&!s.pv?String(s.pin||''):null;s=Object.assign(d,s||{});if(oldPin!==null){if(!SE.WEB||oldPin==='1234'||!oldPin)s.pin='0510';s.pv=1}s.adm=Object.assign(SE.defSave().adm,s.adm||{});s.stats=Object.assign(SE.defSave().stats,s.stats||{});if(!Array.isArray(s.slots))s.slots=[];
  if(!(s.v>=2)){const BM=[0,2,3],RM=[0,0,1,1,2,2],cv=e=>{if(e&&e.b!=null){e.b=BM[e.b]??0;e.r=RM[e.r]??0}};
   s.slots.forEach(x=>{cv(x.e);cv(x.p)});const ni={};Object.keys(s.index||{}).forEach(k=>{const b=BM[(k/6|0)],r=RM[k%6];if(b!=null)ni[b*3+r]=1});s.index=ni;
   const v=160*(1+.12*(s.spd||0));s.sp=Math.max(0,Math.round(15*(Math.exp((v-140)/38)-1)));delete s.spd;s.lose=Array(42).fill(0);if(s.tut>=3)s.tut=3;s.v=2}
- if(!Array.isArray(s.lose))s.lose=[];while(s.lose.length<SE.NB)s.lose.push(0);['boot','luck','cb','twin','sneak','night','fxl','gold'].forEach(k=>{if(!(s[k]>=0))s[k]=0});if(!['auto','high','save'].includes(s.adm.q))s.adm.q='auto';if(!s.fxs||typeof s.fxs!=='object')s.fxs={};if(!s.xm||typeof s.xm!=='object')s.xm={n:0,got:{},hat:0,day:''};if(!s.xm.got)s.xm.got={};if(!(s.xm.n>=0))s.xm.n=0;if(!['auto','on','off'].includes(s.adm.xmas))s.adm.xmas='auto';if(!(s.trail>=0&&s.trail<=SE.FXN))s.trail=0;return s};
+ if(!Array.isArray(s.lose))s.lose=[];while(s.lose.length<SE.NB)s.lose.push(0);['boot','luck','cb','twin','sneak','night','fxl','gold'].forEach(k=>{if(!(s[k]>=0))s[k]=0});if(!['auto','high','save'].includes(s.adm.q))s.adm.q='auto';if(!s.fxs||typeof s.fxs!=='object')s.fxs={};if(!s.xm||typeof s.xm!=='object')s.xm={n:0,got:{},hat:0,day:''};if(!s.xm.got)s.xm.got={};if(!(s.xm.n>=0))s.xm.n=0;if(!['auto','on','off'].includes(s.adm.xmas))s.adm.xmas='auto';if(!(s.trail>=0&&s.trail<=SE.FXN))s.trail=0;{const o={},q=s.tmk&&typeof s.tmk==='object'?s.tmk:{};for(let i=1;i<=SE.TMKN;i++)if(q[i]!=null&&q[i]>=0)o[i]=Math.min(SE.TMSTAR,Math.floor(+q[i])||0);s.tmk=o;if(o[s.tme]==null)s.tme=0;if(!(s.tmp>=0))s.tmp=0}return s};
 SE.prog=s=>(s.stats?.earned||0)+(s.stats?.hatched||0)*500+(s.sp||0);
 SE.S=SE.defSave();
 const H={};SE.on=(n,f)=>{(H[n]=H[n]||[]).push(f)};SE.emit=(n,d)=>{(H[n]||[]).forEach(f=>{try{f(d)}catch(e){console.error(n,e)}})};
@@ -267,7 +287,7 @@ setInterval(SE.saveLocal,1000);setInterval(saveCloud,5000);
 addEventListener('pagehide',flush);addEventListener('freeze',flush);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();flush()}
  else if(ref&&cloudOK&&Date.now()-hiddenAt>1500){cloudOK=false;connect()}else if(!cloudOK)connect()});
-['buy','sold','hatched','fxGet','xmasProg','xmasHat','trail','saveReplaced'].forEach(k=>SE.on(k,()=>SE.saveSoon()));
+['buy','sold','hatched','tmk','fxGet','xmasProg','xmasHat','trail','saveReplaced'].forEach(k=>SE.on(k,()=>SE.saveSoon()));
 SE.applyOffline=function(s){const nl=s.night||0,sec=Math.min(7200+3600*nl,Math.max(0,(Date.now()-(s.ts||Date.now()))/1000));if(sec<30)return 0;
  let g=0;s.slots.forEach(x=>{if(x.k==='pet')g+=SE.incOf(x.p,s);else x.t=Math.max(0,x.t-sec)});g=Math.round(g*sec*(.5+.05*nl));s.coins+=g;s.stats.earned+=g;if(s===SE.S)offG+=g;return g};
 function retry(ms){clearTimeout(retryT);retryT=setTimeout(connect,ms)}
@@ -303,7 +323,7 @@ SE.mate=()=>SE.role==='kid'?'dad':'kid';
 
 /* ---------- 規則計算 ---------- */
 SE.incOf=(p,s=SE.S)=>Math.max(1,Math.round(SE.RINC[p.r]*SE.BIOMES[p.b].mult*SE.SZM[p.s]*SE.MM[p.m]*(p.fx?SE.FXB[SE.FX[p.fx].t]:1)*s.adm.coin*(1+.25*(s.cb||0))));
-SE.tmGain=()=>Math.round(SE.TM[SE.S.tm].g*(1+.3*(SE.S.boot||0)));
+SE.tmGain=()=>Math.round(SE.TM[SE.S.tm].g*(1+.3*(SE.S.boot||0))*SE.tmkMul(SE.S.tme));
 SE.hatchT=e=>Math.max(2,Math.round(SE.RT[e.r]*.85**SE.S.hat*SE.S.adm.hatch));
 SE.capAt=l=>6+2*Math.min(l,21)+4*Math.max(0,l-21);SE.cap=()=>SE.capAt(SE.S.slot);
 /* ===== R7：聖誕節特別活動 =====

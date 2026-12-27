@@ -144,7 +144,7 @@ const W={
 const MF=`vec3 c=vC.rgb;float gl=vC.a;float tn=.5+.5*smoothstep(.35,.6,li);B=c*mix(.5+.62*li,tn*1.02,.45);A=vF;g+=(c*fr*.5+vec3(1.)*sp*.22+c*gl*(.55+.14*sin(t*4.+vS.x*30.)))*vF;`;
 /* 組一款：o={n夜色,c三色,f地面,q,b背景,i立體物[[模型,數量,動作字串]],w奇景[模型,動作,ev,life,N],r半徑} */
 const mk=(id,d,o)=>{const b=o.b&&B[o.b];S[id]={night:o.n,pal:o.c,q:o.q||[8,0,0,0],R:o.r||7.6,floor:F[o.f],back:b?{w:b[0],h:b[1],y:b[2],z:b[3],f:b[4]}:null,au:o.au||0,inst:o.i.map(([m,n,v])=>({g:M[m],n,v,f:MF,mdl:1})),wake:{g:M[o.w[0]],v:o.w[1],ev:o.w[2]||1.5,life:o.w[3]||1.25,N:o.w[4],f:MF,mdl:1}};SE.fx.heroAdd(id,d,o.k)};
-SE.fx3={mask,def,mk,M,V,W,F,B,star5,heart,pg,straw};
+SE.fx3={MB,mask,def,mk,M,V,W,F,B,star5,heart,pg,straw};
 /* ========== 45–49 東方神韻 ========== */
 mk(45,'青花瓷瓶繞著你轉，背後是一整片藍色的瓷畫山水',{n:'#0a1a4a',c:['#1f4fc0','#f4f9ff','#4a8aff'],f:'scr',q:[8,0,0,0],b:'mount',i:[['vase',9,V.orbit(9,2.4,.7,.62,.55)],['vase',2,V.pair(2.9,0,-2.2,2)]],au:0,w:['vase',W.grow(1.15),1.5]});
 mk(46,'走進會動的水墨山水畫，白鶴飛過，竹林一路長出來',{n:'#1a2026',c:['#1c2430','#f2efe4','#e0483a'],f:'ink',b:'mount',i:[['crane',7,V.orbit(7,2.7,2.1,.62,.7,1)]],w:['bamboo',W.grow(1.15),1.3],k:{p:[['feather',5,1,1]]}});
