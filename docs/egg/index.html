@@ -748,6 +748,10 @@ textarea,.pin{width:100%;font:16px monospace;border:3px solid var(--ink);border-
 @media(orientation:landscape) and (max-height:560px){#mOf .body{display:flex;gap:14px;align-items:flex-start}#mOf #ofNow{flex:0 0 28%;flex-direction:column;gap:6px;position:sticky;top:0;margin:0}#mOf #ofBig{width:min(100%,35vh)}#mOf #ofInf{text-align:center;width:100%}#mOf #ofInf .d{display:none}#mOf #ofG{flex:1;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:8px 6px 6px 0}}
 @media(max-height:420px){#ofBig{width:32%}#ofInf .n{font-size:22px;line-height:28px;margin:2px 0}#ofInf .d{margin-bottom:4px}#ofInf .tb{padding:7px 20px;font-size:16px}}
 @media(orientation:portrait){#bOf{left:max(10px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 254px)}#ofNow{flex-direction:column}#ofBig{width:min(74%,300px)}#ofInf{text-align:center;width:100%}}
+/* R33 集寵物解鎖 */
+.ofset{display:flex;gap:6px;justify-content:center;margin:2px 0 8px}.ofp{position:relative;flex:0 1 62px;min-width:0;border:3px solid var(--ink);border-radius:13px;background:#d9d0e4;padding:2px;cursor:pointer;font:900 12px var(--font);color:var(--ink)}.ofp.ok{background:#c9f5c0}.ofp canvas{display:block;width:100%;height:auto;aspect-ratio:1}.ofp small{display:block;font-size:12px;line-height:15px;white-space:nowrap}.ofp.ok small{color:#1d8a35;font-size:15px}
+#ofInf .tb.go{font-size:16px;padding:8px 14px;white-space:nowrap}
+@media(orientation:landscape) and (max-height:560px){#mOf #ofNow{gap:0}#mOf #ofInf .ty{position:relative;margin-top:-16px;font-size:15px;padding:0 12px}#mOf #ofNow:has(.ofset) #ofBig{width:min(100%,27vh)}#mOf .ofset{margin:0 0 4px;gap:4px}#mOf #ofInf .n{margin:0;font-size:20px;line-height:25px}#mOf #ofInf .tb{padding:5px 14px;font-size:15px}}
 #who{overflow:auto;justify-content:safe center;padding:12px 10px}#who .ws{gap:clamp(10px,2vw,22px);flex-wrap:wrap;justify-content:center}#who button[data-r]{padding:8px 12px 8px;border-radius:26px}#who canvas{width:min(17vw,30vh,150px);height:min(17vw,30vh,150px)}
 #who .wn{font-size:21px;font-weight:900;color:var(--ink);line-height:28px}.wnin{width:110px;font:900 18px var(--font);text-align:center;border:3px solid var(--ink);border-radius:10px;height:32px;padding:0 4px;user-select:text;-webkit-user-select:text}#who.edit button[data-r]{outline:5px dashed #fff;outline-offset:7px}
 #who .wedit{display:block;flex:none;width:auto;--c:#ffb21f;font-size:17px;padding:8px 18px;border-radius:18px;background:linear-gradient(#ffd45e,#ffb21f)}.whint2{margin:0;max-width:620px;padding:0 14px;color:#fff;font-weight:900;font-size:14px;line-height:1.5;text-align:center;text-shadow:0 1px 3px #1c5a28}
@@ -863,7 +867,7 @@ window.__LP={n:14,d:0,shown:0,u(){const f=Math.min(1,this.d/Math.max(1,this.n));
 
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:30;font-size:28px;font-weight:900" class="out"><img id="logo" src="art/logo.png" alt="偷蛋小英雄" style="width:60vw;max-width:560px;max-height:55vh;object-fit:contain;display:none" onload="this.style.display='block';this.dataset.ok=1;__LP.done()" onerror="this.remove();__LP.done()"><div id="lTitle">偷蛋小英雄</div><div class="lwrap"><div class="lbar"><i id="lFill"></i></div><span class="legg" id="lEgg"></span></div><div id="lTxt"><span>載入中…</span><span id="lPct">0%</span></div></div>
 <script src="js/three.min.js?v=eb854986"></script><script>__LP.done()</script>
-<script src="js/core.js?v=e10fce73"></script><script>__LP.done()</script>
+<script src="js/core.js?v=178f824c"></script><script>__LP.done()</script>
 <script src="js/world.js?v=96f64fb0"></script><script>__LP.done()</script>
 <script src="js/actors.js?v=594c0c6f"></script><script>__LP.done()</script>
 <script src="js/items.js?v=a4d2f37c"></script><script>__LP.done()</script>
@@ -892,16 +896,16 @@ window.__LP={n:14,d:0,shown:0,u(){const f=Math.min(1,this.d/Math.max(1,this.n));
 <script src="js/xmas.js?v=9073fb55"></script><script>__LP.done()</script>
 <script src="js/fxadm.js?v=fd5aea65"></script>
 <script src="js/pladm.js?v=7c3aef41"></script>
-<script src="js/outfits.js?v=6b035397"></script>
+<script src="js/outfits.js?v=3da30ca4"></script>
 <script src="js/tmx.js?v=be739f71"></script>
-<script src="js/tmui.js?v=5ebdd653"></script>
-<script src="js/ofui.js?v=3d6cd396"></script>
+<script src="js/tmui.js?v=c320a877"></script>
+<script src="js/ofui.js?v=785aa717"></script>
 <script src="js/chal.js?v=c14ebf5c"></script>
 <script src="js/chap.js?v=88888551"></script>
 <script src="js/net.js?v=b3ed5292"></script>
 <script src="js/web.js?v=b6a7b514"></script>
 <script src="js/coop.js?v=97453f01"></script>
-<script src="js/game.js?v=8e195517"></script><script>__LP.done()</script>
+<script src="js/game.js?v=db1676cb"></script><script>__LP.done()</script>
 <script>
 {const go=d=>{try{if(d&&d.json){const h=SE.fix(JSON.parse(d.json));if(d.role===SE.role&&SE.prog(h)>=SE.prog(SE.S)){SE.S=h;SE.roleOK=true}}}catch(e){}SE.ui.init();SE.game.start();__LP.finish();window.claude?.hot?.snapshot?.(()=>(SE.roleOK?{json:JSON.stringify(SE.S),role:SE.role}:{}))};
 window.claude?.hot?.ready?window.claude.hot.ready(go):go(window.claude?.hot?.data??{})}

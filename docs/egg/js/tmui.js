@@ -24,7 +24,7 @@ function render(){const s=SE.S,G=$('tmG');G.textContent='';$('tmN').textContent=
 /* ---------- 從蛋裡開出來 ---------- */
 const queue=[];
 function reveal(id){queue.push(id);next()}
-function next(){if(busy||!queue.length)return;if(U.isModal()){setTimeout(next,600);return}busy=true;const id=queue.shift(),k=SE.TMK[id],r=SE.gainTm(id),C=$('mTmGet').querySelector('.card');C.classList.remove('open');C.style.setProperty('--gc',k.pal[1]);$('tgCv').getContext('2d').clearRect(0,0,800,450);
+function next(){if(busy||!queue.length)return;if(U.isModal()){setTimeout(next,600);return}busy=true;const id=queue.shift(),k=SE.TMK[id],r=SE.gainTm(id),C=$('mTmGet').querySelector('.card');$('tgEgg').textContent='🥚';C.classList.remove('open');C.style.setProperty('--gc',k.pal[1]);$('tgCv').getContext('2d').clearRect(0,0,800,450);
  $('tgK').textContent=r.isNew?'第 '+id+' 級跑步機！'+(id>=8?' 超級稀有！':''):r.coins?'五顆星已經滿了，換成金幣':'又開到一台，升一顆星！';$('tgN').textContent=k.n;$('tgM').textContent=r.coins?'+'+SE.fmt(r.coins)+' 金幣':'練速度 '+mul(id)+(r.star?'　'+'★'.repeat(r.star):'')+(r.equipped?'　已經換上囉':'');
  U.openModal('mTmGet');U.say('咦？蛋裡面還有東西');SE.saveSoon();U.refreshHUD();
  setTimeout(()=>{if(!$('mTmGet').classList.contains('show')){busy=false;return}C.classList.add('open');U.sfx.hatch();play(id,$('tgCv'));U.say((r.isNew?'開出跑步機了！':'跑步機升星了！')+k.v)},1100)}
