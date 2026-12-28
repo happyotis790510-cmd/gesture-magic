@@ -108,6 +108,8 @@ SE.TMK=[null,
  {n:'黃金神龍跑',mul:25,w:2.7,pal:['#3a0608','#ffd24a','#ff6a3a'],v:'黃金神龍跑步機，神龍陪你跑'},
  {n:'銀河傳送跑',mul:40,w:1.6,pal:['#0a0424','#d88aff','#6ae0ff'],v:'銀河跑步機，跑進宇宙裡'},
  {n:'彩虹天王跑',mul:70,w:.9,pal:['#2a1050','#fff0b0','#ff9ad8'],v:'彩虹天王跑步機，全世界最厲害的跑步機'}];
+/* R32：六屬性時裝（純造型，不影響能力）。p＝價錢；造型在 outfits.js。存檔：S.of={編號:1} 擁有的、S.ofe＝現在穿哪套（0＝原本的） */
+SE.OF=[null,{n:'蒼龍戰士',t:'龍系',e:'🐉',c:'#6a74f0',p:5e10,v:'龍系，蒼龍戰士！張開翅膀飛起來'},{n:'雷光騎士',t:'電系',e:'⚡',c:'#ffd21f',p:3e7,v:'電系，雷光騎士！全身都是閃電'},{n:'烈焰勇者',t:'火系',e:'🔥',c:'#ff6a3a',p:8e8,v:'火系，烈焰勇者！頭上燒起來了'},{n:'星月魔法師',t:'超能力系',e:'🔮',c:'#a86af0',p:6e9,v:'超能力系，星月魔法師！星星繞著你轉'},{n:'武道小宗師',t:'格鬥系',e:'🥊',c:'#e8705a',p:5e4,v:'格鬥系，武道小宗師！喝，看我的拳頭'},{n:'天翼飛行員',t:'飛行系',e:'🪶',c:'#5ab4f8',p:1e6,v:'飛行系，天翼飛行員！揮揮翅膀出發'}];SE.OFN=SE.OF.length-1;SE.OFORD=[5,6,2,3,4,1];
 SE.TMKN=SE.TMK.length-1;SE.TMSTAR=5;SE.TMPITY=20;
 SE.tmkMul=(id,st)=>id&&SE.TMK[id]?SE.TMK[id].mul*(1+.2*(st==null?(SE.S.tmk[id]||0):st)):1;
 /* 每孵出一隻寵物抽一次：基本機率 SE.FXC.tm（家長可調）；第一台最多等 5 顆蛋，之後最多等 20 顆；越後面的章節越容易開到高級的 */
@@ -271,13 +273,13 @@ if(window.SE_WEB){SE.WEB=1;SE.ROLES={kid:{n:'紅帽',col:'#ffb09a',sfx:'',pal:nu
 let role0='kid';try{const r=localStorage.getItem('stealegg_role');if(SE.ROLES[r])role0=r}catch(e){}
 SE.role=role0;SE.roleOK=!!navigator.webdriver&&!window.__askRole;   // 選好玩家之前：不連雲端、不寫存檔、不賺離線金幣
 let KEY='stealegg_v1'+SE.ROLES[SE.role].sfx;
-SE.defSave=()=>({v:2,coins:20,sp:0,tm:0,slot:0,hat:0,slots:[],index:{},pity:0,boot:0,luck:0,cb:0,fxs:{},trail:0,tmk:{},tme:0,tmp:0,cst:{},xm:{n:0,got:{},hat:0,day:''},lose:Array(SE.NB).fill(0),tut:0,stats:{eggs:0,hatched:0,earned:0},voice:1,adm:{xmas:'auto',guard:1,coin:1,hatch:1},pin:'0510',pv:1,ts:Date.now()});
+SE.defSave=()=>({v:2,coins:20,sp:0,tm:0,slot:0,hat:0,slots:[],index:{},pity:0,boot:0,luck:0,cb:0,fxs:{},trail:0,tmk:{},tme:0,tmp:0,cst:{},of:{},ofe:0,xm:{n:0,got:{},hat:0,day:''},lose:Array(SE.NB).fill(0),tut:0,stats:{eggs:0,hatched:0,earned:0},voice:1,adm:{xmas:'auto',guard:1,coin:1,hatch:1},pin:'0510',pv:1,ts:Date.now()});
 SE.fix=function(s){const d=SE.defSave();/* R28：家長密碼統一改一次（pv＝已改過）；之後自己再改的會保留。網頁版只換掉舊的預設值，不動別人自己設的 */
  const oldPin=s&&!s.pv?String(s.pin||''):null;s=Object.assign(d,s||{});if(oldPin!==null){if(!SE.WEB||oldPin==='1234'||!oldPin)s.pin='0510';s.pv=1}s.adm=Object.assign(SE.defSave().adm,s.adm||{});s.stats=Object.assign(SE.defSave().stats,s.stats||{});if(!Array.isArray(s.slots))s.slots=[];
  if(!(s.v>=2)){const BM=[0,2,3],RM=[0,0,1,1,2,2],cv=e=>{if(e&&e.b!=null){e.b=BM[e.b]??0;e.r=RM[e.r]??0}};
   s.slots.forEach(x=>{cv(x.e);cv(x.p)});const ni={};Object.keys(s.index||{}).forEach(k=>{const b=BM[(k/6|0)],r=RM[k%6];if(b!=null)ni[b*3+r]=1});s.index=ni;
   const v=160*(1+.12*(s.spd||0));s.sp=Math.max(0,Math.round(15*(Math.exp((v-140)/38)-1)));delete s.spd;s.lose=Array(SE.NB).fill(0);if(s.tut>=3)s.tut=3;s.v=2}
- if(!Array.isArray(s.lose))s.lose=[];while(s.lose.length<SE.NB)s.lose.push(0);['boot','luck','cb','twin','sneak','night','fxl','gold'].forEach(k=>{if(!(s[k]>=0))s[k]=0});if(!['auto','high','save'].includes(s.adm.q))s.adm.q='auto';if(!s.fxs||typeof s.fxs!=='object')s.fxs={};if(!s.xm||typeof s.xm!=='object')s.xm={n:0,got:{},hat:0,day:''};if(!s.xm.got)s.xm.got={};if(!(s.xm.n>=0))s.xm.n=0;if(!['auto','on','off'].includes(s.adm.xmas))s.adm.xmas='auto';if(!(s.trail>=0&&s.trail<=SE.FXN))s.trail=0;{const o={},q=s.tmk&&typeof s.tmk==='object'?s.tmk:{};for(let i=1;i<=SE.TMKN;i++)if(q[i]!=null&&q[i]>=0)o[i]=Math.min(SE.TMSTAR,Math.floor(+q[i])||0);s.tmk=o;if(o[s.tme]==null)s.tme=0;if(!(s.tmp>=0))s.tmp=0;const cs={},q2=s.cst&&typeof s.cst==='object'?s.cst:{};for(let b=SE.CH0;b<SE.NB;b++)if(q2[b]>0)cs[b]=Math.min(3,q2[b]|0);s.cst=cs;if(![.75,1,1.25].includes(s.adm.chal))s.adm.chal=1}return s};
+ if(!Array.isArray(s.lose))s.lose=[];while(s.lose.length<SE.NB)s.lose.push(0);['boot','luck','cb','twin','sneak','night','fxl','gold'].forEach(k=>{if(!(s[k]>=0))s[k]=0});if(!['auto','high','save'].includes(s.adm.q))s.adm.q='auto';if(!s.fxs||typeof s.fxs!=='object')s.fxs={};if(!s.xm||typeof s.xm!=='object')s.xm={n:0,got:{},hat:0,day:''};if(!s.xm.got)s.xm.got={};if(!(s.xm.n>=0))s.xm.n=0;if(!['auto','on','off'].includes(s.adm.xmas))s.adm.xmas='auto';if(!(s.trail>=0&&s.trail<=SE.FXN))s.trail=0;{const o={},q=s.tmk&&typeof s.tmk==='object'?s.tmk:{};for(let i=1;i<=SE.TMKN;i++)if(q[i]!=null&&q[i]>=0)o[i]=Math.min(SE.TMSTAR,Math.floor(+q[i])||0);s.tmk=o;if(o[s.tme]==null)s.tme=0;if(!(s.tmp>=0))s.tmp=0;{const o2={},q3=s.of&&typeof s.of==='object'?s.of:{};for(let i=1;i<=SE.OFN;i++)if(q3[i])o2[i]=1;s.of=o2;if(!o2[s.ofe])s.ofe=0}const cs={},q2=s.cst&&typeof s.cst==='object'?s.cst:{};for(let b=SE.CH0;b<SE.NB;b++)if(q2[b]>0)cs[b]=Math.min(3,q2[b]|0);s.cst=cs;if(![.75,1,1.25].includes(s.adm.chal))s.adm.chal=1}return s};
 SE.prog=s=>(s.stats?.earned||0)+(s.stats?.hatched||0)*500+(s.sp||0);
 SE.S=SE.defSave();
 const H={};SE.on=(n,f)=>{(H[n]=H[n]||[]).push(f)};SE.emit=(n,d)=>{(H[n]||[]).forEach(f=>{try{f(d)}catch(e){console.error(n,e)}})};
@@ -314,7 +316,7 @@ setInterval(SE.saveLocal,1000);setInterval(saveCloud,5000);
 addEventListener('pagehide',flush);addEventListener('freeze',flush);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();flush()}
  else if(ref&&cloudOK&&Date.now()-hiddenAt>1500){cloudOK=false;connect()}else if(!cloudOK)connect()});
-['buy','sold','hatched','tmk','fxGet','xmasProg','xmasHat','trail','saveReplaced'].forEach(k=>SE.on(k,()=>SE.saveSoon()));
+['buy','sold','hatched','tmk','outfit','fxGet','xmasProg','xmasHat','trail','saveReplaced'].forEach(k=>SE.on(k,()=>SE.saveSoon()));
 SE.applyOffline=function(s){const nl=s.night||0,sec=Math.min(7200+3600*nl,Math.max(0,(Date.now()-(s.ts||Date.now()))/1000));if(sec<30)return 0;
  let g=0;s.slots.forEach(x=>{if(x.k==='pet')g+=SE.incOf(x.p,s);else x.t=Math.max(0,x.t-sec)});g=Math.round(g*sec*(.5+.05*nl));s.coins+=g;s.stats.earned+=g;if(s===SE.S)offG+=g;return g};
 function retry(ms){clearTimeout(retryT);retryT=setTimeout(connect,ms)}
@@ -338,7 +340,7 @@ function connect(){if(!SE.roleOK)return Promise.resolve(false);if(cloudOK)return
  }catch(e){SE.setCloud('雲端連不上，正在重連…');retry(4000);return false}finally{connP=null}})();return connP}
 SE.initCloud=connect;
 /* R31：兩台裝置（或兩份存檔）碰在一起時，只留進度多的那份，但收藏類（跑步機、圖鑑、特效、星星、皇冠）兩邊合併，不會再不見。家長改過數值（ep 不同）就以新的為準，不合併 */
-SE.union=(a,b)=>{if(!a||!b||(a.ep||0)!==(b.ep||0))return false;let ch=false;for(const k of['tmk','index','fxs','cst','star']){const x=a[k],y=b[k];if(!x||!y||typeof x!=='object'||typeof y!=='object')continue;for(const i in y){const v=y[i],w=x[i];if(w==null||typeof v==='number'&&typeof w==='number'&&v>w){x[i]=v;ch=true}}}return ch};
+SE.union=(a,b)=>{if(!a||!b||(a.ep||0)!==(b.ep||0))return false;let ch=false;for(const k of['tmk','index','fxs','cst','star','of']){const x=a[k],y=b[k];if(!x||!y||typeof x!=='object'||typeof y!=='object')continue;for(const i in y){const v=y[i],w=x[i];if(w==null||typeof v==='number'&&typeof w==='number'&&v>w){x[i]=v;ch=true}}}return ch};
 /* R31：補發小玩家的銀河、彩虹天王跑步機（只發一次，只在自己家的版本） */
 SE.giftFix=()=>{const s=SE.S;if(SE.WEB||SE.role!=='kid'||s.g28)return;s.g28=1;[9,10].forEach(i=>{if(s.tmk[i]==null)s.tmk[i]=0});if(SE.tmkMul(10)>SE.tmkMul(s.tme))s.tme=10;SE.mark();SE.emit('tmk',{id:s.tme})};
 /* 玩的時候每 30 秒看一下雲端：如果另一台裝置也在存同一份，就把它的收藏併進來 */

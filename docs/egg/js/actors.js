@@ -156,24 +156,25 @@ function KidEyes(parent,pp,C,A,elev,spread,r){const nodes=[];
    大頭圓身（頭身 1:1）、膚色臉大亮眼腮紅笑嘴、紅橘探險帽＋金星徽章＋小護目鏡、咖啡色瀏海、
    天藍背帶褲＋黃色上衣、白手套、紅色小披風（會飄）、黃色蛋形小背包、深藍小鞋
    ========================================================= */
-function makePlayer(pal){
+function makePlayer(pal,ofId){
+ const F=ofId&&SE.OFB&&SE.OFB[ofId]||null;   // R32：時裝（造型在 outfits.js）；穿時裝時收起原本的帽子、披風、背包
  const group=new THREE.Group();group.name='player';
  // 美術總監 A：俯視鏡頭下主角太小、臉被帽子擋 → 整體放大 1.2 倍，並朝鏡頭（+Z）微微後仰，讓臉與表情更好讀
  const PS=1.2;group.add(shadow(1.0*PS));
  const lean=new THREE.Group();lean.scale.setScalar(PS);lean.rotation.x=.24;group.add(lean);
  const pivot=new THREE.Group();lean.add(pivot);pivot.rotation.y=PYAW_R;
  const root=new THREE.Group();pivot.add(root);
- const {SKIN,SKIN2,HAT,HAT2,BLUE,BLUE2,SHIRT,HAIR,SHOE,GOLD,CAPE}=Object.assign({SKIN:'#ffdcbf',SKIN2:'#ffc4a0',HAT:'#ff6436',HAT2:'#d9442a',BLUE:'#5cc4ff',BLUE2:'#3a9ee8',SHIRT:'#ffd84a',HAIR:'#8a4a22',SHOE:'#2b3a67',GOLD:'#ffc83a',CAPE:'#ff4a5a'},pal||{});   // R14：不同玩家換配色
+ const {GLOVE,SKIN,SKIN2,HAT,HAT2,BLUE,BLUE2,SHIRT,HAIR,SHOE,GOLD,CAPE}=Object.assign({SKIN:'#ffdcbf',SKIN2:'#ffc4a0',HAT:'#ff6436',HAT2:'#d9442a',BLUE:'#5cc4ff',BLUE2:'#3a9ee8',SHIRT:'#ffd84a',HAIR:'#8a4a22',SHOE:'#2b3a67',GOLD:'#ffc83a',CAPE:'#ff4a5a',GLOVE:'#ffffff'},pal||{},F?F.pal:{});   // R14：不同玩家換配色
  /* 身體（上衣＋背帶褲） */
  const body=Node(root,[0,0,0],.04);
  const TC=[0,.64,0],TA=[.42,.41,.42];
  body.at(sph(1,TA[0],TA[1],TA[2],14),SHIRT,TC[0],TC[1],TC[2]);
  const pants=new THREE.SphereGeometry(1,14,6,0,TAU,PI*.42,PI*.58);pants.scale(TA[0]*1.025,TA[1]*1.025,TA[2]*1.025);
  body.at(pants,BLUE,TC[0],TC[1],TC[2],{ol:false});
- {const e=onEll(TC,TA,[1,.12,0],.0);body.add(sph(1,.1,.2,.25,10),BLUE,faceTo(e.p,e.n),{ol:false});      // 胸前護片
+ if(!F){const e=onEll(TC,TA,[1,.12,0],.0);body.add(sph(1,.1,.2,.25,10),BLUE,faceTo(e.p,e.n),{ol:false});      // 胸前護片
   for(const s of[1,-1]){body.add(tube([[.33,.85,s*.17],[.16,1.0,s*.26],[-.18,.98,s*.27],[-.37,.72,s*.2]],.032,8,4),BLUE,TM(),{ol:false});
    const b=onEll(TC,TA,[1,.5,s*.42],.01);body.add(sph(.045,1,1,1,6),GOLD,TM(b.p[0],b.p[1],b.p[2]),{ol:false})}}
- // 紅色披風領口＋金色扣子
+ if(!F){// 紅色披風領口＋金色扣子
  body.add(new THREE.TorusGeometry(.27,.06,5,14).rotateX(PI/2),CAPE,TM(-.02,1.0,0),{ol:false});
  body.at(sph(.075,1,1,1,8),GOLD,.27,.98,0);
  // 蛋形小背包（黃色籃子＋編織紋＋露出一顆小蛋）
@@ -183,6 +184,7 @@ function makePlayer(pal){
  body.at(sph(.12,1,1.25,1,10),'#fff3d6',-.6,.88,.06,{rz:.25});
  body.at(sph(.03,1,1,1,6),'#7ed0a0',-.54,.93,.15,{ol:false});
  body.at(sph(.03,1,1,1,6),'#ff9db0',-.67,.86,.12,{ol:false});
+ }
  body.build();
 
  /* 頭 */
@@ -251,7 +253,7 @@ function makePlayer(pal){
  /* 手臂（上衣袖子＋白手套） */
  const arms=[];for(const s of[1,-1]){const a=Node(root,[0,.9,s*.38],.04);
   a.at(sph(.14,1,1,1,8),SHIRT,0,.86,s*.42);a.at(sph(.08,1,1.5,1,8),SKIN,.01,.72,s*.46,{ol:false});
-  a.at(sph(.13,1,1,1,8),'#ffffff',.02,.58,s*.49);
+  a.at(sph(.13,1,1,1,8),GLOVE,.02,.58,s*.49);
   a.build();a.s=s;arms.push(a)}
  /* 腳（短褲管＋深藍小鞋＋白鞋底） */
  const feet=[];for(const s of[1,-1]){const f=Node(pivot,[0,0,s*.2],.04);
@@ -266,8 +268,9 @@ function makePlayer(pal){
   cape.add(sh(.805,.815,.05,.27),'#ffc83a',TM(.22,0,0),{ol:false});
   cape.add(starGeo(.12,.055,.03).rotateY(-PI/2),GOLD,TM(-.455,.62,0,0,0,.36),{glow:1,ol:false})}
  cape.build();
+ if(F){hat.g.visible=false;cape.g.visible=false}
  /* 蛋掛點（帽子上方） */
- const eggAnchor=new THREE.Object3D();eggAnchor.position.set(0,2.24,0);root.add(eggAnchor);
+ const eggAnchor=new THREE.Object3D();eggAnchor.position.set(0,F?F.top:2.24,0);root.add(eggAnchor);
  // 頭暈星星（被撞飛時）
  const dizzy=new THREE.Group();dizzy.position.y=2.45;root.add(dizzy);dizzy.visible=false;
  {const d=Node(dizzy,[0,0,0]);for(let i=0;i<4;i++){const a=i/4*TAU;d.add(starGeo(.2,.09,.07),i%2?'#ffffff':'#ffe14a',TM(Math.cos(a)*.75,0,Math.sin(a)*.75,-PI/2+.3,0,a),{glow:1,ol:false})}d.build()}
@@ -275,9 +278,10 @@ function makePlayer(pal){
  const speed=new THREE.Group();group.add(speed);speed.visible=false;
  {const d=Node(speed,[0,0,0]);[[1.5,.45],[1.0,-.35],[.55,.5],[1.85,-.15]].forEach(q=>d.add(new THREE.BoxGeometry(1.0,.06,.06),'#ffffff',TM(-1.5,q[0],q[1]),{flat:1}));d.build()}
 
+ const ofx=F?F.build({root,head:head.g,HP,HC,HA,TC,TA,arms,feet,pivot}):null;
  let ph=0,yaw=PYAW_R,spin=0,blinkT=2,raise=0,mvS=0,knockMax=0,runS=0;
  const P={group,eggAnchor,pivot,root,
-  hasHat:false,setHat(on){on=!!on;P.hasHat=on;hat.g.visible=!on;xhat.g.visible=on;return P},
+  hasHat:false,setHat(on){on=!!on;P.hasHat=on;hat.g.visible=!on&&!F;xhat.g.visible=on&&!F;return P},
   update(dt,t,st={}){dt=Math.min(dt||0,.05);
    const mv=Math.max(0,Math.min(1,st.moving||0)),run=!!st.running,kn=st.knock||0,face=st.face||1;
    mvS+=(mv-mvS)*Math.min(1,dt*10);runS+=((run&&mv>.05?1:0)-runS)*Math.min(1,dt*6);
@@ -306,6 +310,7 @@ function makePlayer(pal){
    // 披風：閒置微擺、走路往後飄、快跑大幅飄
    const fl=kn>0?.9+Math.sin(t*20)*.3:.08+.32*mvS+.5*runS+Math.sin(t*(mvS>.05?14+8*runS:2.2))*(.06+.12*mvS+.1*runS);
    cape.g.rotation.z=-fl;cape.g.rotation.x=Math.sin(t*(mvS>.05?9:1.8))*(.03+.06*mvS);cape.g.scale.y=1+.06*runS+Math.sin(t*16)*.03*runS;
+   if(ofx)ofx(dt,t,mvS,runS,kn>0,fl);
    speed.visible=runS>.3&&mvS>.3&&kn<=0;if(speed.visible){const d=face<0?-1:1;speed.rotation.y=d<0?PI:0;speed.position.x=-d*((t*7)%1)*.6}
   }};
  return P}

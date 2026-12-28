@@ -868,7 +868,7 @@ function bgTex(id){const tier=id&&SE.FX[id]?SE.FX[id].t:0,key='bg'+tier;if(TX[ke
  return TX[key]=new T.CanvasTexture(c)}
 const SUBJ={};   // 共用主角／寵物模型：key → {subj, t}
 function subjOf(key,petId){if(SUBJ[key])return SUBJ[key];let s=null;
- try{if(petId!=null&&SE.items&&SE.items.makePet)s=SE.items.makePet(petId|0,0,0);else if(petId==null&&SE.actors&&SE.actors.makePlayer)s=SE.actors.makePlayer()}catch(e){s=null}
+ try{if(petId!=null&&SE.items&&SE.items.makePet)s=SE.items.makePet(petId|0,0,0);else if(petId==null&&SE.actors&&SE.actors.makePlayer)s=SE.actors.makePlayer(SE.ROLES[SE.role].pal,SE.S.ofe||0)}catch(e){s=null}
  if(!s){const g=new T.Group();const m=new T.Mesh(new T.SphereGeometry(.9,20,14),new T.MeshLambertMaterial({color:'#ffd23f'}));m.position.y=1;g.add(m);s={group:g,update(){}}}
  s.group.traverse(o=>{if(o.isMesh&&o.material&&o.material.transparent&&o.renderOrder<0)o.visible=false});
  return SUBJ[key]={subj:s,t:-1}}
@@ -881,7 +881,7 @@ function pvLoop(){if(pvRaf)return;const step=now=>{pvRaf=0;const t=now/1000;let 
   for(const v of PVL){if(!v.run)continue;if(v.started&&!v.canvas.isConnected){v.api.dispose();continue}if(v.canvas.isConnected)v.started=true;any=true;
    if(document.hidden)continue;const r=v.canvas.getBoundingClientRect();if(v.canvas.isConnected&&!(r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth&&r.width>0))continue;v.api.render(t)}
   if(any)pvRaf=requestAnimationFrame(step)};pvRaf=requestAnimationFrame(step)}
-function preview(canvas,id,opts){opts=opts||{};const st=mkStage(),pet=opts.pet!=null,key=pet?'p'+(opts.pet|0):'hero',sh=subjOf(key,pet?opts.pet:null);
+function preview(canvas,id,opts){opts=opts||{};const st=mkStage(),pet=opts.pet!=null,key=pet?'p'+(opts.pet|0):'hero'+(SE.S.ofe||0),sh=subjOf(key,pet?opts.pet:null);
  let em=attach(st.holder,id,{mode:pet?'aura':'trail',far:1e9});
  if(pet){st.cam.position.set(0,2.2,5.6);st.cam.lookAt(0,.9,0)}else aim(id);
  function aim(n){if(pet)return;const far=E[n]&&E[n].x&&(E[n].x.sp||E[n].x.hero);if(far){st.cam.position.set(-2,5.6,16);st.cam.lookAt(-2,2.7,0)}else{st.cam.position.set(-1.4,4.6,10.8);st.cam.lookAt(-1.4,1.25,0)}}

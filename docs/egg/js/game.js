@@ -91,7 +91,7 @@ let CW=1,CH=1,DPR=1;
 let tAll=0,lastT=0,started=false;
 let parts=[],floats=[],revealQ=[],fx=[],coinsFx=[],pillars=[],hitStop=0,dustT=0,tmTime=0,tmExitHint=false;
 let rainbowT=90,popT=0;
-let lastTmk=0,actOn=null,curB=-2,onTM=false,tmRun=false,tmAcc=0,tmSteps=0,tmHint=false,pwT=0;
+let lastTmk=0,lastOf=0,reDress=null,actOn=null,curB=-2,onTM=false,tmRun=false,tmAcc=0,tmSteps=0,tmHint=false,pwT=0;
 let lastS=null,lastTm=-1,lastSp=-1,signT=0,padSig='',beltSpd=-1;
 const keys={};let joy=null;
 const isModal=()=>!!(U&&U.isModal&&U.isModal());
@@ -240,6 +240,7 @@ function update(dt){
  pwT+=dt;if(bi>=0&&pwT>1){pwT=0;updPw()}
  // 世界同步：跑步機等級、招牌、孵化格
  if(s.tm!==lastTm){lastTm=s.tm;W.setTreadmill(s.tm)}
+ if((s.ofe||0)!==lastOf&&reDress)reDress();
  if(s.tme!==lastTmk){lastTmk=s.tme;if(W.setTmk)W.setTmk(s.tme)}
  signT-=dt;if(s.sp!==lastSp&&signT<=0){lastSp=s.sp;signT=.5;W.refreshSigns()}
 }
@@ -486,7 +487,7 @@ function start(){if(started)return;window.__perfT={t0:performance.now()};
  window.__perfT.worldInit=performance.now()-_tw0;
  // 角色
  PLV={vis:null,holder:new THREE.Group()};scene.add(PLV.holder);
- const dress=()=>{const R=SE.ROLES[SE.role];if(PLV.vis)PLV.holder.remove(PLV.vis.group);const pv=A.makePlayer(R.pal);pv.group.scale.setScalar(R.sc);PLV.vis=pv;PLV.holder.add(pv.group)};dress();
+ const dress=()=>{const R=SE.ROLES[SE.role];if(PLV.vis){PLV.holder.remove(PLV.vis.group);if(SE.ofUI)SE.ofUI.free(PLV.vis)}lastOf=S().ofe||0;const pv=A.makePlayer(R.pal,lastOf);pv.group.scale.setScalar(R.sc);PLV.vis=pv;PLV.holder.add(pv.group)};dress();reDress=()=>{dress();applyXmas()};
  applyXmas();
  if(SE.fx&&SE.fx.attach){try{trailH=SE.fx.attach(PLV.holder,SE.S.trail||0,{mode:'trail'})}catch(e){console.warn('[fx] trail',e);trailH=null}}
  GV=[];NV=[];   // R16：守衛和巢第一次走近才建（開機更快、省記憶體）
@@ -507,7 +508,7 @@ function start(){if(started)return;window.__perfT={t0:performance.now()};
  SE.on('buy',d=>{const k=d&&d.k;if(k==='tm'){W.setTreadmill(S().tm);lastTm=S().tm}if(k==='slot')padSig='';if(k==='boot')W.setTreadmill(S().tm);U.refreshHUD();updPw()});SE.on('tmk',()=>{lastTmk=S().tme;if(W.setTmk)W.setTmk(lastTmk);W.setTreadmill(S().tm)});
  SE.on('modal',d=>{if(d&&!d.on)lastT=performance.now()});
  bindInput();
- if(SE.fxAdm)SE.fxAdm.init();if(SE.plAdm)SE.plAdm.init();if(SE.tmUI){SE.onTM=()=>onTM;SE.tmUI.init()}
+ if(SE.fxAdm)SE.fxAdm.init();if(SE.plAdm)SE.plAdm.init();if(SE.tmUI){SE.onTM=()=>onTM;SE.tmUI.init()}if(SE.ofUI){SE.isCarry=()=>!!PL.carry;SE.ofUI.init()}
  SE.chal.init({PL,GUARDS,K,U,scene,toScreen,isModal,spawnParts,starBurst});SE.ch.init({PL,GUARDS,NESTS,K,U,scene,toScreen,isModal,spawnParts,starBurst,size:()=>[CW,CH],snap:()=>{CAM.init=false;curB=-2;updateCamera(0,true);updPw()}});
  if(SE.coop)SE.coop.init({PL,GUARDS,K,U,A,I,scene,camera,toScreen,txt,wrap,killVis,isModal,spawnParts,starBurst,size:()=>[CW,CH],updPw,onTM:()=>onTM,tmRun:()=>tmRun});
  setInterval(perSecond,1000);

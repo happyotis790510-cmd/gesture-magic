@@ -741,6 +741,13 @@ textarea,.pin{width:100%;font:16px monospace;border:3px solid var(--ink);border-
 #mTmGet .card{position:relative;width:min(660px,96vw);max-height:96vh;padding:0;overflow:hidden;text-align:center;background:#1c1440}.tgray{position:absolute;left:50%;top:38%;width:1500px;height:1500px;margin:-750px 0 0 -750px;background:repeating-conic-gradient(var(--gc,#ffb21f) 0 9deg,transparent 9deg 24deg);opacity:.5;animation:tgr 22s linear infinite}@keyframes tgr{to{transform:rotate(360deg)}}#tgCv{position:relative;display:block;margin:0 auto;width:min(100%,calc(58vh*16/9));aspect-ratio:16/9;opacity:0;transform:scale(.2);border:4px solid #fff;border-radius:22px;box-sizing:border-box}.tgegg{position:absolute;left:0;right:0;top:22%;font-size:120px;line-height:130px;animation:tgs .5s ease-in-out infinite}@keyframes tgs{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}#mTmGet .card.open .tgegg{animation:tgx .45s forwards}@keyframes tgx{to{transform:scale(3);opacity:0}}#mTmGet .card.open #tgCv{opacity:1;transform:none;transition:transform .5s cubic-bezier(.3,1.7,.5,1),opacity .15s}.tgtx{position:relative;padding:0 12px 12px;visibility:hidden}#mTmGet .card.open .tgtx{visibility:visible}#tgK{color:#ffe27a;font-weight:900;font-size:17px}#tgN{color:#fff;font-weight:900;font-size:30px;line-height:36px;text-shadow:0 3px 0 #0b0624}#tgM{color:#8affb0;font-weight:900;font-size:20px;margin-bottom:6px}.tgtx .tb{width:auto;margin:0 auto;padding:9px 34px;font-size:20px}
 @media(max-height:420px){#tmBig{width:36%}#tmInf .n{font-size:19px;line-height:23px}#tmInf .m{font-size:23px;line-height:28px}#tmInf .s{font-size:16px;line-height:20px}#tmInf .d{font-size:13px;margin:0 0 3px}#tmInf .tb{padding:6px 20px;font-size:16px}#tgCv{margin-top:6px;width:min(100%,calc(52vh*16/9))}#tgN{font-size:25px;line-height:28px}#tgK{font-size:15px}#tgM{font-size:17px;margin-bottom:4px}.tgegg{font-size:90px;line-height:100px}}
 @media(orientation:portrait){#tmNow{flex-direction:column}#tmBig{width:100%}#tmInf{text-align:center;width:100%}}
+/* R32 衣櫃 */
+#bOf{position:fixed;z-index:5;left:max(14px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 134px);display:none}#bOf.show{display:block}@media(orientation:landscape){#bOf.xm{left:calc(max(14px,env(safe-area-inset-left)) + 80px)}}#bOf .em{font-size:28px;line-height:36px;height:38px;display:block}
+#ofNow{display:flex;gap:14px;align-items:center;margin-bottom:12px}#ofBig{width:min(44%,300px);aspect-ratio:1;border:4px solid var(--ink);border-radius:22px;flex:none;background:#5a6fa8}#ofInf{flex:1;min-width:0;font-weight:900}#ofInf .ty{display:inline-block;border:3px solid var(--ink);border-radius:99px;padding:2px 14px;font-size:17px;color:#fff;background:var(--c);text-shadow:0 2px 0 var(--ink)}#ofInf .n{font-size:26px;line-height:34px;margin:4px 0}#ofInf .d{font-size:14px;margin-bottom:8px}#ofInf .tb{width:auto;margin:0;padding:10px 22px;font-size:18px}
+#ofG{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}#ofG .tmc canvas{aspect-ratio:1}#ofG .tmc{background:linear-gradient(#fff,var(--c))}#ofG .tmc small{color:var(--ink);font-size:14px}#ofG .tmc.no canvas{filter:saturate(.9) brightness(.94)}
+@media(orientation:landscape) and (max-height:560px){#mOf .body{display:flex;gap:14px;align-items:flex-start}#mOf #ofNow{flex:0 0 28%;flex-direction:column;gap:6px;position:sticky;top:0;margin:0}#mOf #ofBig{width:min(100%,35vh)}#mOf #ofInf{text-align:center;width:100%}#mOf #ofInf .d{display:none}#mOf #ofG{flex:1;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:8px 6px 6px 0}}
+@media(max-height:420px){#ofBig{width:32%}#ofInf .n{font-size:22px;line-height:28px;margin:2px 0}#ofInf .d{margin-bottom:4px}#ofInf .tb{padding:7px 20px;font-size:16px}}
+@media(orientation:portrait){#bOf{left:max(10px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 254px)}#ofNow{flex-direction:column}#ofBig{width:min(74%,300px)}#ofInf{text-align:center;width:100%}}
 #who{overflow:auto;justify-content:safe center;padding:12px 10px}#who .ws{gap:clamp(10px,2vw,22px);flex-wrap:wrap;justify-content:center}#who button[data-r]{padding:8px 12px 8px;border-radius:26px}#who canvas{width:min(17vw,30vh,150px);height:min(17vw,30vh,150px)}
 #who .wn{font-size:21px;font-weight:900;color:var(--ink);line-height:28px}.wnin{width:110px;font:900 18px var(--font);text-align:center;border:3px solid var(--ink);border-radius:10px;height:32px;padding:0 4px;user-select:text;-webkit-user-select:text}#who.edit button[data-r]{outline:5px dashed #fff;outline-offset:7px}
 #who .wedit{display:block;flex:none;width:auto;--c:#ffb21f;font-size:17px;padding:8px 18px;border-radius:18px;background:linear-gradient(#ffd45e,#ffb21f)}.whint2{margin:0;max-width:620px;padding:0 14px;color:#fff;font-weight:900;font-size:14px;line-height:1.5;text-align:center;text-shadow:0 1px 3px #1c5a28}
@@ -842,6 +849,8 @@ window.__LP={n:14,d:0,shown:0,u(){const f=Math.min(1,this.d/Math.max(1,this.n));
 </div></div></div>
 <div class="modal" id="mPl"><div class="card"><h2><span class="ttl"><span class="lt sm" data-t="玩家數值" style="font-size:24px"><i>玩家數值</i></span><span class="cnt" id="plWho"></span></span><button class="tb x" data-close aria-label="關閉">✕</button></h2><div class="body"><div id="plB"></div></div><div id="plF"><button class="tb buy" id="plGo">套用</button><span id="plMsg" role="status"></span></div></div></div>
 <div class="modal" id="mTm"><div class="card"><h2><span class="ttl"><span class="lt" data-t="我的跑步機"><i>我的跑步機</i></span><span class="cnt" id="tmN"></span></span><button class="tb x" data-close aria-label="關閉">✕</button></h2><div class="body"><div id="tmNow"><canvas id="tmBig" width="640" height="360"></canvas><div id="tmInf"></div></div><div id="tmG"></div></div></div></div>
+<div class="modal" id="mOf"><div class="card"><h2><span class="ttl"><span class="lt" data-t="我的衣櫃"><i>我的衣櫃</i></span><span class="cnt" id="ofN"></span></span><button class="tb x" data-close aria-label="關閉">✕</button></h2><div class="body"><div id="ofNow"><canvas id="ofBig" width="520" height="520"></canvas><div id="ofInf"></div></div><div id="ofG"></div></div></div></div>
+<button class="ib" id="bOf" style="--c:#ff6fa8" aria-label="衣櫃"><span class="em">👕</span><b>衣櫃</b></button>
 <div class="modal" id="mTmGet"><div class="card"><div class="tgray"></div><canvas id="tgCv" width="800" height="450"></canvas><div class="tgegg" id="tgEgg">🥚</div><div class="tgtx"><div id="tgK"></div><div id="tgN"></div><div id="tgM"></div><button class="tb buy" id="tgOk">太棒了！</button></div></div></div>
 <button class="ib" id="bTm" aria-label="換跑步機"><span class="em">🏃</span><b>換造型</b></button>
 <div id="tryBar"><span></span><button class="tb" style="--c:#ff5a4f">結束試穿</button></div>
@@ -854,9 +863,9 @@ window.__LP={n:14,d:0,shown:0,u(){const f=Math.min(1,this.d/Math.max(1,this.n));
 
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:30;font-size:28px;font-weight:900" class="out"><img id="logo" src="art/logo.png" alt="偷蛋小英雄" style="width:60vw;max-width:560px;max-height:55vh;object-fit:contain;display:none" onload="this.style.display='block';this.dataset.ok=1;__LP.done()" onerror="this.remove();__LP.done()"><div id="lTitle">偷蛋小英雄</div><div class="lwrap"><div class="lbar"><i id="lFill"></i></div><span class="legg" id="lEgg"></span></div><div id="lTxt"><span>載入中…</span><span id="lPct">0%</span></div></div>
 <script src="js/three.min.js?v=eb854986"></script><script>__LP.done()</script>
-<script src="js/core.js?v=331d35cc"></script><script>__LP.done()</script>
+<script src="js/core.js?v=e10fce73"></script><script>__LP.done()</script>
 <script src="js/world.js?v=96f64fb0"></script><script>__LP.done()</script>
-<script src="js/actors.js?v=2fd915fe"></script><script>__LP.done()</script>
+<script src="js/actors.js?v=594c0c6f"></script><script>__LP.done()</script>
 <script src="js/items.js?v=a4d2f37c"></script><script>__LP.done()</script>
 <script src="js/pets_ext.js?v=970e0121"></script><script>__LP.done()</script>
 <script src="js/pets_gen.js?v=ad9cc042"></script><script>__LP.done()</script>
@@ -864,7 +873,7 @@ window.__LP={n:14,d:0,shown:0,u(){const f=Math.min(1,this.d/Math.max(1,this.n));
 <script src="js/guards_gen.js?v=96bf0ba0"></script><script>__LP.done()</script>
 <script src="js/post.js?v=3bc3d1e7"></script>
 <script src="js/fx2.js?v=02e9f714"></script>
-<script src="js/fx.js?v=e0d4fe7a"></script>
+<script src="js/fx.js?v=6e30e707"></script>
 <script src="js/fx3.js?v=bb96878e"></script>
 <script src="js/fx4.js?v=052963a8"></script>
 <script src="js/fx5.js?v=179fb6e3"></script>
@@ -883,14 +892,16 @@ window.__LP={n:14,d:0,shown:0,u(){const f=Math.min(1,this.d/Math.max(1,this.n));
 <script src="js/xmas.js?v=9073fb55"></script><script>__LP.done()</script>
 <script src="js/fxadm.js?v=fd5aea65"></script>
 <script src="js/pladm.js?v=7c3aef41"></script>
+<script src="js/outfits.js?v=6b035397"></script>
 <script src="js/tmx.js?v=be739f71"></script>
 <script src="js/tmui.js?v=5ebdd653"></script>
+<script src="js/ofui.js?v=3d6cd396"></script>
 <script src="js/chal.js?v=c14ebf5c"></script>
 <script src="js/chap.js?v=88888551"></script>
 <script src="js/net.js?v=b3ed5292"></script>
 <script src="js/web.js?v=b6a7b514"></script>
-<script src="js/coop.js?v=d7032ae9"></script>
-<script src="js/game.js?v=4a9f7758"></script><script>__LP.done()</script>
+<script src="js/coop.js?v=97453f01"></script>
+<script src="js/game.js?v=8e195517"></script><script>__LP.done()</script>
 <script>
 {const go=d=>{try{if(d&&d.json){const h=SE.fix(JSON.parse(d.json));if(d.role===SE.role&&SE.prog(h)>=SE.prog(SE.S)){SE.S=h;SE.roleOK=true}}}catch(e){}SE.ui.init();SE.game.start();__LP.finish();window.claude?.hot?.snapshot?.(()=>(SE.roleOK?{json:JSON.stringify(SE.S),role:SE.role}:{}))};
 window.claude?.hot?.ready?window.claude.hot.ready(go):go(window.claude?.hot?.data??{})}
