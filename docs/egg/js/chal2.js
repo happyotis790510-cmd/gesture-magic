@@ -123,7 +123,8 @@ Z.gk=G=>Z.hide>0||Z.gstop>0?0:Z.slow>0?.3:1;
 /* 每幀開頭／結尾（chal.js 呼叫） */
 Z.pre=(dt,_lx)=>{lx=_lx;Z.jump=0;const p=P();for(const k of['slow','big','hide','gstop','cd'])Z[k]=Math.max(0,Z[k]-dt);const r=Z.ride;if(p.knock>0||p.x<SE.BASE_X1-10&&!r){Z.ride=null;p.h=0;Z.big=0}
  if(!Z.trail.length||hyp(p.x-Z.trail[0][0],p.y-Z.trail[0][1])>14){Z.trail.unshift([p.x,p.y]);if(Z.trail.length>70)Z.trail.pop()}
- if(Z.ride){r.t+=dt;const u=cl(r.t/r.T,0,1),e=r.k==='air'?u:u*u*(3-2*u);p.x=r.x0+(r.x1-r.x0)*e;p.y=cl(r.y0+(r.y1-r.y0)*e,SE.BOUNDS.y0,SE.BOUNDS.y1);p.h=r.k==='air'?S(u*PI)*r.h:r.h*Math.min(1,u*8,(1-u)*8);lx=p.x;Z.gstop=Math.max(Z.gstop,r.k==='raft'&&p.carry?.5:r.k==='cart'?.3:0);if(u>=1){Z.ride=null;p.h=0;pop(p.x,p.y,'#ffffff',8)}}
+ if(Z.ride&&r.lx!=null&&hyp(p.x-r.lx,p.y-r.ly)>200){Z.ride=null;p.h=0;return null}
+ if(Z.ride){r.t+=dt;const u=cl(r.t/r.T,0,1),e=r.k==='air'?u:u*u*(3-2*u);p.x=r.x0+(r.x1-r.x0)*e;p.y=cl(r.y0+(r.y1-r.y0)*e,SE.BOUNDS.y0,SE.BOUNDS.y1);r.lx=p.x;r.ly=p.y;p.h=r.k==='air'?S(u*PI)*r.h:r.h*Math.min(1,u*8,(1-u)*8);lx=p.x;Z.gstop=Math.max(Z.gstop,r.k==='raft'&&p.carry?.5:r.k==='cart'?.3:0);if(u>=1){Z.ride=null;p.h=0;pop(p.x,p.y,'#ffffff',8)}}
  return Z.ride||r};
 Z.post=()=>{if(Z.cs){coins(1.2*Z.cs,P().x,P().y);Z.cs=0}return lx};
 Z.scale=()=>Z.big>0?(Z.big<1&&S(Z.big*40)>0?1.25:1.75):1;
