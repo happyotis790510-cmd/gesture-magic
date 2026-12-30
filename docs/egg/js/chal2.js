@@ -13,7 +13,7 @@ const open=(o,quiet)=>{const k=o.bi+':'+o.id;if(Z.op[k])return;Z.op[k]=1;if(!qui
 Z.open=(bi,id,x)=>open({bi,id,wx:x});
 /* 擋路：不扣星，只是過不去 */
 function block(o,h){const p=P();if(Z.ride||p.knock>0)return false;if(Math.abs(p.x-o.wx)<h||(lx-o.wx)*(p.x-o.wx)<0){const s=lx<o.wx?-1:1;p.x=o.wx+s*(h+1);return true}return false}
-function fly(x1,y1,T,h,kind){const p=P();Z.ride={t:0,T,x0:p.x,y0:p.y,x1,y1,h,k:kind};p.face=x1>p.x?1:-1;Z.cd=T+.06}
+function fly(x1,y1,T,h,kind){const p=P();Z.ride={t:0,T,x0:p.x,y0:p.y,x1,y1,h,k:kind,lx:p.x,ly:p.y};p.face=x1>p.x?1:-1;Z.cd=T+.06}
 const face=(m,x,y,z,s)=>{for(const q of[-1,1]){const c=x+q*.42*s;m.sph([.17*s,.23*s,.1*s],'#ffffff',[c,y,z],.1,null,10);m.sph([.095*s,.14*s,.06*s],'#2a1a1a',[c,y-.02*s,z+.075*s],0,null,8)}m.tor(.14*s,.035*s,'#5a2a2a',[x,y-.3*s,z+.05*s],[0,0,PI],0,PI,10)};
 const KN={};
 /* ---------- 河＋荷葉船 ---------- */
