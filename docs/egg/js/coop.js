@@ -39,7 +39,7 @@ async function connect(){if(W){if(!SE.roleOK)return;if(!unG){loadBox();unG=()=>{
  }catch(e){console.info('[coop] 連線稍後再試',e&&e.code||e)}finally{joining=false}}
 const lat0=()=>lat;let lat=null,vx=0,vy=0,lx=null,ly=0,sX=0,sY=0,rep=0,presT=0,pingT=0;const shoot=(k,d)=>{if(room&&room.emit)try{const p=room.emit(k,d);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
 function pub(force){if(!room||!SE.roleOK)return;const P=X.PL,s=SE.S,c=P.carry,g=X.GUARDS.filter(G=>G.st==='chase'||G.st==='wake').slice(0,3).map(G=>[G.bi,Math.round(G.x),Math.round(G.y)]);
- const o={v:1,ch:SE.chap,r:SE.role,x:Math.round(P.x),y:Math.round(P.y),f:P.face,m:P.knock>0?0:+(P.mv||0).toFixed(1),k:P.knock>0?1:0,tm:X.onTM()?(X.tmRun()?2:1):0,o:s.ofe||0,c:c?{b:c.b,r:c.r,s:c.s||0,m:c.m||0,ev:c.ev||0,pid:c.pid==null?null:c.pid}:null,t:s.trail||0,h:SE.XMAS&&SE.XMAS.on()&&s.xm&&s.xm.hat?1:0,g,e:emo,sp:Math.round(s.sp),hb:beat};if(W)o.nk=nm(SE.role);
+ const o={v:1,ch:SE.chap,r:SE.role,x:Math.round(P.x),y:Math.round(P.y),f:P.face,m:P.knock>0?0:+(P.mv||0).toFixed(1),k:P.knock>0?1:0,tm:X.onTM()?(X.tmRun()?2:1):0,o:s.ofe||0,c:c?{b:c.b,r:c.r,s:c.s||0,m:c.m||0,ev:c.ev||0,pid:c.pid==null?null:c.pid}:null,t:s.trail||0,bd:s.bud>=0&&s.index[s.bud]?s.bud:-1,dn:s.stats.eggs,h:SE.XMAS&&SE.XMAS.on()&&s.xm&&s.xm.hat?1:0,g,e:emo,sp:Math.round(s.sp),hb:beat};if(W)o.nk=nm(SE.role);
  const sig=JSON.stringify(o),same=sig===lastSig;if(!force&&same&&rep<=0&&presT>0)return;rep=same?rep-1:2;lastSig=sig;   // 停下來後多送兩次，掉一筆也不會停錯位置
  o.q=Date.now();o.vx=sX=Math.round(vx);o.vy=sY=Math.round(vy);if(room.emit){shoot('m',o);if(!force&&presT>0)return}presT=1;try{const p=room.presence(o);if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function peers(list){const seen=new Set();for(const p of list){if(p.sameTab||p.kind==='agent')continue;seen.add(p.peer);heard(p.peer,p.presence);const m=mates.get(p.peer);if(m){m.sn=1;if(W)m.at=performance.now()}}
@@ -64,14 +64,16 @@ function update(dt,t){if(!X)return;
   if(pingT<=0&&mates.size){pingT=2;shoot('p',{t:performance.now()})}joinT-=dt;if(joinT<=0){joinT=8;if(!room||!unG)connect()}}
  const lm=live(),on=!!lm;if(W){const sg=on?lm.role+mn(lm):'';if(sg!==tkSig){tkSig=sg;face($('coFace'),on?lm.role:'grn');$('coName').textContent=on?mn(lm):'隊友'}}const lat=W&&lm?lm.lat:lat0(),lt=on&&lat!=null?lat.toFixed(W?2:1)+'秒':'';if(lt!==$('coLat').textContent){$('coLat').textContent=lt;$('coLat').dataset.s=lat<.45?0:lat<1?1:2}if(on!==curOn){curOn=on;$('coBuddy').classList.toggle('on',on)}
  if(!got&&inbox.size&&!X.isModal()&&!X.PL.carry&&SE.roleOK&&(W||SE.cloudReady()))showGift();
- for(const m of mates.values()){const d=m.d,ok=d&&performance.now()-m.at<16000;if(!ok){if(m.holder)m.holder.visible=false;m.vis&&m.fx&&m.fx.dispose&&(m.fx.dispose(),m.fx=null,m.tr=-1);continue}
+ for(const m of mates.values()){const d=m.d,ok=d&&performance.now()-m.at<16000;if(!ok){if(m.holder)m.holder.visible=false;if(m.bf&&m.bf.h)m.bf.h.visible=false;m.vis&&m.fx&&m.fx.dispose&&(m.fx.dispose(),m.fx=null,m.tr=-1);continue}
   /* 預測：用對方的速度推算「現在」跑到哪，補掉網路的延遲；最多推 0.5 秒，停下來就不推 */
   const la=m.lat==null?lat:m.lat,pre=Math.min(.5,(la==null?.2:la)+Math.min(.25,(performance.now()-m.at)/1000))*.85,B=SE.BOUNDS,qx=num(d.vx,-2500,2500,0)*pre,qy=num(d.vy,-2500,2500,0)*pre,cl=(v,q,a,b)=>q?Math.max(Math.min(a,v),Math.min(Math.max(b,v),v+q)):v;
   const rx=num(d.x,0,1e6,m.x),ry=num(d.y,0,2000,m.y),tx=cl(rx,qx,B.x0,B.x1),ty=cl(ry,qy,B.y0,B.y1),dx=tx-m.x,dy=ty-m.y,D=Math.hypot(dx,dy),ox=m.x;
   if(D>700){m.x=tx;m.y=ty}else{const k=1-Math.exp(-dt*16);m.x+=dx*k;m.y+=dy*k}
   const near=Math.abs(m.x-X.PL.x)<1500&&(d.ch===SE.chap||m.x<780&&X.PL.x<780);const of=int(d.o,0,SE.OFN,0);if(m.vis&&of!==(m.of||0)){if(m.fx){try{m.fx.dispose()}catch(e){}m.fx=null}X.scene.remove(m.holder);if(SE.ofUI)SE.ofUI.free(m.vis);m.vis=m.holder=null}m.of=of;if(!m.vis){if(!near)continue;build(m)}
   m.holder.visible=near;const tr=near?int(d.t,0,SE.FXN,0):-1;if(tr!==m.tr){m.tr=tr;if(m.fx){try{m.fx.dispose()}catch(e){}m.fx=null}if(tr>=0&&SE.fx)try{m.fx=SE.fx.attach(m.holder,tr,{mode:'trail'})}catch(e){}}
+  if(m.bf&&m.bf.h&&!near)m.bf.h.visible=false;const dn=int(d.dn,0,1e9,-1);if(dn>=0){if(m.dn!=null&&dn>m.dn&&dn-m.dn<4){m.dnT=performance.now();if(performance.now()-homeT<10000){homeT=-1e9;SE.emit('coHome')}}m.dn=dn}
   if(!near)continue;m.holder.position.set(m.x*X.K,0,m.y*X.K);const mv=Math.max(num(d.m,0,1,0),D>14?1:0),tm=int(d.tm,0,2,0),f=d.f<0?-1:1;
+  if(SE.play){m.bf=m.bf||{id:-1};SE.play.follow(m.bf,int(d.bd,-1,SE.PETS.length-1,-1),m.x,m.y,f,dt,t+2,!tm&&!d.k)}
   const hat=!!d.h;if(hat!==m.hat){m.hat=hat;if(m.vis.setHat)m.vis.setHat(hat)}
   const c=d.c&&typeof d.c==='object'?d.c:null,ck=c?JSON.stringify(c):'';
   m.vis.update(dt,t+3,{moving:tm?1:mv,running:tm===2,onTM:!!tm,carrying:c,knock:d.k?.4:0,face:f,chased:!!(d.g&&d.g.length)});
@@ -92,6 +94,8 @@ function draw(g,t){if(!X)return;if(emo){const q=X.toScreen(X.PL.x,X.PL.y,4.2);si
   if(z<1&&x>10&&x<CW-10&&y>50&&y<CH-10){X.txt(g,mn(m),x,y,18,W?SE.ROLES[m.role].col:m.role==='dad'?'#9fd0ff':'#ffe08a',5);if(m.el)side(g,x,y,42,{k:m.ek,t:m.el},t)}
   else{const s=m.x>X.PL.x?1:-1,cx=s>0?CW-84:84,cy=CH*.56-46*ar++;g.save();g.translate(cx,cy);g.scale(s,1);g.beginPath();g.moveTo(26+Math.sin(t*5)*4,0);g.lineTo(4,-14);g.lineTo(4,14);g.closePath();g.fillStyle='#62d26f';g.strokeStyle='#4a2a12';g.lineWidth=4;g.lineJoin='round';g.fill();g.stroke();g.restore();X.txt(g,mn(m),cx-s*22,cy,17,'#ffffff',5)}}}
 /* ---------- 按隊友頭像：飛到他身邊 ---------- */
+let homeT=-1e9;/* R34：擊掌與「兩人都帶蛋回家」 */
+const near=r=>{const P=X&&X.PL;if(!P)return null;for(const m of mates.values())if(m.holder&&m.holder.visible&&performance.now()-m.at<5000&&Math.hypot(m.x-P.x,m.y-P.y)<r)return m;return null},mateHome=()=>{for(const m of mates.values())if(m.dnT&&performance.now()-m.dnT<10000){m.dnT=0;return 1}homeT=performance.now();return 0};
 function fly(){const m=live(),n=tn();if(!m){if(W){SE.web.open();return}X.U.toast(n+'還沒上線。請他也打開遊戲，選「'+n+'」',3500);X.U.say(n+'還沒上線');return}
  if(X.isModal()||X.PL.knock>0)return;if(X.PL.carry){X.U.toast('先把蛋帶回家，才能飛過去');X.U.say('先把蛋帶回家');return}
  if(Number.isInteger(m.d.ch)&&m.d.ch!==SE.chap&&m.x>=780){SE.ch.go(m.d.ch,()=>{X.PL.x=Math.max(SE.BASE_X1+40,m.x-70);X.PL.y=m.y});return}
@@ -142,5 +146,5 @@ function init(ctx){X=ctx;if(W)SE.web.build(ctx,{face,cleanN});const w=$('who');w
  const xh=()=>$('coHud').classList.toggle('nox',!$('xmHud').classList.contains('show'));xh();setInterval(xh,3000);
  SE.on('role',onRole);SE.on('decoy',()=>{const m=W?lives().find(m=>m.d.g&&m.d.g.length&&Math.abs(m.x-X.PL.x)<1800):live(),n=W?mn(m):nm(SE.mate());if(m&&Math.abs(m.x-X.PL.x)<1800){X.U.toast(n+'引開守衛了！快去拿蛋！',3000);X.U.say(n+'引開守衛了！快去拿蛋！')}});
  if(SE.roleOK)onRole();else ask()}
-SE.coop={init,update,draw,guard,leave,connect,send:(k,d)=>shoot(k,d),mates:()=>lives().map(m=>({role:m.role,n:mn(m),lat:m.lat})),_dbg:()=>({lat,net:room&&room._dbg&&room._dbg(),room:!!room,mates:[...mates.values()].map(m=>({r:m.role,nk:m.nk,lat:m.lat,fxv:!!m.fx,x:m.x,vis:!!m.vis,d:m.d})),inbox:inbox.size,unG:!!unG})};
+SE.coop={near,mateHome,init,update,draw,guard,leave,connect,send:(k,d)=>shoot(k,d),mates:()=>lives().map(m=>({role:m.role,n:mn(m),lat:m.lat})),_dbg:()=>({lat,net:room&&room._dbg&&room._dbg(),room:!!room,mates:[...mates.values()].map(m=>({r:m.role,nk:m.nk,lat:m.lat,fxv:!!m.fx,x:m.x,vis:!!m.vis,d:m.d})),inbox:inbox.size,unG:!!unG})};
 })();

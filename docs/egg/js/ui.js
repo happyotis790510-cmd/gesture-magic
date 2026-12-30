@@ -394,23 +394,27 @@ const UP=[
  {k:'sneak',n:'隱身斗篷',col:'#9a7aff',img:'up_sneak',ef:s=>UE(s,'sneak','守衛慢醒',l=>(l*.12).toFixed(1),' 秒'),sub:()=>'守衛比較晚醒來',v:'隱身斗篷，守衛比較晚醒來，更容易跑掉',ok:'斗篷升級了！守衛更晚才醒來'},
  {k:'night',n:'夜間撲滿',col:'#6a8cff',img:'up_night',ef:s=>UE(s,'night','離線賺',l=>(50+l*5)+'%')+'<br>'+UE(s,'night','最久',l=>2+l,' 小時'),sub:()=>'關掉遊戲時也賺更多',v:'夜間撲滿，關掉遊戲的時候，寵物幫你賺更多、賺更久',ok:'睡覺也能賺更多金幣了！'},
  {k:'fxl',n:'彩光磁石',col:'#ff6ab8',img:'up_fxl',ef:s=>UE(s,'fxl','特效',l=>'+'+(l*1.5).toFixed(1).replace('.0','')+'%'),sub:()=>'蛋更容易帶光影特效',v:'彩光磁石，蛋更容易帶有光影特效',ok:'更容易開到光影特效了！'},
+ {k:'feast',n:'寵物大餐',col:'#ff9a5a',emo:'🍖',ef:s=>UE(s,'feast','全部收入',l=>'+'+l*5+'%'),sub:()=>'所有寵物賺更多',v:'寵物大餐，所有寵物都賺更多金幣',ok:'寵物吃飽了！賺更多錢'},
+ {k:'deco',n:'基地裝飾',col:'#6ad08a',emo:'🏰',ef:s=>{const l=s.deco||0,D=SE.DECO;return l>=D.length?'<b>全部蓋好了</b>':'下一個 <b>'+D[l][0]+' '+D[l][1]+'</b>'},sub:()=>'家裡多一樣漂亮的東西',v:'基地裝飾，買了家裡會多一樣漂亮的東西',ok:'蓋好了！回家看看！'},
  {k:'gold',n:'黃金巢',col:'#ffc21f',img:'up_gold',ef:s=>UE(s,'gold','金色彩虹',l=>'+'+l*30+'%'),sub:()=>'更常出現金色、彩虹蛋',v:'黃金巢，更常出現金色和彩虹蛋',ok:'金色和彩虹蛋變多了！'}];
 UP.forEach(it=>{if(!it.lv){it.lv=s=>s[it.k]||0;it.max=()=>SE.UPG[it.k].max}});
 function UE(s,k,pre,f,suf=''){const l=s[k]||0;return pre+' <i>'+(l>=SE.UPG[k].max?'<b>'+f(l)+suf+'</b>':f(l)+' → <b>'+f(l+1)+suf+'</b>')+'</i>'}
 /* R15 商店分類與一次買幾級 */
-const TABS=[{n:'全部',e:'🛒',k:null},{n:'孵化',e:'🥚',k:['slot','hat','twin']},{n:'偷蛋',e:'🏃',k:['tm','boot','sneak']},{n:'賺錢',e:'🪙',k:['cb','night']},{n:'運氣',e:'🍀',k:['luck','gold','fxl']}];let shopTab=0,shopN=1;
+const TABS=[{n:'全部',e:'🛒',k:null},{n:'孵化',e:'🥚',k:['slot','hat','twin']},{n:'偷蛋',e:'🏃',k:['tm','boot','sneak']},{n:'賺錢',e:'🪙',k:['cb','feast','night','deco']},{n:'運氣',e:'🍀',k:['luck','gold','fxl']}];let shopTab=0,shopN=1;
 const UPIMG={};
 function upIcon(it){const box=document.createElement('div');box.className='sic';
  const fb=()=>{const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');try{(FB[{tm:'boot',slot:'shop',hat:'gear',boot:'boot',luck:'coin',cb:'coin',twin:'dex',sneak:'fx',night:'coin',fxl:'fx',gold:'coin'}[it.k]]||FB.gear)(g)}catch(e){}return c};
- if(UPIMG[it.img]===false)box.appendChild(fb());
+ if(it.emo){const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.font='68px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(it.emo,48,54);box.appendChild(c)}
+ else if(UPIMG[it.img]===false)box.appendChild(fb());
  else{const im=new Image();im.alt='';im.draggable=false;im.onerror=()=>{UPIMG[it.img]=false;im.replaceWith(fb())};im.onload=()=>{UPIMG[it.img]=true};im.src='art/'+it.img+'.png';box.appendChild(im)}
  box.onclick=()=>say(it.v);return box}
 function renderShop(){const G=$('shopG');if(!G)return;const s=S();G.innerHTML='';const sc=$('shopCoins');if(sc)sc.innerHTML=coinH()+SE.fmt(s.coins);
  const bar0=document.createElement('div');bar0.id='shopBar';const tb=document.createElement('div');tb.className='tabs';
  TABS.forEach((t,i)=>{const b=document.createElement('button');b.className=i===shopTab?'on':'';b.textContent=t.e+' '+t.n;b.onclick=()=>{shopTab=i;sfx.tick();say(t.n);renderShop();$('mShop').querySelector('.body').scrollTop=0};tb.appendChild(b)});bar0.appendChild(tb);
  const nb=document.createElement('div');nb.className='tabs n';[[1,'買 1 級'],[10,'買 10 級'],[999,'買到最多']].forEach(([n,t])=>{const b=document.createElement('button');b.className=n===shopN?'on':'';b.textContent=t;b.onclick=()=>{shopN=n;sfx.tick();say(t);const y=$('mShop').querySelector('.body').scrollTop;renderShop();$('mShop').querySelector('.body').scrollTop=y};nb.appendChild(b)});bar0.appendChild(nb);G.appendChild(bar0);
- UP.forEach(it=>{if(TABS[shopTab].k&&!TABS[shopTab].k.includes(it.k))return;const BK=SE.bulk(it.k,shopN),pr=BK.n?BK.sum:0,lv=it.lv(s),mx=it.max(),isTm=it.k==='tm';
-  const d=document.createElement('div');d.className='sh'+(pr?'':' max')+(pr&&s.coins<pr?' poor':'');d.style.setProperty('--c',it.col);
+ const rk=it=>{const p=SE.price[it.k]();return !p?3:p<s.coins*1e-3&&it.k!=='tm'?0:p<=s.coins?1:2};
+ UP.map((it,i)=>[rk(it),i,it]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(([k0,,it])=>{if(TABS[shopTab].k&&!TABS[shopTab].k.includes(it.k))return;const hot=k0===0,N=hot?999:shopN,BK=SE.bulk(it.k,N),pr=BK.n?BK.sum:0,lv=it.lv(s),mx=it.max(),isTm=it.k==='tm';
+  const d=document.createElement('div');d.className='sh'+(pr?'':' max')+(pr&&s.coins<pr?' poor':'')+(hot?' hot':'');d.style.setProperty('--c',it.col);
   d.appendChild(upIcon(it));
   const nm=document.createElement('div');nm.className='nm';nm.innerHTML='<span>'+esc(it.n)+'</span><span class="lvn">Lv '+(isTm?lv+1:lv)+'/'+(isTm?mx+1:mx)+'</span>';d.appendChild(nm);
   const bar=document.createElement('div');bar.className='lvb';const segs=isTm?mx+1:mx,fill=isTm?lv+1:lv;
@@ -423,7 +427,7 @@ function renderShop(){const G=$('shopG');if(!G)return;const s=S();G.innerHTML=''
    sb.appendChild(document.createTextNode((s.tm>=SE.TMMAX?'最高級：':'下一台：')+nx.n.replace(/跑步機$/,'')));d.appendChild(sb);if(SE.tmUI){const mb=document.createElement('button');mb.className='tmkb';mb.textContent='🏃 換造型 '+Object.keys(s.tmk).length+'/'+SE.TMKN;mb.onclick=()=>SE.tmUI.open();d.appendChild(mb)}}
   const b=document.createElement('button');b.className='tb buy';
   if(!pr){b.innerHTML='滿級 ✦';b.disabled=true}else{b.innerHTML=(BK.n>1?'<small>+'+BK.n+' 級</small>':'')+'<span>'+coinH()+SE.fmt(pr)+'</span>';b.classList.toggle('lg',SE.fmt(pr).length>4);if(BK.n>1)b.classList.add('multi');b.classList.toggle('poor',s.coins<pr)}
-  b.onclick=()=>{const B=SE.bulk(it.k,shopN),p=B.n?B.sum:0;if(!p)return;if(S().coins<p){say('金幣不夠喔，再多偷幾顆蛋');b.innerHTML='<small>還差</small><span>'+coinH()+SE.fmt(p-S().coins)+'</span>';b.classList.add('need');clearTimeout(b._t);b._t=setTimeout(()=>{if(b.isConnected){b.classList.remove('need');b.innerHTML='<span>'+coinH()+SE.fmt(SE.price[it.k]())+'</span>'}},1600);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}
+  b.onclick=()=>{const B=SE.bulk(it.k,N),p=B.n?B.sum:0;if(!p)return;if(S().coins<p){say('金幣不夠喔，再多偷幾顆蛋');b.innerHTML='<small>還差</small><span>'+coinH()+SE.fmt(p-S().coins)+'</span>';b.classList.add('need');clearTimeout(b._t);b._t=setTimeout(()=>{if(b.isConnected){b.classList.remove('need');b.innerHTML='<span>'+coinH()+SE.fmt(SE.price[it.k]())+'</span>'}},1600);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}
    S().coins-=p;S()[it.k]=(S()[it.k]||0)+B.n;SE.mark();sfx.buy();say(it.ok);refreshHUD();SE.emit('buy',{k:it.k});const sy=$('mShop').querySelector('.body').scrollTop;renderShop();$('mShop').querySelector('.body').scrollTop=sy};
   d.appendChild(b);G.appendChild(d)})}
 
@@ -487,11 +491,11 @@ function dexWorlds(){return Math.ceil(SE.BIOMES.length/WPER)}
 function renderDex(){const G=$('dexG');if(!G)return;G.innerHTML='';const s=S(),NBm=SE.BIOMES.length,total=NBm*3;let n=0;for(let b=0;b<NBm;b++)for(let r=0;r<3;r++)if(s.index[SE.pidOf(b,r)])n++;$('dexT').textContent=n+'/'+total;
  const NW=dexWorlds(),XN=(SE.XPETS||[]).length,xGot=XN?SE.XPETS.filter((_,j)=>s.index[SE.XPID0+j]).length:0,xTab=XN>0&&((SE.XMAS&&SE.XMAS.on())||xGot>0);
  if(dexW>=NW&&!xTab)dexW=-1;
- if(dexW<0){let hi=0;SE.BIOMES.forEach((b,bi)=>{if(s.sp>=b.req)hi=bi});dexW=Math.min(NW-1,(hi/WPER)|0)}
+ if(dexW<0){let hi=0;SE.BIOMES.forEach((b,bi)=>{if(s.sp>=b.req)hi=bi});dexW=Math.max(SE.chTop(),Math.min(NW-1,(hi/WPER)|0))}
  // 世界分頁
  const wn=document.createElement('div');wn.className='dexworlds';G.appendChild(wn);
  for(let w=0;w<NW;w++){let gw=0,tw=0;for(let bi=w*WPER;bi<Math.min(NBm,(w+1)*WPER);bi++)for(let r=0;r<3;r++){tw++;if(s.index[SE.pidOf(bi,r)])gw++}
-  const bt=document.createElement('button');bt.className='dw'+(w===dexW?' on':'')+(gw===tw?' full':'')+(s.sp<SE.BIOMES[w*WPER].req?' far':'');
+  const bt=document.createElement('button');bt.className='dw'+(w===dexW?' on':'')+(gw===tw?' full':'')+(!SE.chOpen(w)?' far':'');
   const b0=SE.BIOMES[w*WPER];bt.style.setProperty('--g',b0.ground);bt.style.setProperty('--k',b0.sky);
   bt.innerHTML='<span class="wl">世界</span><span class="wn">'+(w+1)+'</span><span class="wc">'+(gw===tw?'<span class="crown"></span>':gw+'/'+tw)+'</span>';
   bt.onclick=()=>{dexW=w;sfx.tick();say('世界'+(w+1));renderDex();const db=$('dexBody');if(db)db.scrollTop=0;
@@ -513,7 +517,7 @@ function renderDex(){const G=$('dexG');if(!G)return;G.innerHTML='';const s=S(),N
  const nav=document.createElement('div');nav.className='dexnav';G.appendChild(nav);
  const wrap=document.createElement('div');wrap.className='dexwrap';
  for(let bi=dexW*WPER;bi<Math.min(NBm,(dexW+1)*WPER);bi++){const b=SE.BIOMES[bi];const blk=document.createElement('div');blk.className='dexb';blk.style.setProperty('--g',b.ground);blk.style.setProperty('--k',b.sky);
-  const got=[0,1,2].filter(r=>s.index[SE.pidOf(bi,r)]).length;const far=s.sp<b.req;
+  const got=[0,1,2].filter(r=>s.index[SE.pidOf(bi,r)]).length;const far=!SE.chOpen(SE.chOf(bi));
   const h=document.createElement('div');h.className='dexh';h.innerHTML='<span class="no">'+(bi+1)+'</span>'+lt(b.name,'sm')+'<span class="sp"></span><b>'+got+'/3</b>';if(got===3)h.classList.add('full');blk.appendChild(h);
   const chip=document.createElement('button');chip.textContent=(bi+1)+' '+b.name;if(far)chip.classList.add('far');
   if(got===3){chip.classList.add('full');chip.insertAdjacentHTML('afterbegin','<span class="crown" aria-label="收集完"></span>');h.querySelector('b').insertAdjacentHTML('afterbegin','<span class="crown"></span>')}
@@ -521,7 +525,8 @@ function renderDex(){const G=$('dexG');if(!G)return;G.innerHTML='';const s=S(),N
   const gr=document.createElement('div');gr.className='dexg';
   for(let r=0;r<3;r++){const id=SE.pidOf(bi,r),has=s.index[id],P=SE.PETS[id];if(!P)continue;const d=document.createElement('div');d.className='it dx r'+r;if(!has)d.classList.add('lock');
    d.appendChild(petThumb(id,0,0,!has));if(!has)d.insertAdjacentHTML('beforeend','<span class="qm">?</span>');const nm=document.createElement('div');nm.className='nm';nm.textContent=has?P.n:'？？？';d.appendChild(nm);d.appendChild(rarTag(r));
-   d.onclick=()=>say(has?SE.RN[r]+'的'+P.n:'還沒找到，去'+b.name+'偷'+SE.RN[r]+'的蛋');gr.appendChild(d)}
+   if(has){const q=document.createElement('span');q.className='bdt'+(s.bud===id?' on':'');q.textContent=SE.budOf(id).e;d.appendChild(q)}else if(!far){const q=document.createElement('span');q.className='bdt go';q.textContent='🧭';d.appendChild(q)}
+   d.onclick=()=>{if(has){SE.play.setBud(id);G.querySelectorAll('.bdt.on').forEach(x=>x.classList.remove('on'));if(S().bud===id)d.querySelector('.bdt').classList.add('on')}else if(!far){closeModal();if(SE.findPet(id))say('帶你去找牠！')}else say('還沒找到，在'+b.name)};gr.appendChild(d)}
   blk.appendChild(gr);wrap.appendChild(blk)}
  G.appendChild(wrap);
  requestAnimationFrame(()=>{const on=G.querySelector('.dw.on');if(on&&on.parentNode){const p=on.parentNode;p.scrollLeft=Math.max(0,on.offsetLeft-p.clientWidth/2+on.clientWidth/2)}})}

@@ -118,7 +118,7 @@ function floatText(x,y,h,t,col='#ffd23f'){if(floats.length<20)floats.push({x,y,h
 
 /* ---------- 動作 ---------- */
 function nearNest(){let best=null,bd=75;for(const n of NESTS){if(!n.egg||!SE.inCh(n.bi))continue;const d=Math.hypot(n.x-PL.x,n.y-PL.y);if(d<bd){bd=d;best=n}}return best}
-function act(){if(isModal()||PL.knock>0||PL.carry)return;const n=nearNest();if(!n)return;
+function act(){if(isModal()||PL.knock>0)return;if(onTM){SE.play.beat();return}if(PL.carry||SE.chZ.ride||SE.chZ.act())return;const n=nearNest();if(!n){SE.play.pick();return}
  PL.carry=Object.assign({},n.egg,{nest:NESTS.indexOf(n)});n.egg=null;n.taken=true;U.sfx.grab();spawnParts(n.x,n.y,1.2,SE.RCOL[PL.carry.r],16);starBurst(n.x,n.y,1.4,PL.carry.m===2?'rb':SE.RCOL[PL.carry.r]);hitStop=.08;
  if(PL.carry.r>=2||PL.carry.m===2)U.say('哇！是'+(PL.carry.m===2?'彩虹':SE.RN[PL.carry.r])+'蛋！快跑回家！');else U.say('拿到了！快跑回家！');
  SE.emit('grab',{egg:PL.carry});
@@ -196,12 +196,12 @@ function update(dt){
  if(PL.knock>0){PL.knock-=dt;PL.x-=500*dt;if(PL.knock<=0){PL.x=SE.SPAWN.x;PL.y=SE.SPAWN.y;PL.knock=0}}
  else{onTM=!PL.carry&&PL.x>T.x0+8&&PL.x<T.x1-8&&PL.y>T.y0-6&&PL.y<T.y1+6;
   if(onTM){if(ix>.25){tmRun=true;ix=0}tmAcc+=dt*(tmRun?10:4);let n=0;while(tmAcc>=1){tmAcc--;n++}
-   if(n){const g=SE.tmGain()*n;s.sp+=g;SE.mark();tmSteps+=n;SE.emit('tmStep',{gain:g});if(tmSteps>=4){tmSteps=0;floatText(PL.x,PL.y,2.8,'+'+fmt(SE.tmGain()*4),'#62ff9a');U.sfx.tick()}U.refreshHUD()}
+   if(n){const g=Math.round(SE.tmGain()*n*SE.play.tmMul());s.sp+=g;SE.mark();tmSteps+=n;SE.emit('tmStep',{gain:g});if(tmSteps>=4){tmSteps=0;floatText(PL.x,PL.y,2.8,'+'+fmt(SE.tmGain()*4*SE.play.tmMul()),'#62ff9a');U.sfx.tick()}U.refreshHUD()}
    if(!tmHint){tmHint=true;U.say('在跑步機上往右推，跑越快練越多速度！')}
    tmTime+=dt;if(tmTime>6&&!tmExitHint){tmExitHint=true;U.say('要下來的話，往上、往下或往左走就可以囉')}
    if(s.tut===3&&s.sp>=20){setTut(4);U.say('速度變快了！現在可以去更遠的地方偷蛋囉');U.banner('跑步機升級在「商店」')}}
   if(!onTM)tmTime=0;
-  const sp=SE.pSpeed(PL.carry)*(PL.slow>0?.5:1);PL.x+=ix*sp*dt;PL.y+=iy*sp*dt;PL.mv=onTM?1:m;
+  const sp=SE.pSpeed(PL.carry)*(PL.slow>0?.5:1)*SE.play.spd();PL.x+=ix*sp*dt;PL.y+=iy*sp*dt;PL.mv=onTM?1:m;
   if(onTM){PL.walk+=dt*(tmRun?1.6:.7);PL.face=1}else if(m>.1){PL.walk+=dt*m;if(Math.abs(ix)>.15)PL.face=ix>0?1:-1}}
  dustT-=dt;if(PL.knock<=0&&((!onTM&&PL.mv>.5)||tmRun)&&dustT<=0){dustT=tmRun?.06:.09;dust(PL.x-PL.face*14+rnd(-6,6),PL.y+rnd(-4,6))}
  const B=SE.BOUNDS;PL.x=Math.max(B.x0,Math.min(B.x1,PL.x));PL.y=Math.max(B.y0,Math.min(B.y1,PL.y));
@@ -212,11 +212,12 @@ function update(dt){
  for(const G of GUARDS){if(!SE.inCh(G.bi))continue;const gs=SE.gSpeed(G.bi,PL.carry);
   // R14：守衛正在追隊友 → 跟著隊友那邊的位置跑，不理我；隊友脫身後走回家
   if(G.st!=='wake'&&G.st!=='chase'){const c=SE.coop&&SE.coop.guard(G.bi);if(c){if(G.st!=='co'){G.st='co';SE.emit('decoy',{bi:G.bi})}const k=Math.min(1,dt*8);G.face=c.x>G.x+1?1:c.x<G.x-1?-1:G.face;if(Math.hypot(c.x-G.x,c.y-G.y)>900){G.x=c.x;G.y=c.y}G.x+=(c.x-G.x)*k;G.y+=(c.y-G.y)*k;continue}if(G.st==='co')G.st='ret'}
-  if(G.st==='sleep'){if(PL.carry&&PL.carry.b===G.bi&&PL.x>SE.BASE_X1){G.st='wake';G.t=.6+.12*(s.sneak||0);U.sfx.alarm();if(s.tut<2)U.say('守衛醒了！快跑！')}}
+  if(SE.chZ.guard(G))continue;
+  if(G.st==='sleep'){if(PL.carry&&PL.carry.b===G.bi&&PL.x>SE.BASE_X1){G.st='wake';G.t=.6+.12*(s.sneak||0)+SE.play.sleepy();U.sfx.alarm();if(s.tut<2)U.say('守衛醒了！快跑！')}}
   else if(G.st==='wake'){G.t-=dt;G.face=PL.x>G.x?1:-1;if(G.t<=0)G.st='chase'}
-  else if(G.st==='chase'){if(!PL.carry||PL.x<SE.BASE_X1||PL.carry.b!==G.bi){G.st='ret'}else{const dx=PL.x-G.x,dy=PL.y-G.y,d=Math.hypot(dx,dy);chased=true;if(d<40){caught(G);G.st='ret'}else{G.x+=dx/d*gs*dt;G.y+=dy/d*gs*dt;G.face=dx>0?1:-1;G.x=Math.max(SE.BASE_X1+30,G.x)}}}
+  else if(G.st==='chase'){if(!PL.carry||PL.x<SE.BASE_X1||PL.carry.b!==G.bi){G.st='ret'}else{const dx=PL.x-G.x,dy=PL.y-G.y,d=Math.hypot(dx,dy);chased=true;const gk=SE.chZ.gk(G)*SE.play.gk();if(gk<=0||PL.h>1){G.face=dx>0?1:-1;continue}if(d<40){caught(G);G.st='ret'}else{const gs1=gs;{const gs=gs1*gk;G.x+=dx/d*gs*dt;G.y+=dy/d*gs*dt;G.face=dx>0?1:-1;G.x=Math.max(SE.BASE_X1+30,G.x)}}}}
   else{const dx=G.hx-G.x,dy=G.hy-G.y,d=Math.hypot(dx,dy);if(d<6){G.st='sleep';G.face=-1}else{G.x+=dx/d*130*dt;G.y+=dy/d*130*dt;G.face=dx>0?1:-1}}}
- PL.chased=chased;
+ PL.chased=chased;SE.play.update(dt);
  // 寵物遊走（樂園內）
  for(const [x,v] of slotV){if(v.kind!=='pet')continue;const p=v.pos,dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);
   if(d<4){v.moving=false;p.stuck=0;if(Math.random()<dt*.5){const q=penPick();p.tx=q.x;p.ty=q.y}}
@@ -232,9 +233,10 @@ function update(dt){
  for(const f of floats){f.h+=2*dt;f.life-=dt}floats=floats.filter(f=>f.life>0);
  // 孵化彈窗（回到基地才跳）
  revealQ=revealQ.filter(x=>s.slots.includes(x));
- if(revealQ.length&&PL.x<SE.BASE_X1&&!isModal()){const x=revealQ.shift();const i=s.slots.indexOf(x);joy=null;U.showHatch(i,()=>hatchDone(x))}
+ if(revealQ.length&&!isModal()&&SE.play.quiet(revealQ[0])){const x=revealQ.shift();delete x.p.fxNew;hatchDone(x)}
+ else if(revealQ.length&&PL.x<SE.BASE_X1&&!isModal()){const x=revealQ.shift();const i=s.slots.indexOf(x);joy=null;U.showHatch(i,()=>hatchDone(x))}
  // 偷！按鈕
- const can=!PL.carry&&PL.knock<=0&&!!nearNest();if(can!==actOn){actOn=can;U.setAct(can)}
+ const dv=PL.knock>0?null:onTM?(tmRun?'👟':null):PL.carry?null:SE.chZ.canAct()||(nearNest()?null:SE.play.canPick()),can=!!dv||!onTM&&!PL.carry&&PL.knock<=0&&!!nearNest();SE.play.btn(dv);if(can!==actOn){actOn=can;U.setAct(can)}
  // 跑得贏提示
  const bi=SE.biomeAt(PL.x);if(bi!==curB){curB=bi;updPw();SE.emit('biome',{bi})}
  pwT+=dt;if(bi>=0&&pwT>1){pwT=0;updPw()}
@@ -251,7 +253,7 @@ function hatchDone(x){U.refreshHUD();updPw();
  // R5：帶特效的寵物孵出 → 在樂園牠身上來一次大爆發（ui.js 已經登錄 S.fxs／自動裝上拖尾）
  const p=x&&x.p;if(p&&p.fx&&SE.fx&&SE.fx.burst){const v=slotV.get(x),P=SE.PEN;const pos=v&&v.holder?v.holder.position:new THREE.Vector3((P.x0+P.x1)/2*K,0,(P.y0+P.y1)/2*K);try{SE.fx.burst(scene,pos,p.fx)}catch(e){console.warn('[fx] burst',e)}}}
 // 存檔被換掉（雲端載入 / 存檔碼 / 重新開始）：清手上的蛋、重 roll 所有巢、守衛回家、重建寵物與孵化格
-function resetWorldState(){PL.carry=null;PL.knock=0;PL.slow=0;const c=SE.ch.want(S()),mv=c!==SE.chap;SE.chap=c;S().ch=c;if(mv){PL.x=SE.SPAWN.x;PL.y=SE.SPAWN.y;SE.world.setChapter(PL.x);CAM.init=false}
+function resetWorldState(){PL.carry=null;PL.h=0;PL.knock=0;PL.slow=0;const c=SE.ch.want(S()),mv=c!==SE.chap;SE.chap=c;S().ch=c;if(mv){PL.x=SE.SPAWN.x;PL.y=SE.SPAWN.y;SE.world.setChapter(PL.x);CAM.init=false}
  NESTS.forEach((n,i)=>{n.taken=false;n.egg=SE.inCh(n.bi)?SE.ch.roll(n):null});
  GUARDS.forEach(G=>{G.x=G.hx;G.y=G.hy;G.st='sleep';G.face=-1});
  for(const v of slotV.values())killVis(v);slotV.clear()}
@@ -277,7 +279,7 @@ const v3=new THREE.Vector3(),v3b=new THREE.Vector3();
 function syncScene(dt){const s=S(),t=tAll;
  if(SE.coop)SE.coop.update(dt,t);SE.ch.draw3(dt,t);SE.chal.draw3(dt,t);
  // 玩家
- PLV.holder.position.set(PL.x*K,0,PL.y*K);
+ PLV.holder.position.set(PL.x*K,PL.h||0,PL.y*K);{const z=SE.chZ.scale(),q=PLV.holder.scale.x;PLV.holder.scale.setScalar(q+(z-q)*Math.min(1,dt*10))}SE.play.draw3(dt,t);SE.deco.update(dt,t,PL.x);
  PLV.vis.update(dt,t,{moving:PL.mv>.1?Math.min(1,PL.mv):0,running:onTM&&tmRun,onTM,carrying:PL.carry,knock:Math.max(0,PL.knock),face:PL.face,chased:PL.chased});
  // R5 拖尾光影：S.trail 裝備的特效（0＝預設淡淡速度光影）；跑步機上用輸送帶速度讓拖尾往後流
  if(trailH){const want=SE.tryFx||s.trail||0;if(trailH.id!==want)trailH.setFx(want);
@@ -293,7 +295,7 @@ function syncScene(dt){const s=S(),t=tAll;
   carryV.holder.position.set(v3.x,v3.y+.3*ws,v3.z-.5*ws);carryV.holder.scale.setScalar(.75*ws);carryV.holder.rotation.set(-.12,0,0);carryV.vis.update(dt,t,{carried:true})}
  // 守衛
  // 守衛：離玩家很遠（>75m，畫面外）就整個不畫、不跑動畫
- GUARDS.forEach((G,i)=>{const near=SE.inCh(G.bi)&&Math.abs(G.x-PL.x)<1500;let v=GV[i];if(!near){if(v)v.holder.visible=false;return}if(!v){const vis=A.makeGuard(i);v=GV[i]={vis,holder:wrap(vis)};if(i%SE.CHL===SE.CHL-1)v.holder.scale.setScalar(1.25);scene.add(v.holder)}v.holder.visible=true;v.holder.position.set(G.x*K,0,G.y*K);v.vis.update(dt,t,{state:G.st==='co'?'chase':G.st,face:G.face})});
+ GUARDS.forEach((G,i)=>{const near=SE.inCh(G.bi)&&Math.abs(G.x-PL.x)<1500;let v=GV[i];if(!near){if(v)v.holder.visible=false;return}if(!v){const vis=A.makeGuard(i);v=GV[i]={vis,holder:wrap(vis)};if(i%SE.CHL===SE.CHL-1)v.holder.scale.setScalar(1.25);scene.add(v.holder)}v.holder.visible=true;v.holder.position.set(G.x*K,0,G.y*K);v.vis.update(dt,t,{state:G.st==='co'?'chase':G.st==='boss'?'ret':G.st,face:G.face})});
  // 巢與巢上的蛋
  NESTS.forEach((n,i)=>{const near=SE.inCh(n.bi)&&Math.abs(n.x-PL.x)<1500;let v=NV[i];if(!near&&!SE.inCh(n.bi)){if(v){v.holder.visible=false;if(v.egg){killVis(v.egg);v.egg=null;v.key=null}}return}if(!v){if(!near)return;const nest=I.makeNest();v=NV[i]={nest,holder:wrap(nest),egg:null,key:null};v.holder.position.set(n.x*K,0,n.y*K);scene.add(v.holder)}v.holder.visible=near;if(v.egg)v.egg.holder.visible=near;if(near&&v.nest.update)v.nest.update(dt,t);
   if(n.egg!==v.key){if(v.egg){killVis(v.egg);v.egg=null}v.key=n.egg;if(n.egg){const vis=I.makeEgg(n.egg,{nest:true}),holder=wrap(vis);holder.position.set(n.x*K,.25,n.y*K);if(vis.setNestMode)vis.setNestMode(true);scene.add(holder);v.egg={vis,holder}}}
@@ -414,7 +416,7 @@ function drawOverlay(){const g=octx,t=tAll,s=S();g.setTransform(DPR,0,0,DPR,0,0)
  // 粒子
  for(const p of parts){const q=toScreen(p.x,p.y,p.h);if(q.z>1)continue;g.globalAlpha=Math.max(0,Math.min(1,p.life));g.fillStyle=p.col;g.beginPath();g.arc(q.x,q.y,p.r,0,7);g.fill()}g.globalAlpha=1;
  drawFx(g);
- SE.ch.draw(g,t);SE.chal.draw(g,t);if(SE.coop)SE.coop.draw(g,t);
+ SE.ch.draw(g,t);SE.chal.draw(g,t);SE.play.draw(g,t);if(SE.coop)SE.coop.draw(g,t);
  // 浮動數字
  for(const f of floats){const q=toScreen(f.x,f.y,f.h);if(q.z>1)continue;g.globalAlpha=Math.min(1,f.life*2);txt(g,f.t,q.x,q.y,22,f.col,5)}g.globalAlpha=1;
  // 守衛在畫面外追來：紅色警示箭頭
@@ -509,6 +511,7 @@ function start(){if(started)return;window.__perfT={t0:performance.now()};
  SE.on('modal',d=>{if(d&&!d.on)lastT=performance.now()});
  bindInput();
  if(SE.fxAdm)SE.fxAdm.init();if(SE.plAdm)SE.plAdm.init();if(SE.tmUI){SE.onTM=()=>onTM;SE.tmUI.init()}if(SE.ofUI){SE.isCarry=()=>!!PL.carry;/* 直接到第 bi 區門口（衣櫃的「帶我去找」用） */SE.warp=bi=>{const c=SE.chOf(bi),f=()=>{PL.x=SE.BIOMES[bi].x0+70;PL.y=390;PL.knock=0;K.snap&&K.snap()};if(!SE.chOpen(c)){SE.ch.go(c);return false}SE.ch.go(c,f);return true};SE.ofUI.init()}
+ SE.play.init({PL,GUARDS,NESTS,K,U,I,scene,toScreen,isModal,spawnParts,starBurst,floatText,txt,wrap,killVis,slotV,snap:()=>{CAM.init=false;curB=-2;updateCamera(0,true);updPw()}});SE.deco.init({scene,K});
  SE.chal.init({PL,GUARDS,K,U,scene,toScreen,isModal,spawnParts,starBurst});SE.ch.init({PL,GUARDS,NESTS,K,U,scene,toScreen,isModal,spawnParts,starBurst,size:()=>[CW,CH],snap:()=>{CAM.init=false;curB=-2;updateCamera(0,true);updPw()}});
  if(SE.coop)SE.coop.init({PL,GUARDS,K,U,A,I,scene,camera,toScreen,txt,wrap,killVis,isModal,spawnParts,starBurst,size:()=>[CW,CH],updPw,onTM:()=>onTM,tmRun:()=>tmRun});
  setInterval(perSecond,1000);

@@ -18,7 +18,7 @@ function info(){const s=SE.S,I=$('ofInf'),id=sel,k=SE.OF[id];I.textContent='';I.
  if(own(id)){b.textContent=on?'✓ 穿著中':'穿上';b.disabled=on;b.onclick=()=>{U.sfx.buy();wear(id);render(1)}}
  else if(k.set){const miss=k.set.filter(p=>!has(p)),near=miss.filter(p=>SE.chOpen(SE.chOf(SE.biOfPid(p))))[0];b.classList.add('go');
   if(!miss.length){b.textContent='🎁 領取';b.onclick=()=>{U.closeModal();setTimeout(()=>check(true),350)}}
-  else{b.textContent=(near!=null?'🧭 帶我去找 ':'🔒 收集 ')+(4-miss.length)+'/4';b.onclick=()=>{if(near==null){U.say('還有寵物在後面的關卡，先繼續闖關');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}const bi=SE.biOfPid(near);U.closeModal();SE.warp(bi);setTimeout(()=>U.say('這一關有'+SE.PETS[near].n+'，多偷幾顆蛋孵孵看！'),900)}}}
+  else{b.textContent=(near!=null?'🧭 帶我去找 ':'🔒 收集 ')+(4-miss.length)+'/4';b.onclick=()=>{if(near==null){U.say('還有寵物在後面的關卡，先繼續闖關');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}const bi=SE.biOfPid(near);U.closeModal();SE.findPet(near);setTimeout(()=>{},900)}}}
  else{const c=document.createElement('span');c.textContent='🪙 '+SE.fmt(k.p);b.append(c);if(s.coins<k.p)b.classList.add('poor');b.onclick=()=>{if(own(id))return;if(s!==SE.S){render(1);return}if(s.coins<k.p){c.textContent='還差 '+SE.fmt(k.p-s.coins);U.say('金幣不夠喔，再多偷幾顆蛋');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}
   s.coins-=k.p;s.of[id]=1;U.sfx.hatch();wear(id);U.refreshHUD();render(1)}}I.appendChild(b)}
 function render(keep){const s=SE.S,G=$('ofG'),bd=$('mOf').querySelector('.body'),y=bd.scrollTop;G.textContent='';$('ofN').textContent=Object.keys(s.of).length+'/'+SE.OFN;
