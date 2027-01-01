@@ -63,7 +63,7 @@ function step(dt){const P=X.PL;if(cur!==SE.chap)build(SE.chap);
  if(P.carry!==car){if(P.carry&&!car)hits=0;car=P.carry}
  if(!L.length||P.x<SE.BASE_X1-200){lx=P.x;bv[0]=bv[1]=0;return}
  if(Math.abs(P.x-lx)>220)lx=P.x; // 傳送過來的不算穿牆
- const dw=Z.slow>0?dt*.12:dt;T0+=dw*(SE.S.adm.chal||1);inv=Math.max(0,inv-dt);flash=Math.max(0,flash-dt);
+ const dw=Z.slow>0?dt*.12:dt;T0+=dw*(SE.S.adm.chal||1)*(SE.chap===SE.CTW?1+Math.min(.35,.035*SE.S.tw.n):1);inv=Math.max(0,inv-dt);flash=Math.max(0,flash-dt);
  const b=SE.biomeAt(P.x);if(b>=SE.CH0&&!told[b]){told[b]=1;const B=SE.BIOMES[b];X.U.say(B.tip)}
  if(P.knock<=0){P.x+=bv[0]*dt;P.y+=bv[1]*dt;P.y=cl(P.y,SE.BOUNDS.y0,SE.BOUNDS.y1);const k=Math.exp(-dt*6);bv[0]*=k;bv[1]*=k}else bv[0]=bv[1]=0;
  H=null;for(const o of L){const far=Math.abs(o.x0+700-P.x)>1900;o.g.visible=!far;if(!far){const k2=SE.chK[o.k];if(k2)Z.setLx(lx);upd(o,o.k==='bull'||o.k==='bub'||o.k==='boss'?dw:dt,T0);if(k2)lx=Z.post()}}
@@ -75,7 +75,7 @@ function star(g,x,y,r,on){g.beginPath();for(let i=0;i<10;i++){const a=-PI/2+i*PI
 /* 抱著蛋的時候，頭上顯示現在還能拿幾顆星 */
 function draw(g,t){const P=X.PL;Z.draw(g,t);if(!P.carry||P.carry.b<SE.CH0||P.knock>0)return;const q=X.toScreen(P.x,P.y,6.6),n=nstar();for(let i=0;i<3;i++)star(g,q.x+(i-1)*27,q.y+(i===1?-6:0),i<n?12+(flash>0?0:S(t*5+i)):9,i<n);if(flash>0){g.font='900 40px "Noto Sans TC",sans-serif';g.textAlign='center';g.fillText('💥',q.x,q.y+46)}}
 function draw3(){if(R)R.U.uPw.value=.4}
-function init(c){X=c;Z.init(c,{hit:(x,y)=>{H=H||[x,y]},L:()=>L});SE.on('deposit',d=>{const e=d&&d.egg;if(e&&Z.won[e.b])setTimeout(()=>Z.resetBoss(e.b),1500);if(!e||e.b<SE.CH0)return;const n=nstar();SE.emit('stars',{n,b:e.b});const s=SE.S,old=s.cst[e.b]||0;hits=0;if(n>old){s.cst=Object.assign({},s.cst,{[e.b]:n});SE.mark();SE.saveSoon()}
+function init(c){X=c;Z.init(c,{hit:(x,y)=>{H=H||[x,y]},L:()=>L});SE.on('deposit',d=>{const e=d&&d.egg;if(e&&e.b===107&&Z.won[107])Z.twUp();else if(e&&Z.won[e.b])setTimeout(()=>Z.resetBoss(e.b),1500);if(!e||e.b<SE.CH0)return;const n=nstar();SE.emit('stars',{n,b:e.b});const s=SE.S,old=s.cst[e.b]||0;hits=0;if(n>old){s.cst=Object.assign({},s.cst,{[e.b]:n});SE.mark();SE.saveSoon()}
   setTimeout(()=>{X.U.banner('⭐'.repeat(n)+(n===3?' 完美過關！':''));X.U.say(n===3?'三顆星！完全沒有被撞到，太厲害了！':n===2?'兩顆星！再來一次，不要被撞到，就有三顆星！':'一顆星！過關了！');if(n===3)X.starBurst(X.PL.x,X.PL.y,1.6,'rb');
    if(n===3&&old<3&&SE.tmUI){const id=SE.rollTm(e.b,null,true);if(id)setTimeout(()=>SE.tmUI.reveal(id),1600)}},e.boss?2600:900)})}
 SE.chal={init,step,draw,draw3,clear,LV,total:c=>{let n=0;for(let j=0;j<SE.CHL;j++)n+=SE.S.cst[c*SE.CHL+j]||0;return n},_d:()=>({L,hits,inv,T0}),_t:v=>T0=v,_hit:(x,y,x0,t)=>{const P=X.PL,sx=P.x,sy=P.y,sl=lx,sk=P.knock,sb=bv;P.x=x;P.y=y;lx=x0;bv=[0,0];H=null;for(const o of L)if(o.k!=='bub'&&!SE.chK[o.k]&&Math.abs(o.wx-x)<(o.k==='ball'?9e9:420))upd(o,0,t);const r=!!H||Math.abs(P.x-x)>1;P.x=sx;P.y=sy;lx=sl;bv=sb;H=null;return r}};

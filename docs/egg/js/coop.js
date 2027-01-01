@@ -90,7 +90,7 @@ const side=(g,x,y,up,e,t)=>{const top=X.size()[1]<X.size()[0]?172:290;y-up<top?b
 let cT=0;function card(role,k,name){const mine=name==null;name=mine?nm(role):name;const c=$('emoCard');face($('emoFace'),role);$('emoE').textContent=EM[k];$('emoN').textContent=name+'：'+EMT[k];c.classList.toggle('me',mine);c.classList.remove('show');void c.offsetWidth;c.classList.add('show');clearTimeout(cT);cT=setTimeout(()=>c.classList.remove('show'),3200);
  X.U.say(mine?EMT[k]:name+'說，'+EMT[k]);if(!mine)try{X.U.sfx.buy()}catch(e){}}
 function draw(g,t){if(!X)return;if(emo){const q=X.toScreen(X.PL.x,X.PL.y,4.2);side(g,q.x,q.y,20,emo,t)}
- const [CW,CH]=X.size();let far=0,ar=0;for(const m of mates.values()){if(!m.d||performance.now()-m.at>16000)continue;if(m.d.ch!==SE.chap&&!(m.x<780&&X.PL.x<780)){if(Number.isInteger(m.d.ch))X.txt(g,mn(m)+' 在第 '+(m.d.ch+1)+' 章',CW/2,CH-16-20*far++,16,'#ffffff',5);continue}const q=X.toScreen(m.x,m.y,4),x=q.x,y=q.y,z=q.z;
+ const [CW,CH]=X.size();let far=0,ar=0;for(const m of mates.values()){if(!m.d||performance.now()-m.at>16000)continue;if(m.d.ch!==SE.chap&&!(m.x<780&&X.PL.x<780)){if(Number.isInteger(m.d.ch))X.txt(g,mn(m)+' 在 '+(m.d.ch<SE.NCH?SE.chName(m.d.ch).split('　')[0]:'別的地方'),CW/2,CH-16-20*far++,16,'#ffffff',5);continue}const q=X.toScreen(m.x,m.y,4),x=q.x,y=q.y,z=q.z;
   if(z<1&&x>10&&x<CW-10&&y>50&&y<CH-10){X.txt(g,mn(m),x,y,18,W?SE.ROLES[m.role].col:m.role==='dad'?'#9fd0ff':'#ffe08a',5);if(m.el)side(g,x,y,42,{k:m.ek,t:m.el},t)}
   else{const s=m.x>X.PL.x?1:-1,cx=s>0?CW-84:84,cy=CH*.56-46*ar++;g.save();g.translate(cx,cy);g.scale(s,1);g.beginPath();g.moveTo(26+Math.sin(t*5)*4,0);g.lineTo(4,-14);g.lineTo(4,14);g.closePath();g.fillStyle='#62d26f';g.strokeStyle='#4a2a12';g.lineWidth=4;g.lineJoin='round';g.fill();g.stroke();g.restore();X.txt(g,mn(m),cx-s*22,cy,17,'#ffffff',5)}}}
 /* ---------- 按隊友頭像：飛到他身邊 ---------- */
@@ -143,7 +143,7 @@ function init(ctx){X=ctx;if(W)SE.web.build(ctx,{face,cleanN});const w=$('who');w
  const E=$('coEmos');EM.forEach((e,k)=>{const b=document.createElement('button');b.textContent=e;b.onclick=()=>{emo={k,t:Date.now()};E.classList.remove('show');pub(true);card(SE.role,k);if(!live())X.U.toast(W?'房間裡還沒有別人':nm(SE.mate())+'還沒上線，等他打開遊戲才看得到',2600)};E.appendChild(b)});
  $('coEmo').onclick=()=>E.classList.toggle('show');addEventListener('pointerdown',e=>{if(!$('coHud').contains(e.target))E.classList.remove('show')},true);
  $('bRole').onclick=()=>{$('menu').classList.remove('show');if(X.PL.carry){X.U.toast('先把手上的蛋帶回家再換人');return}ask()};
- const xh=()=>$('coHud').classList.toggle('nox',!$('xmHud').classList.contains('show'));xh();setInterval(xh,3000);
+ const xh=()=>$('coHud').classList.toggle('nox',!$('xmHud').classList.contains('show')&&!$('nyHud').classList.contains('show'));xh();setInterval(xh,3000);
  SE.on('role',onRole);SE.on('decoy',()=>{const m=W?lives().find(m=>m.d.g&&m.d.g.length&&Math.abs(m.x-X.PL.x)<1800):live(),n=W?mn(m):nm(SE.mate());if(m&&Math.abs(m.x-X.PL.x)<1800){X.U.toast(n+'引開守衛了！快去拿蛋！',3000);X.U.say(n+'引開守衛了！快去拿蛋！')}});
  if(SE.roleOK)onRole();else ask()}
 SE.coop={near,mateHome,init,update,draw,guard,leave,connect,send:(k,d)=>shoot(k,d),mates:()=>lives().map(m=>({role:m.role,n:mn(m),lat:m.lat})),_dbg:()=>({lat,net:room&&room._dbg&&room._dbg(),room:!!room,mates:[...mates.values()].map(m=>({r:m.role,nk:m.nk,lat:m.lat,fxv:!!m.fx,x:m.x,vis:!!m.vis,d:m.d})),inbox:inbox.size,unG:!!unG})};

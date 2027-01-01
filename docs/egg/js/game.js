@@ -279,7 +279,7 @@ const v3=new THREE.Vector3(),v3b=new THREE.Vector3();
 function syncScene(dt){const s=S(),t=tAll;
  if(SE.coop)SE.coop.update(dt,t);SE.ch.draw3(dt,t);SE.chal.draw3(dt,t);
  // 玩家
- PLV.holder.position.set(PL.x*K,PL.h||0,PL.y*K);{const z=SE.chZ.scale(),q=PLV.holder.scale.x;PLV.holder.scale.setScalar(q+(z-q)*Math.min(1,dt*10))}SE.play.draw3(dt,t);SE.deco.update(dt,t,PL.x);
+ PLV.holder.position.set(PL.x*K,PL.h||0,PL.y*K);{const z=SE.chZ.scale(),q=PLV.holder.scale.x;PLV.holder.scale.setScalar(q+(z-q)*Math.min(1,dt*10))}SE.play.draw3(dt,t);SE.deco.update(dt,t,PL.x);if(SE.ny)SE.ny.update(dt,t,PL.x);
  PLV.vis.update(dt,t,{moving:PL.mv>.1?Math.min(1,PL.mv):0,running:onTM&&tmRun,onTM,carrying:PL.carry,knock:Math.max(0,PL.knock),face:PL.face,chased:PL.chased});
  // R5 拖尾光影：S.trail 裝備的特效（0＝預設淡淡速度光影）；跑步機上用輸送帶速度讓拖尾往後流
  if(trailH){const want=SE.tryFx||s.trail||0;if(trailH.id!==want)trailH.setFx(want);
@@ -512,7 +512,7 @@ function start(){if(started)return;window.__perfT={t0:performance.now()};
  bindInput();
  if(SE.fxAdm)SE.fxAdm.init();if(SE.plAdm)SE.plAdm.init();if(SE.tmUI){SE.onTM=()=>onTM;SE.tmUI.init()}if(SE.ofUI){SE.isCarry=()=>!!PL.carry;/* 直接到第 bi 區門口（衣櫃的「帶我去找」用） */SE.warp=bi=>{const c=SE.chOf(bi),f=()=>{PL.x=SE.BIOMES[bi].x0+70;PL.y=390;PL.knock=0;K.snap&&K.snap()};if(!SE.chOpen(c)){SE.ch.go(c);return false}SE.ch.go(c,f);return true};SE.ofUI.init()}
  SE.play.init({PL,GUARDS,NESTS,K,U,I,scene,toScreen,isModal,spawnParts,starBurst,floatText,txt,wrap,killVis,slotV,snap:()=>{CAM.init=false;curB=-2;updateCamera(0,true);updPw()}});SE.deco.init({scene,K});
- SE.chal.init({PL,GUARDS,K,U,scene,toScreen,isModal,spawnParts,starBurst});SE.ch.init({PL,GUARDS,NESTS,K,U,scene,toScreen,isModal,spawnParts,starBurst,size:()=>[CW,CH],snap:()=>{CAM.init=false;curB=-2;updateCamera(0,true);updPw()}});
+ SE.chal.init({PL,GUARDS,K,U,scene,toScreen,isModal,spawnParts,starBurst,txt});if(SE.ny)SE.ny.init({PL,K,U,scene,spawnParts,starBurst});SE.ch.init({PL,GUARDS,NESTS,K,U,scene,toScreen,isModal,spawnParts,starBurst,size:()=>[CW,CH],snap:()=>{CAM.init=false;curB=-2;updateCamera(0,true);updPw()}});
  if(SE.coop)SE.coop.init({PL,GUARDS,K,U,A,I,scene,camera,toScreen,txt,wrap,killVis,isModal,spawnParts,starBurst,size:()=>[CW,CH],updPw,onTM:()=>onTM,tmRun:()=>tmRun});
  setInterval(perSecond,1000);
  started=true;lastT=performance.now();requestAnimationFrame(loop);window.__perfT.startDone=performance.now();requestAnimationFrame(()=>{window.__perfT.firstFrame=performance.now()});

@@ -43,7 +43,7 @@ SE.CHEST=[6,12,18];
 SE.openChest=(c,i)=>{const s=SE.S,k=c+'_'+i,n=SE.chStars(c);if(s.sbx[k]){X.U.say('這個寶箱開過了');return false}if(n<SE.CHEST[i]){X.U.say('再拿 '+(SE.CHEST[i]-n)+' 顆星星，就能打開！');return false}
  if(i!==1&&s.slots.length>=SE.cap()){X.U.toast('🥚❌ 孵化器滿了，先賣一些寵物');X.U.say('孵化器滿了，先賣掉一些寵物');return false}
  s.sbx=Object.assign({},s.sbx,{[k]:1});const fx=()=>{const a=SE.fxPool(3).filter(q=>!s.fxs[q]);return a.length?a[Math.random()*a.length|0]:SE.rollFx()};X.U.sfx.hatch();
- if(i===1){const id=SE.rollTm(c*SE.CHL,null,true);if(id)setTimeout(()=>SE.tmUI.reveal(id),500)}
+ if(i===1){const id=SE.rollTm(Math.min(95,c*SE.CHL),null,true);if(id)setTimeout(()=>SE.tmUI.reveal(id),500)}
  else{s.slots.push({k:'egg',e:{b:c*SE.CHL+(i===2?5:2),r:i===2?2:1,s:i===2?2:1,m:i===2?2:1,fx:fx()},t:3});X.U.say(i===2?'哇！巨大彩虹傳說蛋，在孵化器裡了！':'哇！會發光的特效蛋，在孵化器裡了！')}
  SE.mark();SE.saveSoon();X.U.banner('🎁 星星寶箱！');return true};
 /* ---------- 一般的重複寵物不跳大視窗，合成一行小字 ---------- */
@@ -70,5 +70,5 @@ SP.draw=(g,t)=>{const s=SE.S;
  pops=pops.filter(o=>(o.t+=1/60)<1.2);pops.forEach(o=>{const q=X.toScreen(P.x,P.y,7+o.t*2);X.txt(g,o.s,q.x,q.y,22,'#bff4ff',6)})};
 SP.init=c=>{X=c;P=c.PL;SE.on('grab',d=>{shOn=true;if(bud()==='⚡')dash=2;dropItems(d.egg)});SE.on('caught',()=>{items=[];shOn=true});let three=0;SE.on('stars',d=>{three=d.n===3?1:0});
  SE.on('deposit',d=>{items=[];const m=SE.coop&&SE.coop.mateHome?SE.coop.mateHome():0;lamp(1);const b=d&&d.egg?d.egg.b:0;setTimeout(()=>{if(three||m)lamp(three+m);three=0},500)});SE.on('coHome',()=>lamp(1));
- SE.on('bossWin',d=>{const c=SE.chOf(d.bi),n=X.NESTS[(c*SE.CHL+SE.CHL-1)*5+4];if(!n.taken)n.egg={b:d.bi,r:2,s:1,m:Math.random()<.35?2:1,fx:d.first||Math.random()<.5?SE.rollFx():0,boss:1};if(d.first&&SE.tmUI){const id=SE.rollTm(d.bi,null,true);if(id)setTimeout(()=>SE.tmUI.reveal(id),3200)}});SE.on('role',()=>{want=-1})}
+ SE.on('bossWin',d=>{if(d.bi===101)SE.S.ny.n+=2;const c=SE.chOf(d.bi),n=X.NESTS[(c*SE.CHL+SE.CHL-1)*5+4];if(!n.taken)n.egg={b:d.bi,r:2,s:1,m:Math.random()<.35?2:1,fx:d.first||Math.random()<.5?SE.rollFx():0,boss:1};if(d.first&&SE.tmUI){const id=SE.rollTm(d.bi,null,true);if(id)setTimeout(()=>SE.tmUI.reveal(id),3200)}});SE.on('role',()=>{want=-1})}
 })();

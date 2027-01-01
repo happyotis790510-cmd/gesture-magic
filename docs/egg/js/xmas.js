@@ -19,7 +19,7 @@ const pad=n=>(n<10?'0':'')+n;
 function now(){return SE.xmas&&SE.xmas._now?new Date(SE.xmas._now):new Date()}
 function today(){const d=now();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function xm(){const s=S();if(!s.xm||typeof s.xm!=='object')s.xm={n:0,got:{},hat:0,day:''};const m=s.xm;if(!m.got)m.got={};if(!(m.n>=0))m.n=0;if(!Array.isArray(m.pend))m.pend=[];return m}
-function hiBiome(){const s=S();let hi=0;SE.BIOMES.forEach((b,bi)=>{if(s.sp>=b.req)hi=bi});return hi}
+function hiBiome(){return SE.hiB()}
 function incNow(){const s=S();let t=0;s.slots.forEach(x=>{if(x.k==='pet'&&x.p)t+=SE.incOf(x.p)});return Math.max(t,SE.BIOMES[hiBiome()].mult*100)}
 function goal(n){return X.goals.find(g=>g.n===n)}
 function goalReward(g){return g&&g.k==='coins'?{coins:Math.round(incNow()*g.min*60)}:{}}

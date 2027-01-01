@@ -627,6 +627,19 @@ textarea,.pin{width:100%;font:16px monospace;border:3px solid var(--ink);border-
 #hatch .card.xmas.done{--ring:linear-gradient(90deg,var(--xr),#fff 12%,var(--xg) 25%,var(--xgold) 37%,var(--xr) 50%,#fff 62%,var(--xg) 75%,var(--xgold) 87%,var(--xr));box-shadow:0 0 0 5px #fff,0 9px 0 5px rgba(74,42,18,.6),0 0 50px 18px rgba(255,90,80,.45)}
 #hatch .card.xmas.done::after{opacity:1;transform:none;animation:ringsh 2.4s linear infinite}
 /* 活動頁 */
+/* R35 新年活動 */
+#nyHud{position:fixed;left:max(14px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 62px);z-index:5;display:none}#nyHud.show{display:block}
+#bNy{--c:#e8302a;position:relative;width:62px;height:62px;background:linear-gradient(180deg,#ff7a5a,#e8302a 52%,#a8201a);flex-direction:column}#bNy .nyi{font-size:27px;line-height:1}#bNy b{font-size:13px;color:#ffe88a}
+#bNy.dot::before{content:'!';position:absolute;right:-9px;top:-9px;width:22px;height:22px;border-radius:50%;background:#ffd23f;border:3px solid #4a2a12;box-shadow:0 0 0 2px #fff;color:#a8201a;font:900 14px/16px var(--font);text-align:center;animation:pulse .5s infinite alternate;z-index:3}
+@media (orientation:portrait){#nyHud{top:calc(max(10px,env(safe-area-inset-top)) + 96px);left:max(10px,env(safe-area-inset-left))}#bNy{width:54px;height:56px}}
+#mNy .card.nyc{width:min(820px,100%);background:#fff4dc}#mNy h2{background:linear-gradient(180deg,#ff6a4a,#d8281e 60%,#a8201a);border-bottom:4px solid var(--ink)}
+#nyG{display:flex;flex-direction:column;gap:12px}.nytop{display:flex;gap:12px;align-items:center;background:#fff;border:4px solid var(--ink);border-radius:20px;padding:10px 14px}.nytop .big{font-size:44px}.nytop .p{flex:1;min-width:0}.nytop .p b{font-size:22px}.nytop .p small{display:block;font-size:14px;color:#8a5a3a;font-weight:800}
+.nybar{height:18px;border-radius:10px;border:3px solid var(--ink);background:#f0dcc0;overflow:hidden;margin-top:6px}.nybar u{display:block;height:100%;background:linear-gradient(90deg,#ff8a3a,#e8302a)}.nygo{--c:#e8302a;font-size:18px;white-space:nowrap}
+.nyg{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.nyg>div{position:relative;background:#fff;border:4px solid var(--ink);border-radius:16px;padding:8px 4px;text-align:center;font-weight:900;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:3px}.nyg canvas{width:72px;height:72px}.nyg .em{font-size:44px;line-height:72px;height:72px}.nyg .n{position:absolute;left:-6px;top:-8px;background:#e8302a;color:#ffe88a;border:3px solid var(--ink);border-radius:12px;padding:0 7px;font-size:15px}.nyg .can{background:#fff0a0;animation:pulse .6s infinite alternate}.nyg .got{opacity:.62}.nyg .tb{font-size:14px;padding:3px 10px;--c:#e8302a}
+.nypt{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;background:#fff;border:4px solid var(--ink);border-radius:20px;padding:10px}.nypt div{text-align:center;font-size:12px;font-weight:800;line-height:1.15}.nypt canvas{width:100%;max-width:84px}
+@media (max-width:560px){.nyg{grid-template-columns:repeat(3,1fr)}.nypt{grid-template-columns:repeat(4,1fr)}.nytop .big{display:none}}
+.ofneed{text-align:center;font-size:18px}.ofneed i{display:block;height:18px;border:3px solid #4a2a12;border-radius:10px;background:#f0dcc0;overflow:hidden;margin:6px 0}.ofneed u{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff8a3a)}.ofneed small{font-size:16px;font-weight:900}
+.chc.sp{outline:4px solid #ffd23f;outline-offset:1px}
 #mXm .card.xmc{width:min(820px,100%);background:#fff8e6}
 #mXm h2{background:linear-gradient(180deg,#ff8a7a,var(--xr) 55%,#c42222);border-bottom:4px solid var(--ink);position:relative}
 #mXm h2::after{content:'';position:absolute;left:0;right:0;bottom:-12px;height:10px;pointer-events:none;background:radial-gradient(circle at 8px 0,#fff 6px,transparent 6.5px) 0 0/16px 10px repeat-x}
@@ -827,6 +840,8 @@ window.__LP={n:14,d:0,shown:0,u(){const f=Math.min(1,this.d/Math.max(1,this.n));
 <div class="modal" id="mBatch"><div class="card"><h2><span class="ttl"><span class="ic" data-img="ic_pets" data-fb="pets"></span><span class="lt" data-t="一鍵賣寵物"><i>一鍵賣寵物</i></span></span><button class="tb x" data-close aria-label="關閉">✕</button></h2><div class="body"><div id="baG"></div></div><button class="tb buy" id="baGo"></button></div></div>
 <div class="modal" id="mDex"><div class="card"><h2><span class="ttl"><span class="ic" data-img="ic_dex" data-fb="dex"></span><span class="lt" data-t="寵物圖鑑"><i>寵物圖鑑</i></span><span class="cnt" id="dexT"></span></span><button class="tb x" data-close aria-label="關閉">✕</button></h2><div class="body" id="dexBody"><div id="dexG"></div></div></div></div>
 <div class="modal" id="mFx"><div class="card"><h2><span class="ttl"><span class="ic" data-img="" data-fb="fx"></span><span class="lt" data-t="光影特效"><i>光影特效</i></span><span class="cnt" id="fxT"></span></span><button class="tb x" data-close aria-label="關閉">✕</button></h2><div class="body"><div id="fxG"></div></div></div></div>
+<div id="nyHud"><button class="ib" id="bNy" aria-label="新年活動"><span class="nyi">🧧</span><b id="nyN">新年</b></button></div>
+<div class="modal" id="mNy"><div class="card nyc"><h2><span class="ttl"><span class="lt" data-t="新年廟會"><i>新年廟會</i></span><span class="cnt" id="nyC"></span></span><button class="tb x" data-close aria-label="關閉">✕</button></h2><div class="body"><div id="nyG"></div></div></div></div>
 <div class="modal" id="mXm"><div class="card xmc"><h2><span class="ttl"><span class="ic" data-fb="gift"></span><span class="lt" data-t="聖誕節特別活動"><i>聖誕節特別活動</i></span><span class="cnt" id="xmT"></span></span><button class="tb x" data-close aria-label="關閉">✕</button></h2><div class="body xsnow"><div id="xmG"></div></div></div></div>
 <div class="modal" id="mGift"><div class="card"><h2><span class="ttl"><span class="ic" data-fb="gift"></span><span class="lt" data-t="送禮物"><i>送禮物</i></span><span class="cnt" id="gfTo"></span></span><button class="tb x" data-close aria-label="關閉">✕</button></h2><div class="body"><div id="gfCoins"></div><div class="grid" id="gfG"></div></div></div></div>
 <div class="modal" id="mGot"><div class="card" style="width:min(430px,100%);text-align:center"><div class="body"><div id="goT"></div><div id="goPic"></div><div id="goN"></div><button class="tb buy" id="goOk">收下！</button></div></div></div>
@@ -840,6 +855,7 @@ window.__LP={n:14,d:0,shown:0,u(){const f=Math.min(1,this.d/Math.max(1,this.n));
   <div class="row"><button class="tb" id="aPl" style="--c:#45a8ff;font-size:20px;padding:10px 18px">🎛️ 設定金幣、速度、商店等級</button></div>
   <div class="row"><button class="tb" id="aFx" style="--c:#b264ff;font-size:20px;padding:10px 18px">✨ 特效上架管理</button><span id="aFxS" style="font-size:15px"></span></div>
   <div class="row" id="aQrow"><label>畫質</label><button class="tb qb" data-q="auto" style="--c:#5fd068">自動</button><button class="tb qb" data-q="high" style="--c:#45a8ff">高</button><button class="tb qb" data-q="save" style="--c:#b98cff">省電</button></div>
+  <div class="row" id="aNrow"><label>新年活動</label><button class="tb qb" data-x="auto" style="--c:#5fd068">自動</button><button class="tb qb" data-x="on" style="--c:#ff5a4f">開</button><button class="tb qb" data-x="off" style="--c:#8a96a8">關</button></div>
   <div class="row" id="aXrow"><label>聖誕活動</label><button class="tb qb" data-x="auto" style="--c:#5fd068">自動</button><button class="tb qb" data-x="on" style="--c:#ff5a4f">開</button><button class="tb qb" data-x="off" style="--c:#8a96a8">關</button></div>
   <div class="row"><button class="tb" id="aAdd" style="--c:#ffb21f">送 1000 金幣</button><button class="tb" id="aReset" style="--c:#ff5a4f">重新開始</button></div>
   <div class="sec">存檔</div><div class="row"><span id="aCloud"></span></div>
@@ -875,14 +891,14 @@ window.__LP={n:14,d:0,shown:0,u(){const f=Math.min(1,this.d/Math.max(1,this.n));
 
 <div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:30;font-size:28px;font-weight:900" class="out"><img id="logo" src="art/logo.png" alt="偷蛋小英雄" style="width:60vw;max-width:560px;max-height:55vh;object-fit:contain;display:none" onload="this.style.display='block';this.dataset.ok=1;__LP.done()" onerror="this.remove();__LP.done()"><div id="lTitle">偷蛋小英雄</div><div class="lwrap"><div class="lbar"><i id="lFill"></i></div><span class="legg" id="lEgg"></span></div><div id="lTxt"><span>載入中…</span><span id="lPct">0%</span></div></div>
 <script src="js/three.min.js?v=eb854986"></script><script>__LP.done()</script>
-<script src="js/core.js?v=3b8d27bd"></script><script>__LP.done()</script>
-<script src="js/world.js?v=a78cfc48"></script><script>__LP.done()</script>
+<script src="js/core.js?v=f0cf55eb"></script><script>__LP.done()</script>
+<script src="js/world.js?v=4bc9dcfb"></script><script>__LP.done()</script>
 <script src="js/actors.js?v=594c0c6f"></script><script>__LP.done()</script>
 <script src="js/items.js?v=a4d2f37c"></script><script>__LP.done()</script>
 <script src="js/pets_ext.js?v=970e0121"></script><script>__LP.done()</script>
-<script src="js/pets_gen.js?v=ad9cc042"></script><script>__LP.done()</script>
-<script src="js/eggs_gen.js?v=32d0129d"></script><script>__LP.done()</script>
-<script src="js/guards_gen.js?v=f3b8e604"></script><script>__LP.done()</script>
+<script src="js/pets_gen.js?v=10effbcb"></script><script>__LP.done()</script>
+<script src="js/eggs_gen.js?v=0ac11bbf"></script><script>__LP.done()</script>
+<script src="js/guards_gen.js?v=dd2de235"></script><script>__LP.done()</script>
 <script src="js/post.js?v=3bc3d1e7"></script>
 <script src="js/fx2.js?v=02e9f714"></script>
 <script src="js/fx.js?v=6e30e707"></script>
@@ -900,23 +916,25 @@ window.__LP={n:14,d:0,shown:0,u(){const f=Math.min(1,this.d/Math.max(1,this.n));
 <script src="js/fx14.js?v=6d57bc09"></script>
 <script src="js/fx15.js?v=bdb31c87"></script>
 <script src="js/fx16.js?v=ebe74fe9"></script><script>__LP.done()</script>
-<script src="js/ui.js?v=b73fc877"></script><script>__LP.done()</script>
-<script src="js/xmas.js?v=9073fb55"></script><script>__LP.done()</script>
+<script src="js/ui.js?v=6d47a729"></script><script>__LP.done()</script>
+<script src="js/xmas.js?v=4496d3c6"></script><script>__LP.done()</script>
 <script src="js/fxadm.js?v=fd5aea65"></script>
 <script src="js/pladm.js?v=7c3aef41"></script>
-<script src="js/outfits.js?v=3da30ca4"></script>
+<script src="js/outfits.js?v=3514fc26"></script>
 <script src="js/tmx.js?v=be739f71"></script>
 <script src="js/tmui.js?v=c320a877"></script>
-<script src="js/ofui.js?v=b5c33e9f"></script>
-<script src="js/chal2.js?v=7f10fafd"></script>
-<script src="js/play.js?v=8903f508"></script>
+<script src="js/ofui.js?v=b48aefac"></script>
+<script src="js/chal2.js?v=a3b94ea6"></script>
+<script src="js/chal3.js?v=1d57cf8a"></script>
+<script src="js/play.js?v=fa67b624"></script>
 <script src="js/deco.js?v=8d109940"></script>
-<script src="js/chal.js?v=670b71ff"></script>
-<script src="js/chap.js?v=e51474d0"></script>
+<script src="js/ny.js?v=14f0d34e"></script>
+<script src="js/chal.js?v=c43d4930"></script>
+<script src="js/chap.js?v=610e9bcf"></script>
 <script src="js/net.js?v=b3ed5292"></script>
 <script src="js/web.js?v=b6a7b514"></script>
-<script src="js/coop.js?v=8640fb5b"></script>
-<script src="js/game.js?v=56c89d1b"></script><script>__LP.done()</script>
+<script src="js/coop.js?v=6e74df62"></script>
+<script src="js/game.js?v=4faadf3b"></script><script>__LP.done()</script>
 <script>
 {const go=d=>{try{if(d&&d.json){const h=SE.fix(JSON.parse(d.json));if(d.role===SE.role&&SE.prog(h)>=SE.prog(SE.S)){SE.S=h;SE.roleOK=true}}}catch(e){}SE.ui.init();SE.game.start();__LP.finish();window.claude?.hot?.snapshot?.(()=>(SE.roleOK?{json:JSON.stringify(SE.S),role:SE.role}:{}))};
 window.claude?.hot?.ready?window.claude.hot.ready(go):go(window.claude?.hot?.data??{})}

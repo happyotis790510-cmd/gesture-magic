@@ -16,6 +16,7 @@ let AC=null;
 function unlockAudio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}else if(AC.state==='suspended'){try{AC.resume()}catch(e){}}}
 function tone(f,d=.12,type='square',v=.08,f2){if(!AC||!S().voice)return;try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
 const sfx={
+ note:f=>tone(f,.42,'triangle',.16),
  grab:()=>{tone(520,.1,'square',.07,900);setTimeout(()=>tone(900,.12,'square',.06,1300),90)},
  alarm:()=>{tone(700,.18,'sawtooth',.06,400);setTimeout(()=>tone(700,.18,'sawtooth',.06,400),200)},
  drop:()=>tone(400,.2,'triangle',.1,800),
@@ -491,14 +492,14 @@ function dexWorlds(){return Math.ceil(SE.BIOMES.length/WPER)}
 function renderDex(){const G=$('dexG');if(!G)return;G.innerHTML='';const s=S(),NBm=SE.BIOMES.length,total=NBm*3;let n=0;for(let b=0;b<NBm;b++)for(let r=0;r<3;r++)if(s.index[SE.pidOf(b,r)])n++;$('dexT').textContent=n+'/'+total;
  const NW=dexWorlds(),XN=(SE.XPETS||[]).length,xGot=XN?SE.XPETS.filter((_,j)=>s.index[SE.XPID0+j]).length:0,xTab=XN>0&&((SE.XMAS&&SE.XMAS.on())||xGot>0);
  if(dexW>=NW&&!xTab)dexW=-1;
- if(dexW<0){let hi=0;SE.BIOMES.forEach((b,bi)=>{if(s.sp>=b.req)hi=bi});dexW=Math.max(SE.chTop(),Math.min(NW-1,(hi/WPER)|0))}
+ if(dexW<0){let hi=0;SE.BIOMES.forEach((b,bi)=>{if(s.sp>=b.req)hi=bi});dexW=SE.chap>=SE.NCN?SE.chap:Math.max(SE.chTop(),Math.min(NW-1,(hi/WPER)|0))}
  // 世界分頁
  const wn=document.createElement('div');wn.className='dexworlds';G.appendChild(wn);
  for(let w=0;w<NW;w++){let gw=0,tw=0;for(let bi=w*WPER;bi<Math.min(NBm,(w+1)*WPER);bi++)for(let r=0;r<3;r++){tw++;if(s.index[SE.pidOf(bi,r)])gw++}
   const bt=document.createElement('button');bt.className='dw'+(w===dexW?' on':'')+(gw===tw?' full':'')+(!SE.chOpen(w)?' far':'');
   const b0=SE.BIOMES[w*WPER];bt.style.setProperty('--g',b0.ground);bt.style.setProperty('--k',b0.sky);
-  bt.innerHTML='<span class="wl">世界</span><span class="wn">'+(w+1)+'</span><span class="wc">'+(gw===tw?'<span class="crown"></span>':gw+'/'+tw)+'</span>';
-  bt.onclick=()=>{dexW=w;sfx.tick();say('世界'+(w+1));renderDex();const db=$('dexBody');if(db)db.scrollTop=0;
+  bt.innerHTML='<span class="wl">'+(w>=SE.NCN?SE.CHAPS[w][0].slice(0,2):'世界')+'</span><span class="wn">'+SE.chLab(w)+'</span><span class="wc">'+(gw===tw?'<span class="crown"></span>':gw+'/'+tw)+'</span>';
+  bt.onclick=()=>{dexW=w;sfx.tick();say(w>=SE.NCN?SE.CHAPS[w][0]:'世界'+(w+1));renderDex();const db=$('dexBody');if(db)db.scrollTop=0;
    requestAnimationFrame(()=>{const on=$('dexG').querySelector('.dw.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})})};wn.appendChild(bt)}
  // R7：聖誕限定分頁
  if(xTab){const bt=document.createElement('button');bt.className='dw xm'+(dexW===NW?' on':'')+(xGot===XN?' full':'');
@@ -518,8 +519,8 @@ function renderDex(){const G=$('dexG');if(!G)return;G.innerHTML='';const s=S(),N
  const wrap=document.createElement('div');wrap.className='dexwrap';
  for(let bi=dexW*WPER;bi<Math.min(NBm,(dexW+1)*WPER);bi++){const b=SE.BIOMES[bi];const blk=document.createElement('div');blk.className='dexb';blk.style.setProperty('--g',b.ground);blk.style.setProperty('--k',b.sky);
   const got=[0,1,2].filter(r=>s.index[SE.pidOf(bi,r)]).length;const far=!SE.chOpen(SE.chOf(bi));
-  const h=document.createElement('div');h.className='dexh';h.innerHTML='<span class="no">'+(bi+1)+'</span>'+lt(b.name,'sm')+'<span class="sp"></span><b>'+got+'/3</b>';if(got===3)h.classList.add('full');blk.appendChild(h);
-  const chip=document.createElement('button');chip.textContent=(bi+1)+' '+b.name;if(far)chip.classList.add('far');
+  const h=document.createElement('div');h.className='dexh';h.innerHTML='<span class="no">'+(SE.isSp(bi)?bi%6+1:bi+1)+'</span>'+lt(b.name,'sm')+'<span class="sp"></span><b>'+got+'/3</b>';if(got===3)h.classList.add('full');blk.appendChild(h);
+  const chip=document.createElement('button');chip.textContent=(SE.isSp(bi)?bi%6+1:bi+1)+' '+b.name;if(far)chip.classList.add('far');
   if(got===3){chip.classList.add('full');chip.insertAdjacentHTML('afterbegin','<span class="crown" aria-label="收集完"></span>');h.querySelector('b').insertAdjacentHTML('afterbegin','<span class="crown"></span>')}
   chip.onclick=()=>{blk.scrollIntoView({behavior:'smooth',block:'start'});say(b.name)};nav.appendChild(chip);
   const gr=document.createElement('div');gr.className='dexg';
@@ -708,7 +709,8 @@ let resetArm=false,resetT=0;
 // 畫質：自動（依 FPS 調整解析度與細節）／高／省電，存在 S.adm.q（game.js 會自己讀）
 function syncQ(){const q=S().adm.q||'auto';document.querySelectorAll('#aQrow .qb').forEach(b=>{b.classList.toggle('on',b.dataset.q===q);b.onclick=()=>{S().adm.q=b.dataset.q;SE.mark();syncQ();admMsg('畫質：'+b.textContent+(b.dataset.q==='auto'?'（會依手機速度自動調整）':b.dataset.q==='save'?'（比較省電、比較不燙）':''))}})}
 function syncXA(){const x=S().adm.xmas||'auto';document.querySelectorAll('#aXrow .qb').forEach(b=>{b.classList.toggle('on',b.dataset.x===x);b.onclick=()=>{S().adm.xmas=b.dataset.x;SE.mark();syncXA();const on=!!(SE.XMAS&&SE.XMAS.on());SE.emit('xmasToggle',{on});admMsg('聖誕活動：'+b.textContent+'（現在'+(on?'開著':'關著')+'）')}})}
-function openAdm(){openModal('mAdm');const a=S().adm;syncQ();syncXA();
+function syncNA(){const x=S().adm.ny||'auto';document.querySelectorAll('#aNrow .qb').forEach(b=>{b.classList.toggle('on',b.dataset.x===x);b.onclick=()=>{S().adm.ny=b.dataset.x;SE.mark();SE.saveSoon();syncNA();admMsg('新年活動：'+b.textContent+'（現在'+(SE.NY.on()?'開著':'關著')+'）')}})}
+function openAdm(){openModal('mAdm');const a=S().adm;syncQ();syncXA();syncNA();
  {const L=[...$('aCh').querySelectorAll('.qb')],sy=()=>L.forEach(b=>b.classList.toggle('on',+b.dataset.v===(S().adm.chal||1)));L.forEach(b=>b.onclick=()=>{S().adm.chal=+b.dataset.v;SE.mark();SE.saveSoon();sy()});sy()}
  [['aG','guard'],['aC','coin'],['aH','hatch']].forEach(([id,k])=>{$(id).value=a[k];$(id+'v').textContent='×'+(+a[k]).toFixed(2).replace(/\.?0+$/,'');$(id).oninput=e=>{S().adm[k]=+e.target.value;$(id+'v').textContent='×'+(+e.target.value).toFixed(2).replace(/\.?0+$/,'');SE.mark()}});
  $('aCode').value=enc(JSON.stringify(S()));setCloudText(SE.cloudSt);$('aMsg').textContent='';resetArm=false;$('aReset').textContent='重新開始'}

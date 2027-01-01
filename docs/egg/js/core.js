@@ -8,7 +8,7 @@ SE.K=0.05;
 SE.to3=(x,y,h=0)=>new THREE.Vector3(x*SE.K,h,y*SE.K);
 
 /* ---------- 世界配置 ---------- */
-SE.WH=760; SE.BASE_X1=800; SE.NB=78; SE.CHL=6;SE.NCH=SE.NB/SE.CHL;SE.WW=800+SE.CHL*1400+400;
+SE.WH=760; SE.BASE_X1=800; SE.NB=108;SE.NCN=16;SE.CNY=16;SE.CTW=17;SE.BSP=96; SE.CHL=6;SE.NCH=SE.NB/SE.CHL;SE.WW=800+SE.CHL*1400+400;
 SE.BIOMES=[
  {name:'森林',req:0,mult:1,guard:'公雞將軍',sky:'#9fe0ff',ground:'#6cc650'},
  {name:'湖泊',req:150,mult:3,guard:'天鵝女王',sky:'#a8ecff',ground:'#7fd0a8'},
@@ -90,15 +90,48 @@ SE.BIOMES_EXT=[{k:'mushroom',name:'蘑菇森林',guard:'蘑菇騎士',sky:'#d9f5
  {k:'giant',name:'巨人變身城',guard:'變身巨人',sky:'#ffe8a8',ground:'#e8c070',tip:'吃到大星星，你就變成巨人！'},
  {k:'mirror',name:'鏡子魔法館',guard:'鏡子魔術師',sky:'#4a3a70',ground:'#8a78b8',tip:'傳送門、鑰匙、雷射光，小心走！'},
  {k:'firework',name:'煙火大道',guard:'煙火狐狸',sky:'#1c1a50',ground:'#4a4888',tip:'變大衝衝衝，放煙火囉！'},
- {k:'eggking',name:'蛋蛋魔王城',guard:'蛋蛋魔王',sky:'#5a2a5a',ground:'#9a5a8a',boss:1,tip:'最後的魔王！繞到牠背後，偷走牠的皇冠！'}];
-SE.BIOMES_EXT.forEach((b,i)=>{const bi=12+i;b.req=i<30?Math.round(5e9*2.6**i):i<42?Math.round(1.5e24*2**(i-30)):Math.round(4e27*1.8**(i-42));b.mult=Math.round(75000*2.5**i);SE.BIOMES.push(b)});
+ {k:'eggking',name:'蛋蛋魔王城',guard:'蛋蛋魔王',sky:'#5a2a5a',ground:'#9a5a8a',boss:1,tip:'最後的魔王！繞到牠背後，偷走牠的皇冠！'},
+ // R35：第 14–16 章（78–95）、2027 新年廟會（96–101）、無盡塔（102–107）。新機關在 chal3.js
+ {k:'hotair',name:'熱氣球起飛場',guard:'熱氣球大象',sky:'#9fdcff',ground:'#a8e08a',tip:'跳進熱氣球，飛過大雲牆！'},
+ {k:'windy',name:'強風吹吹谷',guard:'大風扇企鵝',sky:'#c8f0ee',ground:'#8fd6b0',tip:'大風扇會把你吹走，抓好方向！'},
+ {k:'kite',name:'風箏草原',guard:'風箏螳螂',sky:'#b8e4ff',ground:'#c8e070',tip:'風好大！踩彈跳床飛過去！'},
+ {k:'trapeze',name:'空中飛人棚',guard:'空中飛猴',sky:'#ff9ab8',ground:'#f0c890',tip:'照 一、二、三 踩圈圈，門就打開！'},
+ {k:'ribbon',name:'彩帶大道',guard:'彩帶小丑熊',sky:'#ffd8f4',ground:'#f4b0e0',tip:'一路衝衝衝，金幣全部吃光光！'},
+ {k:'rocbird',name:'風暴巨鳥巢',guard:'風暴巨鳥',sky:'#6a80b8',ground:'#9aa8d0',boss:1,tip:'魔王來了！撿起派，看到牠就按按鈕丟過去！'},
+ {k:'pianost',name:'鋼琴大街',guard:'鋼琴斑馬',sky:'#e8dcff',ground:'#c0a8e8',tip:'踩在琴鍵上，會彈出音樂喔！'},
+ {k:'tinytown',name:'小小人國',guard:'大頭兵螞蟻',sky:'#d8f4c0',ground:'#98d870',tip:'喝下小小藥水，鑽過老鼠洞！'},
+ {k:'drumv',name:'打鼓山谷',guard:'打鼓猩猩',sky:'#ffd0a0',ground:'#d88a58',tip:'大鼓咚咚咚，照順序踩圈圈！'},
+ {k:'disco',name:'迪斯可舞廳',guard:'迪斯可羊駝',sky:'#3a1a6a',ground:'#6a3ab0',tip:'燈光關掉的時候，趕快通過！'},
+ {k:'rock',name:'搖滾舞台',guard:'搖滾刺蝟',sky:'#2a1a3a',ground:'#7a3a5a',tip:'變小、彈琴、躲大鐘，全部一起來！'},
+ {k:'frogking',name:'大嘴蛙歌劇院',guard:'大嘴蛙歌王',sky:'#4a2a5a',ground:'#8a4a78',boss:1,tip:'魔王來了！去踩會發光的圈圈！'},
+ {k:'digbeach',name:'挖寶沙灘',guard:'寄居蟹船員',sky:'#a8ecf8',ground:'#ffe09a',tip:'站在叉叉上面挖挖挖，找出鑰匙！'},
+ {k:'monden',name:'小怪獸洞',guard:'獨眼小巨怪',sky:'#8ad0a8',ground:'#5a9a78',tip:'撿起泡泡球，丟小怪獸！'},
+ {k:'ruins',name:'叢林古城',guard:'古城石猴',sky:'#d0f0b0',ground:'#a8b070',tip:'先挖鑰匙，再躲大石球！'},
+ {k:'lavavault',name:'岩漿寶庫',guard:'岩漿寶箱怪',sky:'#ff8a5a',ground:'#8a4a3a',tip:'小怪獸擋路！丟泡泡球把牠們趕走！'},
+ {k:'goldfall',name:'黃金瀑布',guard:'黃金鱷魚王',sky:'#ffe88a',ground:'#f0c048',tip:'滿滿的金幣！坐熱氣球飛過去！'},
+ {k:'sharkcap',name:'海盜鯊魚船',guard:'海盜鯊魚王',sky:'#3a6aa8',ground:'#b08a5a',boss:1,tip:'最後的魔王！先丟炸彈，再踩亮圈圈！'},
+ {k:'nymarket',name:'年貨大街',guard:'年糕師傅熊',sky:'#ffd0a0',ground:'#e88a68',tip:'新年快樂！撿鞭炮，把小年獸嚇跑！'},
+ {k:'lionsq',name:'舞獅廣場',guard:'醒獅隊長',sky:'#ffe0a0',ground:'#e06a50',tip:'照 一、二、三 打鼓，獅子就醒來！'},
+ {k:'dragonst',name:'舞龍長街',guard:'舞龍大頭寶寶',sky:'#ffc890',ground:'#d85a48',tip:'大金龍來了！看牠飛過去再跑！'},
+ {k:'lanternnt',name:'燈籠夜市',guard:'燈籠貓老闆',sky:'#3a1a4a',ground:'#8a3a58',tip:'小羊迷路了，帶牠們回家過年！'},
+ {k:'fwpier',name:'煙火碼頭',guard:'煙火海豹',sky:'#1a1a50',ground:'#4a4a98',tip:'吃大星星變大，撞開煙火箱！'},
+ {k:'nian',name:'年獸來了',guard:'大年獸',sky:'#5a1a3a',ground:'#a83a48',boss:1,tip:'年獸來了！牠最怕鞭炮，撿起來丟牠！'},
+ {k:'tw1',name:'雲朵樓',guard:'星光母雞',sky:'#cfe8ff',ground:'#e8f2ff',tip:'歡迎來到無盡塔！每次來都不一樣喔！'},
+ {k:'tw2',name:'彩虹樓',guard:'星光企鵝司令',sky:'#ffe0f4',ground:'#d8f0c8',tip:'慢慢看，一層一層往上爬！'},
+ {k:'tw3',name:'水晶樓',guard:'星光機器人',sky:'#c8d8ff',ground:'#b0a8f0',tip:'你已經爬得好高了！'},
+ {k:'tw4',name:'烈焰樓',guard:'星光火狐',sky:'#ffc8a0',ground:'#e89070',tip:'小心一點，慢慢過！'},
+ {k:'tw5',name:'星空樓',guard:'星光時鐘兔',sky:'#1c1a58',ground:'#4a48a8',tip:'快到頂樓了，加油！'},
+ {k:'tw6',name:'頂樓魔王',guard:'星塔守護龍',sky:'#3a1a6a',ground:'#8a68d0',boss:1,tip:'頂樓魔王來了！打贏牠，就能再往上爬！'}];
+SE.BIOMES_EXT.forEach((b,i)=>{const bi=12+i;b.req=i<30?Math.round(5e9*2.6**i):i<42?Math.round(1.5e24*2**(i-30)):Math.round(4e27*1.8**(i-42));if(bi<SE.BSP)b.mult=Math.round(75000*2.5**i);if(bi>=SE.BSP){b.sp=1;b.req=Infinity;Object.defineProperty(b,'mult',{get:()=>SE.BIOMES[SE.hiB()].mult*(bi<102?1.5:2)})}SE.BIOMES.push(b)});
 SE.BIOMES.forEach((b,i)=>Object.assign(b,{x0:800+(i%SE.CHL)*1400,x1:2200+(i%SE.CHL)*1400}));
 /* R16 章節：42 區分 7 章、每章 6 區，7 章共用同一段座標（都接在基地右邊），同時間只有 SE.chap 那一章存在。蛋和寵物的 b 仍是 0–41 */
+/* R35：特別章節（新年、無盡塔）不看速度；那裡的寵物收入永遠跟著「你目前最遠的一關」 */
+SE.isSp=b=>b>=SE.BSP;let hiV=0,hiT=-1;SE.hiB=()=>{const n=performance.now();if(hiT<0||n-hiT>700){hiT=n;let h=0;for(let i=0;i<SE.BSP;i++)if(SE.S.sp>=SE.BIOMES[i].req)h=i;hiV=Math.max(h,SE.chTop()*SE.CHL)}return hiV};
 SE.chap=0;SE.chOf=b=>b/SE.CHL|0;SE.inCh=b=>(b/SE.CHL|0)===SE.chap;
-SE.CHAPS=[['出發冒險','#5fcf55'],['夢幻樂園','#ff8ac4'],['四季山谷','#ff9a4a'],['星空遠征','#7a6af0'],['古蹟尋寶','#e0b040'],['派對小鎮','#ff6a6a'],['神話之巔','#48c8e8'],['機關樂園','#ff7a3a'],['冠軍試煉','#8a5aff'],['水上探險','#2ab8d8'],['鑰匙工程','#f0902a'],['動物總動員','#6ab83a'],['時空魔法塔','#a04ae0']];SE.CH0=42;SE.CH1=54;
+SE.CHAPS=[['出發冒險','#5fcf55'],['夢幻樂園','#ff8ac4'],['四季山谷','#ff9a4a'],['星空遠征','#7a6af0'],['古蹟尋寶','#e0b040'],['派對小鎮','#ff6a6a'],['神話之巔','#48c8e8'],['機關樂園','#ff7a3a'],['冠軍試煉','#8a5aff'],['水上探險','#2ab8d8'],['鑰匙工程','#f0902a'],['動物總動員','#6ab83a'],['時空魔法塔','#a04ae0'],['天空馬戲團','#ff5a9a'],['音樂魔法屋','#7a5af0'],['寶藏大冒險','#e8902a'],['新年廟會','#e8382e'],['無盡塔','#4a6af0']];SE.chLab=c=>c===SE.CNY?'🏮':c===SE.CTW?'🗼':''+(c+1);SE.chName=c=>c>=SE.NCN?SE.CHAPS[c][0]:'第 '+(c+1)+' 章　'+SE.CHAPS[c][0];SE.lvLab=b=>b>=102?'塔'+(b-101):b>=SE.BSP?'年'+(b-95):''+(b+1);SE.CH0=42;SE.CH1=54;
 /* R34：第 9 章起，「速度夠」或「前一章拿到 9 顆星」都能開 */
 SE.STARNEED=9;SE.chStars=c=>{let n=0;for(let j=0;j<SE.CHL;j++)n+=(SE.S.cst||{})[c*SE.CHL+j]||0;return n};
-SE.chOpen=c=>c>=0&&c<SE.NCH&&(SE.S.sp>=SE.BIOMES[c*SE.CHL].req||c*SE.CHL>SE.CH0&&SE.chOpen(c-1)&&SE.chStars(c-1)>=SE.STARNEED);SE.chTop=()=>{let t=0;for(let c=0;c<SE.NCH;c++)if(SE.chOpen(c))t=c;return t};
+SE.chOpen=c=>c===SE.CNY?SE.S.tut>=4&&SE.NY.on():c===SE.CTW?SE.S.tut>=4&&SE.chTop()>=9:c>=0&&c<SE.NCN&&(SE.S.sp>=SE.BIOMES[c*SE.CHL].req||c*SE.CHL>SE.CH0&&SE.chOpen(c-1)&&SE.chStars(c-1)>=SE.STARNEED);SE.chTop=()=>{let t=0;for(let c=0;c<SE.NCN;c++)if(SE.chOpen(c))t=c;return t};
 SE.KINDS=['forest','lake','desert','snow','volcano','space','candy','ocean','cloud','crystal','robot','rainbow'].concat(SE.BIOMES_EXT.map(b=>b.k));
 SE.BASE={ground:'#8fdc6a',sky:'#9fe0ff'};
 SE.biomeAt=x=>{const j=Math.floor((x-800)/1400);return j<0||j>=SE.CHL?-1:SE.chap*SE.CHL+j}; // -1 = 基地
@@ -121,7 +154,7 @@ SE.TM=[{n:'木頭跑步機',g:1,p:0,c:'#b07a45'},{n:'科幻跑步機',g:3,p:60,c
 (function(){const N=['薄荷','竹影','櫻花','楓紅','叢林','沼澤','峽谷','草原','椰林','冰河','極光','風暴','月光','火星','星環','星雲','恐龍','神殿','黃金沙','海盜','幽靈','南瓜','聖誕','玩具','音樂','甜點','果凍','星座','神龍','神話'];
  const C=['#7fe0b0','#6fbf5a','#ff9fbf','#e07a3a','#3fc45a','#8fbf5a','#d9824f','#d8c26a','#4fc0a0','#9fe3ff','#7af0d8','#7d8aa6','#e8e8ff','#e0603a','#b9a2e0','#a07aff','#9cbf5e','#d8c39a','#ffc84a','#c98a3a','#8a6aff','#ff9a3a','#ff5a5a','#ff8ab0','#8a6aff','#ffb8d8','#6ad0ff','#c8b8ff','#ffc84a','rainbow'];
  for(let i=0;i<30;i++){SE.TM.push({n:N[i]+'跑步機',g:Math.round(300000*2.6**(i+1)),p:Math.round(3e5*30000*2.5**i),c:C[i]})}})();
-['滾球','風車','噴泉','賽車','雷射','冠軍'].forEach((n,i)=>SE.TM.push({n:n+'跑步機',g:Math.round(SE.TM[41].g*3**(i+1)),p:Math.round(2e25*5**i),c:['#4a8aff','#6fd06a','#4fd8d0','#ff5a3a','#5af0ff','rainbow'][i]}));['荷葉','彈簧','鯨魚','金鑰匙','積木','礦車','小雞','蠻牛','企鵝','時空門','巨人','魔王'].forEach((n,k)=>SE.TM.push({n:n+'跑步機',g:Math.round(SE.TM[47].g*4**(k+1)),p:Math.round(3e29*5**k),c:['#4ac89a','#ff8ab0','#4a8ae0','#ffc83a','#ff6a4a','#b8804a','#ffe04a','#c8703a','#7ac8f0','#9a5aff','#ffb03a','rainbow'][k]}));SE.TMMAX=SE.TM.length-1;
+['滾球','風車','噴泉','賽車','雷射','冠軍'].forEach((n,i)=>SE.TM.push({n:n+'跑步機',g:Math.round(SE.TM[41].g*3**(i+1)),p:Math.round(2e25*5**i),c:['#4a8aff','#6fd06a','#4fd8d0','#ff5a3a','#5af0ff','rainbow'][i]}));['荷葉','彈簧','鯨魚','金鑰匙','積木','礦車','小雞','蠻牛','企鵝','時空門','巨人','魔王'].forEach((n,k)=>SE.TM.push({n:n+'跑步機',g:Math.round(SE.TM[47].g*4**(k+1)),p:Math.round(3e29*5**k),c:['#4ac89a','#ff8ab0','#4a8ae0','#ffc83a','#ff6a4a','#b8804a','#ffe04a','#c8703a','#7ac8f0','#9a5aff','#ffb03a','rainbow'][k]}));['熱氣球','電風扇','風箏','鋼琴','迪斯可','搖滾','寶箱','岩漿','海盜王'].forEach((n,k)=>SE.TM.push({n:n+'跑步機',g:Math.round(SE.TM[59].g*4**(k+1)),p:Math.round(3e29*5**(12+k)),c:['#ff8a5a','#5ad0c8','#7ac83a','#8a6af0','#ff5ad0','#e83a5a','#ffb82a','#ff5a2a','rainbow'][k]}));SE.TMMAX=SE.TM.length-1;
 /* R29：造型跑步機（從蛋裡開出來）。mul＝每步速度再乘幾倍，w＝開到的權重，pal＝主色；造型在 tmx.js
    存檔：S.tmk={編號:星數}（0 顆星起，重複開到 +1 星，最多 5 星，每星倍率再 +20%）、S.tme＝現在用哪一台（0＝原本的）、S.tmp＝連續幾顆蛋沒開到 */
 SE.TMK=[null,
@@ -147,11 +180,20 @@ SE.OF=[null,{n:'蒼龍戰士',t:'龍系',e:'🐉',c:'#6a74f0',p:5e10,v:'龍系�
  {n:'糖果妖精',t:'妖精系',e:'🍬',c:'#ff9ad0',set:[18,35,114,113],v:'妖精系，糖果妖精！變變變'},
  {n:'岩石巨人',t:'岩石系',e:'🪨',c:'#b89878',set:[27,29,87,54],v:'岩石系，岩石巨人！硬邦邦的拳頭'},
  {n:'毒液博士',t:'毒系',e:'🧪',c:'#a05ae0',set:[53,116,157,158],v:'毒系，毒液博士！咕嚕咕嚕冒泡泡'},
- {n:'暗影忍者',t:'惡系',e:'🥷',c:'#6a5a9a',set:[28,82,100,47],v:'惡系，暗影忍者！咻，看不到我'}];SE.OFN=SE.OF.length-1;SE.OFORD=[5,6,2,3,4,1,9,11,7,8,12,14,16,13,10,15];
+ {n:'暗影忍者',t:'惡系',e:'🥷',c:'#6a5a9a',set:[28,82,100,47],v:'惡系，暗影忍者！咻，看不到我'},
+ // R35：need＝[現在,目標]，達成就免費解鎖；h＝怎麼拿（去哪一章 c）
+ {n:'燈籠仙子',t:'新年限定',e:'🏮',c:'#ff5a4a',need:()=>[SE.S.ny.n,5],h:'新年紅包',ic:'🧧',c2:16,v:'新年限定，燈籠仙子！亮晶晶的'},
+ {n:'舞獅勇士',t:'新年限定',e:'🦁',c:'#ffb82a',need:()=>[SE.S.ny.n,12],h:'新年紅包',ic:'🧧',c2:16,v:'新年限定，舞獅勇士！咚咚鏘'},
+ {n:'財神小童',t:'新年限定',e:'💰',c:'#ffd23f',need:()=>[SE.S.ny.n,22],h:'新年紅包',ic:'🧧',c2:16,v:'新年限定，財神小童！恭喜發財'},
+ {n:'煙火超人',t:'新年限定',e:'🎆',c:'#7a5af0',need:()=>[SE.S.ny.n,36],h:'新年紅包',ic:'🧧',c2:16,v:'新年限定，煙火超人！咻，砰'},
+ {n:'年獸小霸王',t:'新年限定',e:'👹',c:'#e83a6a',need:()=>[Math.min(1,SE.S.bw[101]||0),1],h:'打贏大年獸',ic:'👹',c2:16,v:'新年限定，年獸小霸王！吼'},
+ {n:'金羊武士',t:'羊年限定',e:'🐏',c:'#ffe08a',need:()=>[SE.ZOD.filter(p=>SE.S.index[p]).length,12],h:'集滿十二生肖',ic:'🐾',c2:16,v:'羊年限定，金羊武士！咩，衝啊'},
+ {n:'星界王者',t:'無盡塔',e:'👑',c:'#6a7af8',need:()=>[SE.S.tw.n*6,30],h:'爬到 30 樓',ic:'🗼',c2:17,v:'無盡塔，星界王者！你是最強的'},
+ {n:'海盜船長',t:'寶藏系',e:'🏴‍☠️',c:'#c83a3a',set:[274,286,289,291],v:'寶藏系，海盜船長！出發找寶藏'}];SE.OFN=SE.OF.length-1;SE.ZOD=Array.from({length:12},(_,i)=>96*3+4+i);SE.OFORD=[17,18,19,20,21,22,23,24,5,6,2,3,4,1,9,11,7,8,12,14,16,13,10,15];
 /* 寵物編號 → 第幾關（0 起算） */
 SE.biOfPid=i=>{const x=i>=130?i-4:i;return Math.floor(x/3)};
 /* 集滿了還沒領的那一套（沒有就 0） */
-SE.ofReady=()=>SE.OFORD.find(i=>{const k=SE.OF[i];return k.set&&!SE.S.of[i]&&k.set.every(p=>SE.S.index[p])})||0;
+SE.ofReady=()=>SE.OFORD.find(i=>{const k=SE.OF[i];return !SE.S.of[i]&&(k.set?k.set.every(p=>SE.S.index[p]):k.need?k.need()[0]>=k.need()[1]:false)})||0;
 SE.TMKN=SE.TMK.length-1;SE.TMSTAR=5;SE.TMPITY=20;
 SE.tmkMul=(id,st)=>id&&SE.TMK[id]?SE.TMK[id].mul*(1+.2*(st==null?(SE.S.tmk[id]||0):st)):1;
 /* 每孵出一隻寵物抽一次：基本機率 SE.FXC.tm（家長可調）；第一台最多等 5 顆蛋，之後最多等 20 顆；越後面的章節越容易開到高級的 */
@@ -324,10 +366,42 @@ SE.XPID0=SE.PETS.length;SE.XPETS.forEach(p=>{p.gen=1;SE.PETS.push(p)});
  ['鏡子小幽靈','ghost','#b8ccff','#ffffff','star'],['魔術師白兔','bunny','#e4d4ff','#ffffff','star'],['稜鏡獨角馬','horse','#c8dcff','#ffb0f0','glow'],
  ['仙女棒小狐','fox','#ff9a6a','#fff4d8','star'],['煙火小鼠砲','mouse','#5a6ae0','#ffe0a0','cone'],['星空煙火鳳','bird','#ff5a9a','#ffe88a','flame'],
  ['蛋殼小惡魔','ghost','#c08ae0','#fff0ff','horns'],['皇冠小史萊姆','slime','#ff8ad8','#fff0fa','crown'],['彩虹蛋龍王','dragon','#ff7ab8','#fff8d0','wings']].forEach(([n,a,c,c2,acc])=>SE.PETS.push({n,a,c,c2,acc,gen:1}));
+/* R35：第 79–96 關、新年、無盡塔的寵物（id 238–327） */
+[['熱氣球小羊','sheep','#ff9a7a','#fff4e0','flower'],['起飛小鴨','bird','#ffe04a','#fffbe0','helmet'],['雲朵飛象龍','dragon','#8ac8ff','#ffffff','cloud'],
+ ['風車小鼠','mouse','#8ae0c8','#f0fffa','flower'],['電風扇企鵝','penguin','#4ab0c8','#ffffff','ring'],['颶風獨角馬','horse','#a8f0e0','#ffffff','wings'],
+ ['風箏小狐','fox','#ff8a4a','#fff4e0','star'],['草原小羚羊','deer','#d8a050','#fff6e0','leaf'],['彩虹風箏鳳','bird','#ff6ab0','#ffe88a','flame'],
+ ['飛人小猴','monkey','#c87848','#ffe4c8','tophat'],['鞦韆小熊','bear','#ff9ac0','#fff0f6','scarf'],['馬戲星獅王','lion','#ffb02a','#fff4d0','tophat'],
+ ['彩帶小兔','bunny','#f0a0f0','#fff4ff','scarf'],['小丑小豬','pig','#ffb0c0','#ffffff','cone'],['彩帶天馬','horse','#ffd0f0','#8adcff','wings'],
+ ['閃電小貓頭鷹','owl','#7a8ae8','#f0f4ff','bolt'],['烏雲小羊','sheep','#8a94b8','#e8ecff','cloud'],['暴風龍王','dragon','#4a6ae0','#e0f0ff','bolt'],
+ ['琴鍵小斑馬','horse','#ffffff','#3a3a4a','stripes'],['音符小鳥','bird','#a88af0','#fff8ff','note'],['鋼琴貓王','cat','#3a3450','#ffffff','phones'],
+ ['小不點螞蟻','bee','#e8704a','#ffe8d0','sprout'],['頂針小鼠','mouse','#c8c0d8','#ffffff','hat'],['拇指小龍','dragon','#7ad86a','#f8ffd8','leaf'],
+ ['咚咚小熊','bear','#d8743a','#ffe8c8','phones'],['鼓棒松鼠','fox','#e89a4a','#fff4d8','note'],['大鼓暴龍','dino','#e84a5a','#ffe08a','crest'],
+ ['霓虹小貓','cat','#ff5ad0','#e8fff8','glow'],['亮片小狗','dog','#6ae0ff','#ffffff','phones'],['迪斯可羊駝王','sheep','#c88aff','#fff0ff','star'],
+ ['電吉他小刺蝟','mouse','#e83a5a','#ffe8ec','crest'],['搖滾小雞','bird','#ffd83a','#fffbe0','phones'],['重金屬龍','dragon','#4a4460','#ff8a5a','spikes'],
+ ['合唱小青蛙','frog','#6ad86a','#f8ffe0','note'],['麥克風企鵝','penguin','#8a4ab0','#ffffff','phones'],['歌劇天鵝王','bird','#ffffff','#ffd0e8','crown'],
+ ['鏟子小狗','dog','#e8b070','#fff6e4','pirate'],['貝殼小蟹','crab','#ff7a6a','#fff0e0','shellx'],['藏寶海龜王','turtle','#4ac0a0','#ffe08a','crown'],
+ ['獨眼小怪','slime','#9ae05a','#f8ffe0','horns'],['洞穴小蝠','owl','#8a7ab0','#f4f0ff','glow'],['毛怪大王','bear','#7a6ae8','#f0e8ff','horns'],
+ ['石頭小猴','monkey','#a8a890','#f4f4e0','leaf'],['古城小蛇','snake','#6ab85a','#fff8c8','ring'],['翡翠石獅','lion','#4ac088','#e8fff0','halo'],
+ ['岩漿小鼠','mouse','#ff6a3a','#ffe8a0','flame'],['寶箱小怪','robot','#c87a3a','#ffe08a','star'],['熔岩寶龍','dragon','#e8402a','#ffd84a','flame'],
+ ['金幣小豬','pig','#ffd23f','#fffbe0','pirate'],['黃金小鱷','dino','#f0b82a','#fff8d0','spikes'],['瀑布金龍','dragon','#ffc02a','#8ae8ff','crown'],
+ ['海盜鸚鵡','bird','#ff5a4a','#ffe04a','pirate'],['砲彈小章魚','octopus','#5a5a78','#f0f0ff','pirate'],['寶藏鯊魚王','fish','#4a7ab8','#ffffff','pirate'],
+ ['福氣小鼠','mouse','#d8ccc0','#fff8f0','nyhat'],['元寶小牛','pig','#b8743a','#fff0e0','horns'],['招財小老虎','cat','#ff9a2a','#fff6e8','nyhat'],
+ ['月餅小兔','bunny','#ffffff','#ffd0d8','nyhat'],['銅錢小蛇','snake','#6ac86a','#fff4b0','lan'],['祥雲小青龍','dragon','#2ab890','#fff0b0','lan'],
+ ['奔騰小紅馬','horse','#e84a3a','#ffe8c0','nyhat'],['桃子小猴','monkey','#c8824a','#ffe4d0','lan'],['羊年吉祥金羊','sheep','#ffd84a','#fffbe0','lan'],
+ ['報喜小公雞','bird','#ff6a3a','#fff4c0','crest'],['旺旺小狗','dog','#f0c078','#fffaf0','nyhat'],['發財小金豬','pig','#ffc8a0','#fff4ec','nyhat'],
+ ['紅包小精靈','ghost','#ff4a4a','#ffe08a','nyhat'],['燈籠貓頭鷹','owl','#e8383a','#ffe08a','lan'],['煙火鳳凰','bird','#ff4ab0','#ffe04a','flame'],
+ ['年獸寶寶','bear','#e84a7a','#ffe8a0','horns'],['舞獅小貓','lion','#ff5a3a','#fff4d8','lionh'],['金元寶神龍','dragon','#ffb81a','#e8382e','nyhat'],
+ ['雲端小雞','bird','#f0f8ff','#ffe08a','halo'],['雲梯小松鼠','fox','#d8c8f0','#ffffff','cloud'],['雲中天馬','horse','#ffffff','#b8e0ff','halo'],
+ ['彩虹小龜','turtle','#8ae08a','#ffe0f4','star'],['彩虹小蜂','bee','#ffb0e0','#fffbe0','halo'],['七彩鹿王','deer','#ffc0d8','#e0fff0','crystal'],
+ ['水晶小貓','cat','#a8b8ff','#f4f6ff','crystal'],['稜鏡小蛇','snake','#c0a0ff','#f0ffff','glow'],['水晶機甲龍','robot','#8a9aff','#e8f8ff','crystal'],
+ ['火苗小狐','fox','#ff7a3a','#fff0c0','flame'],['炭火小熊','bear','#8a4a3a','#ffd08a','flame'],['烈焰獅王','lion','#ff5a2a','#ffe88a','crown'],
+ ['星星小虎','cat','#5a5ae0','#f0f0ff','star'],['月光小兔','bunny','#c8d0ff','#ffffff','halo'],['銀河神鳥','bird','#7a4ae8','#ffe0ff','glow'],
+ ['塔頂小騎士','mouse','#a0a8c0','#ffe08a','helmet'],['塔頂小法師','owl','#8a5ae8','#fff0c0','tophat'],['星塔守護龍王','dragon','#6a5aff','#ffe88a','crown']].forEach(([n,a,c,c2,acc])=>SE.PETS.push({n,a,c,c2,acc,gen:1}));
+if(SE.PETS.length!==328)console.error('PETS',SE.PETS.length);
 SE.EGGIMG=['egg_forest','egg_lake','egg_desert','egg_snow','egg_volcano','egg_space'].concat(Array(36).fill(null));
 
 /* ---------- 小工具 ---------- */
-SE.fmt=n=>{n=Math.floor(n);if(n<10000)return n.toLocaleString('zh-TW');const U=[[1e44,'載'],[1e40,'正'],[1e36,'澗'],[1e32,'溝'],[1e28,'穰'],[1e24,'秭'],[1e20,'垓'],[1e16,'京'],[1e12,'兆'],[1e8,'億'],[1e4,'萬']];for(const[v,u]of U)if(n>=v){const q=n/v;if(q>=1e4&&u==='載')return Math.round(q).toLocaleString('zh-TW')+u;return q.toFixed(q<10?1:0).replace(/\.0$/,'')+u}};
+SE.fmt=n=>{n=Math.floor(n);if(n<10000)return n.toLocaleString('zh-TW');const U=[[1e48,'極'],[1e44,'載'],[1e40,'正'],[1e36,'澗'],[1e32,'溝'],[1e28,'穰'],[1e24,'秭'],[1e20,'垓'],[1e16,'京'],[1e12,'兆'],[1e8,'億'],[1e4,'萬']];for(const[v,u]of U)if(n>=v){const q=n/v;if(q>=1e4&&u==='極')return Math.round(q).toLocaleString('zh-TW')+u;return q.toFixed(q<10?1:0).replace(/\.0$/,'')+u}};
 SE.rnd=(a,b)=>a+Math.random()*(b-a);
 SE.pickW=w=>{let t=w.reduce((a,b)=>a+b,0)*Math.random();for(let i=0;i<w.length;i++){if((t-=w[i])<=0)return i}return 0};
 SE.pidOf=(b,r)=>b*3+r+(b>=42?4:0); // 126–129 是聖誕限定，42 區以後往後排 4 號
@@ -342,13 +416,13 @@ if(window.SE_WEB){SE.WEB=1;SE.ROLES={kid:{n:'紅帽',col:'#ffb09a',sfx:'',pal:nu
 let role0='kid';try{const r=localStorage.getItem('stealegg_role');if(SE.ROLES[r])role0=r}catch(e){}
 SE.role=role0;SE.roleOK=!!navigator.webdriver&&!window.__askRole;   // 選好玩家之前：不連雲端、不寫存檔、不賺離線金幣
 let KEY='stealegg_v1'+SE.ROLES[SE.role].sfx;
-SE.defSave=()=>({v:2,coins:20,sp:0,tm:0,slot:0,hat:0,slots:[],index:{},pity:0,boot:0,luck:0,cb:0,fxs:{},trail:0,tmk:{},tme:0,tmp:0,cst:{},of:{},ofe:0,bud:-1,cmb:0,bw:{},sbx:{},deco:0,xm:{n:0,got:{},hat:0,day:''},lose:Array(SE.NB).fill(0),tut:0,stats:{eggs:0,hatched:0,earned:0},voice:1,adm:{xmas:'auto',guard:1,coin:1,hatch:1},pin:'0510',pv:1,ts:Date.now()});
+SE.defSave=()=>({v:2,coins:20,sp:0,tm:0,slot:0,hat:0,slots:[],index:{},pity:0,boot:0,luck:0,cb:0,fxs:{},trail:0,tmk:{},tme:0,tmp:0,cst:{},of:{},ofe:0,bud:-1,cmb:0,bw:{},sbx:{},deco:0,xm:{n:0,got:{},hat:0,day:''},lose:Array(SE.NB).fill(0),tut:0,stats:{eggs:0,hatched:0,earned:0},voice:1,ny:{n:0,got:{}},tw:{n:0},adm:{xmas:'auto',ny:'auto',guard:1,coin:1,hatch:1},pin:'0510',pv:1,ts:Date.now()});
 SE.fix=function(s){const d=SE.defSave();/* R28：家長密碼統一改一次（pv＝已改過）；之後自己再改的會保留。網頁版只換掉舊的預設值，不動別人自己設的 */
  const oldPin=s&&!s.pv?String(s.pin||''):null;s=Object.assign(d,s||{});if(oldPin!==null){if(!SE.WEB||oldPin==='1234'||!oldPin)s.pin='0510';s.pv=1}s.adm=Object.assign(SE.defSave().adm,s.adm||{});s.stats=Object.assign(SE.defSave().stats,s.stats||{});if(!Array.isArray(s.slots))s.slots=[];
  if(!(s.v>=2)){const BM=[0,2,3],RM=[0,0,1,1,2,2],cv=e=>{if(e&&e.b!=null){e.b=BM[e.b]??0;e.r=RM[e.r]??0}};
   s.slots.forEach(x=>{cv(x.e);cv(x.p)});const ni={};Object.keys(s.index||{}).forEach(k=>{const b=BM[(k/6|0)],r=RM[k%6];if(b!=null)ni[b*3+r]=1});s.index=ni;
   const v=160*(1+.12*(s.spd||0));s.sp=Math.max(0,Math.round(15*(Math.exp((v-140)/38)-1)));delete s.spd;s.lose=Array(SE.NB).fill(0);if(s.tut>=3)s.tut=3;s.v=2}
- if(!Array.isArray(s.lose))s.lose=[];while(s.lose.length<SE.NB)s.lose.push(0);['boot','luck','cb','twin','sneak','night','fxl','gold','feast','deco'].forEach(k=>{if(!(s[k]>=0))s[k]=0});if(!(Number.isInteger(s.bud)&&s.bud>=-1&&s.bud<SE.PETS.length&&(s.bud<0||s.index&&s.index[s.bud])))s.bud=-1;s.cmb=Math.max(0,Math.min(4,s.cmb|0));['bw','sbx'].forEach(k=>{if(!s[k]||typeof s[k]!=='object')s[k]={}});if(!['auto','high','save'].includes(s.adm.q))s.adm.q='auto';if(!s.fxs||typeof s.fxs!=='object')s.fxs={};if(!s.xm||typeof s.xm!=='object')s.xm={n:0,got:{},hat:0,day:''};if(!s.xm.got)s.xm.got={};if(!(s.xm.n>=0))s.xm.n=0;if(!['auto','on','off'].includes(s.adm.xmas))s.adm.xmas='auto';if(!(s.trail>=0&&s.trail<=SE.FXN))s.trail=0;{const o={},q=s.tmk&&typeof s.tmk==='object'?s.tmk:{};for(let i=1;i<=SE.TMKN;i++)if(q[i]!=null&&q[i]>=0)o[i]=Math.min(SE.TMSTAR,Math.floor(+q[i])||0);s.tmk=o;if(o[s.tme]==null)s.tme=0;if(!(s.tmp>=0))s.tmp=0;{const o2={},q3=s.of&&typeof s.of==='object'?s.of:{};for(let i=1;i<=SE.OFN;i++)if(q3[i])o2[i]=1;s.of=o2;if(!o2[s.ofe])s.ofe=0}const cs={},q2=s.cst&&typeof s.cst==='object'?s.cst:{};for(let b=SE.CH0;b<SE.NB;b++)if(q2[b]>0)cs[b]=Math.min(3,q2[b]|0);s.cst=cs;if(![.75,1,1.25].includes(s.adm.chal))s.adm.chal=1}return s};
+ if(!Array.isArray(s.lose))s.lose=[];while(s.lose.length<SE.NB)s.lose.push(0);['boot','luck','cb','twin','sneak','night','fxl','gold','feast','deco'].forEach(k=>{if(!(s[k]>=0))s[k]=0});if(!(Number.isInteger(s.bud)&&s.bud>=-1&&s.bud<SE.PETS.length&&(s.bud<0||s.index&&s.index[s.bud])))s.bud=-1;s.cmb=Math.max(0,Math.min(4,s.cmb|0));['bw','sbx'].forEach(k=>{if(!s[k]||typeof s[k]!=='object')s[k]={}});if(!['auto','high','save'].includes(s.adm.q))s.adm.q='auto';if(!s.fxs||typeof s.fxs!=='object')s.fxs={};if(!s.xm||typeof s.xm!=='object')s.xm={n:0,got:{},hat:0,day:''};if(!s.xm.got)s.xm.got={};if(!(s.xm.n>=0))s.xm.n=0;if(!['auto','on','off'].includes(s.adm.xmas))s.adm.xmas='auto';if(!['auto','on','off'].includes(s.adm.ny))s.adm.ny='auto';if(!s.ny||typeof s.ny!=='object')s.ny={n:0,got:{}};if(!s.ny.got||typeof s.ny.got!=='object')s.ny.got={};s.ny.n=Math.max(0,s.ny.n|0);if(!s.tw||typeof s.tw!=='object')s.tw={n:0};s.tw.n=Math.max(0,s.tw.n|0);if(!(s.trail>=0&&s.trail<=SE.FXN))s.trail=0;{const o={},q=s.tmk&&typeof s.tmk==='object'?s.tmk:{};for(let i=1;i<=SE.TMKN;i++)if(q[i]!=null&&q[i]>=0)o[i]=Math.min(SE.TMSTAR,Math.floor(+q[i])||0);s.tmk=o;if(o[s.tme]==null)s.tme=0;if(!(s.tmp>=0))s.tmp=0;{const o2={},q3=s.of&&typeof s.of==='object'?s.of:{};for(let i=1;i<=SE.OFN;i++)if(q3[i])o2[i]=1;s.of=o2;if(!o2[s.ofe])s.ofe=0}const cs={},q2=s.cst&&typeof s.cst==='object'?s.cst:{};for(let b=SE.CH0;b<SE.NB;b++)if(q2[b]>0)cs[b]=Math.min(3,q2[b]|0);s.cst=cs;if(![.75,1,1.25].includes(s.adm.chal))s.adm.chal=1}return s};
 SE.prog=s=>(s.stats?.earned||0)+(s.stats?.hatched||0)*500+(s.sp||0);
 SE.S=SE.defSave();
 const H={};SE.on=(n,f)=>{(H[n]=H[n]||[]).push(f)};SE.emit=(n,d)=>{(H[n]||[]).forEach(f=>{try{f(d)}catch(e){console.error(n,e)}})};
@@ -442,13 +516,19 @@ SE.XMAS={start:new Date(2026,11,20),end:new Date(2027,0,1),xday:new Date(2026,11
  pick(){return SE.pickW([50,22,22,6])},
  make(bi,pidx,base){const P=SE.PETS[SE.XPID0+pidx];const e=Object.assign({},base||{s:0,m:0,fx:0},{b:bi,r:P.xr,pid:SE.XPID0+pidx,ev:1});return e}};
 
+/* ===== R35：2027 新年廟會（羊年）=====  期間 2027/1/1–2/21。家長後台 S.adm.ny：auto｜on｜off。
+   S.ny.n＝拿到的紅包（在廟會偷到蛋帶回家，幾顆星就幾個）；里程碑領過的記在 S.ny.got。時裝的里程碑寫在 SE.OF.need */
+SE.NY={start:new Date(2027,0,1),end:new Date(2027,1,22),on(){const m=SE.S.adm&&SE.S.adm.ny;if(m==='on')return true;if(m==='off')return false;const d=new Date();return d>=this.start&&d<this.end},
+ goals:[{n:3,k:'fx',fx:SE.FX.findIndex(f=>f&&f.n==='宮燈夜宴')},{n:5,k:'of',of:17},{n:8,k:'coins',min:30},{n:12,k:'of',of:18},{n:16,k:'fx',fx:SE.FX.findIndex(f=>f&&f.n==='醒獅鞭炮')},{n:22,k:'of',of:19},{n:28,k:'tm'},{n:36,k:'of',of:20},{n:45,k:'egg'},{n:60,k:'egg'},{n:80,k:'egg'},{n:100,k:'egg'}]};
+SE.twFloor=b=>SE.S.tw.n*6+b-101;
+
 SE.mv=p=>140+38*Math.log(1+p/15);                       // 速度點數 → 移動 px/秒
 /* R30：機關挑戰關（第 8、9 章）改用「看得清楚機關」的速度，練得越多還是越快（最多 +20%）；基地裡照舊 */
 SE._px=0;SE.cBase=700;
-SE.cSpeed=bi=>SE.cBase*Math.max(.94,Math.min(1.2,1+.07*Math.log10(Math.max(1,SE.S.sp)/SE.BIOMES[bi].req)));
+SE.cSpeed=bi=>SE.isSp(bi)?SE.cBase*1.05:SE.cBase*Math.max(.94,Math.min(1.2,1+.07*Math.log10(Math.max(1,SE.S.sp)/SE.BIOMES[bi].req)));
 SE.pSpeed=egg=>{const z=egg?SE.SZSLOW[egg.s]:1,v=SE.mv(SE.S.sp)*z;if(SE.chap*SE.CHL<SE.CH0||SE._px<=SE.BASE_X1)return v;const bi=Math.max(SE.CH0,SE.biomeAt(SE._px)),u=Math.min(1,(SE._px-SE.BASE_X1)/200);return v+(SE.cSpeed(bi)*z-v)*u};
 /* R16：速度遠超過這一區時，守衛至少跑到你的 82–92%（含抱蛋變慢），舊章重玩也有壓力；不會超過你，所以練速度永遠有用 */
-SE.gSpeed=(bi,egg)=>bi>=SE.CH0?SE.cBase*(((bi/SE.CHL|0)<8?.78+.012*(bi%SE.CHL):.8+.012*(bi%SE.CHL)+.01*((bi/SE.CHL|0)-8))-(bi===53?.06:0))*(egg?.05+.95*SE.SZSLOW[egg.s]:1)*Math.sqrt(SE.S.adm.chal||1)*SE.S.adm.guard*Math.max(.7,1-.08*SE.S.lose[bi]):Math.max(bi===0?125:SE.mv(SE.BIOMES[bi].req)*.97,SE.S.tut>=4?SE.pSpeed(egg)*(.82+.02*(bi%SE.CHL)):0)*SE.S.adm.guard*Math.max(.7,1-.08*SE.S.lose[bi])*(SE.S.tut<2?.6:1);
+SE.gSpeed=(bi,egg)=>bi>=SE.CH0?SE.cBase*((bi>=102?.82+.01*(bi%SE.CHL)+Math.min(.07,.007*SE.S.tw.n):bi>=SE.BSP?.8+.01*(bi%SE.CHL):(bi/SE.CHL|0)<8?.78+.012*(bi%SE.CHL):.8+.012*(bi%SE.CHL)+Math.min(.045,.01*((bi/SE.CHL|0)-8)))-(bi===53?.06:0))*(egg?.05+.95*SE.SZSLOW[egg.s]:1)*Math.sqrt(SE.S.adm.chal||1)*SE.S.adm.guard*Math.max(.7,1-.08*SE.S.lose[bi]):Math.max(bi===0?125:SE.mv(SE.BIOMES[bi].req)*.97,SE.S.tut>=4?SE.pSpeed(egg)*(.82+.02*(bi%SE.CHL)):0)*SE.S.adm.guard*Math.max(.7,1-.08*SE.S.lose[bi])*(SE.S.tut<2?.6:1);
 /* 第 l 級升下一級的價錢；SE.bulk 算一次買 n 級（最多買到錢夠為止）要多少 */
 SE.priceAt=(k,l)=>k==='tm'?(l>=SE.TMMAX?0:SE.TM[l+1].p):l>=SE.UPG[k].max?0:SE.UPG[k].price(l);
 SE.bulk=(k,n)=>{let l=SE.S[k]||0,sum=0,c=0;while(c<n){const p=SE.priceAt(k,l);if(!p||c&&sum+p>SE.S.coins)break;sum+=p;l++;c++}return{n:c,sum}};

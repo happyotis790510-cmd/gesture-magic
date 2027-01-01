@@ -584,7 +584,7 @@ function drawSign(s){const b=BI[s.bi],c=s.c,g=c.getContext('2d'),win=SE.canWin(s
  const fx=118,fy=222;g.beginPath();g.arc(fx,fy,56,0,7);g.fillStyle=win?'#62d26f':'#ff4f4f';g.fill();g.lineWidth=10;g.strokeStyle='#4a2a12';g.stroke();
  g.fillStyle='#4a2a12';g.beginPath();g.arc(fx-19,fy-14,8,0,7);g.arc(fx+19,fy-14,8,0,7);g.fill();g.lineWidth=9;g.lineCap='round';g.beginPath();if(win)g.arc(fx,fy+2,24,.35,Math.PI-.35);else g.arc(fx,fy+34,22,Math.PI+.4,-.4);g.stroke();
  if(!win){g.fillStyle='#7fd0ff';g.beginPath();g.ellipse(fx+30,fy+6,7,11,0,0,7);g.fill()}
- txt(g,'需要',320,190,46,'#4a2a12',null);txt(g,SE.fmt(b.req),320,252,66,win?'#2f9a3f':'#e23b3b',null);
+ const sp=SE.isSp(s.bi),tw=s.bi>=102;txt(g,tw?'無盡塔':sp?'恭喜發財':'需要',320,190,46,'#4a2a12',null);txt(g,tw?SE.twFloor(s.bi)+' 樓':sp?'🧧×3':SE.fmt(b.req),320,252,66,win?'#2f9a3f':'#e23b3b',null);
  s.tex.needsUpdate=true}
 function makeBoard(x,z,bw,bh,cw,ch,sc=1){const grp=new THREE.Group();grp.position.set(x,0,z);grp.scale.setScalar(sc);root.add(grp);
  const post=new THREE.Mesh(merge([part(CY(.2,.24,2.6,10),'#8a5a2b',0,1.3,-.05),part(CY(.5,.6,.3,12),'#6e4522',0,.15,-.05)]),M.v);grp.add(post);addOutline(post,.04);
@@ -1037,6 +1037,16 @@ GB.scarecrow=()=>{const L=[part(CY(.08,.1,3.2,5),'#8a5a2b',0,1.6,0),part(new THR
 GB.corn=()=>{const L=[];for(let k=0;k<3;k++){const x=(k-1)*.4,z=k%2*.25,h=2.4+k*.3;L.push(part(CY(.06,.08,h,5),'#7fbf4a',x,h/2,z));[.8,1.4,1.9].forEach((y,j)=>L.push(part(SG(.5,6,3),'#62b84a',x+(j%2?.3:-.3),y,z,1.2,.08,.25,0,j*1.7,j%2?-.5:.5)));L.push(part(SG(.13,6,4),'#ffd23f',x+.12,1.6,z+.08,1,2.2,1,0,0,-.3))}return merge(L)};
 GB.barn=()=>{const L=[part(new THREE.BoxGeometry(4.5,2.8,3.6),'#e0453a',0,1.4,0)];const s=new THREE.Shape();s.moveTo(-2.6,0);s.lineTo(2.6,0);s.lineTo(2.6,.3);s.lineTo(0,2);s.lineTo(-2.6,.3);s.closePath();L.push(part(ext(s,3.9,.08,1),'#7a5a4a',0,2.75,0));
  L.push(part(panel3(1.8,2,.12,.2),'#ffffff',0,0,1.82),part(panel3(1.55,1.75,.14,.15),'#e0453a',0,.12,1.85),part(new THREE.BoxGeometry(.12,2.2,.06),'#ffffff',0,1,1.94,1,1,1,0,0,.72),part(new THREE.BoxGeometry(.12,2.2,.06),'#ffffff',0,1,1.94,1,1,1,0,0,-.72),disc('#ffe36a',0,3.6,1.88,.35));return merge(L)};
+/* R35 新道具：馬戲帳篷、風箏、音箱、迪斯可球柱、寶箱、紅燈籠架、鞭炮串 */
+GB.bigTop=()=>{const L=[],n=10;for(let i=0;i<n;i++){const a=i/n*PI*2,c=i%2?'#ffffff':'#ff4a5a',b=new THREE.CylinderGeometry(3.05,3.05,2.4,1,1,true,a,PI*2/n),t=new THREE.CylinderGeometry(.18,3.5,2.3,1,1,true,a,PI*2/n);L.push(part(b,c,0,1.2,0),part(t,c,0,3.5,0),part(SG(.42,5,3),i%2?'#ffd23f':'#45a8ff',Math.sin(a+PI/n)*3.25,2.35,Math.cos(a+PI/n)*3.25,1,.7,1))}
+ L.push(part(CY(.07,.07,1.3,6),'#ffd23f',0,5.2,0),part(ext(starShape(5,.5,.22),.14,.04,2),'#ffd23f',0,5.95,0),part(SG(.95,12,8),'#4a1e3a',0,.5,2.75,1,1.45,.35),part(new THREE.TorusGeometry(.95,.14,6,18,PI),'#ffd23f',0,.8,2.98));return merge(L)};
+GB.kiteP=()=>{const L=[part(CY(.06,.07,2.1,6),'#b8844a',0,1.05,0)],s=(c,w,h,x,y)=>{const q=new THREE.Shape();q.moveTo(0,h);q.lineTo(w,0);q.lineTo(0,-h*1.25);q.lineTo(-w,0);q.closePath();return part(ext(q,.1,.03,1),c,x,y,0,1,1,1,0,0,.25)};L.push(s('#ff5a7a',.95,1.05,.1,3.1),s('#ffe04a',.55,.6,.1,3.14));L.push(part(SG(.14,8,6),'#ffffff',-.1,3.3,.16),part(SG(.14,8,6),'#ffffff',.3,3.22,.16),part(SG(.07,6,4),'#2a1a1a',-.09,3.28,.28),part(SG(.07,6,4),'#2a1a1a',.31,3.2,.28));
+ ['#5ab8f0','#ffb03a','#6ad07a','#ff8ad0'].forEach((c,i)=>{const x=.42+i*.14*(i%2?1:-1),y=1.75-i*.36;L.push(part(SG(.2,6,4),c,x-.13,y,0,1,.6,.4,0,0,.5),part(SG(.2,6,4),c,x+.13,y,0,1,.6,.4,0,0,-.5))});return merge(L)};
+GB.speaker=()=>{const L=[part(slab3(1.9,3,1.5,.16,.05),'#3a3450',0,0,0)];[[.95,.72,'#ff5a8a'],[2.2,.5,'#5ae0ff']].forEach(([y,r,c])=>L.push(part(CY(r,r,.12,18),c,0,y,.76,1,1,1,PI/2,0,0),part(CY(r*.8,r*.8,.14,18),'#1e1a2e',0,y,.78,1,1,1,PI/2,0,0),part(SG(r*.38,10,6),'#ffe04a',0,y,.84,1,1,.5)));[-1,1].forEach(s=>L.push(part(SG(.09,6,4),'#ffe04a',s*.74,2.78,.78)));return merge(L)};
+GB.discoP=()=>{const L=[part(CY(.55,.75,.35,12),'#4a2a8a',0,.17,0),part(CY(.11,.11,2.6,8),'#c8b8f0',0,1.6,0)],C2=['#ff8ad8','#8ae8ff','#ffe86a','#ffffff','#c8a0ff'];for(let j=0;j<5;j++){const v=(j+.5)/5*PI,n=Math.max(4,Math.round(9*Math.sin(v)));for(let i=0;i<n;i++){const a=i/n*PI*2;L.push(part(new THREE.BoxGeometry(.52,.46,.16),C2[(i*3+j*2)%5],Math.sin(v)*Math.sin(a)*.95,3.5+Math.cos(v)*.95,Math.sin(v)*Math.cos(a)*.95,1,1,1,v-PI/2,a,0))}}L.push(part(SG(.9,12,8),'#a898d8',0,3.5,0));return merge(L)};
+GB.chest=()=>{const L=[part(slab3(2.2,1.05,1.5,.1,.04),'#b8703a',0,0,0),part(CY(.76,.76,2.2,16,1),'#c8803f',0,1.05,-.12,1,1,1,0,0,PI/2)];[-.85,0,.85].forEach(x=>L.push(part(new THREE.BoxGeometry(.2,1.1,1.56),'#ffc83a',x,.54,0),part(new THREE.TorusGeometry(.78,.08,5,16,PI),'#ffc83a',x,1.05,-.12,1,1,1,0,PI/2,0)));L.push(part(SG(.28,10,6),'#ffe88a',0,.92,.8,1,1.1,.5),part(SG(.1,6,4),'#5a2a14',0,.9,.94));[[-.7,.3],[-.2,.1],[.35,.35],[.8,.15]].forEach(([x,z],i)=>L.push(part(CY(.28,.28,.1,12),'#ffd84a',x+(i%2?.1:0),.08+.0*i,1+z,1,1,1,i%2?.3:0,0,.2)));return merge(L)};
+GB.lanternS=()=>{const L=[part(CY(.12,.16,4.3,5),'#8a2a1a',-.9,2.15,0),part(new THREE.BoxGeometry(2.1,.16,.16),'#8a2a1a',-.1,4.15,0),part(SG(.16,5,4),'#ffd23f',-.9,4.4,0),part(CY(.04,.04,.3,4),'#ffd23f',.6,3.95,0),part(SG(.72,8,6),'#ff3a2a',.6,3.25,0,1.1,.92,1.1),part(CY(.34,.34,.16,7),'#ffd23f',.6,3.9,0),part(CY(.34,.34,.16,7),'#ffd23f',.6,2.6,0),part(CO(.13,.55,8),'#ffb02a',.6,2.25,0,1,1,1,PI,0,0)];for(let i=0;i<3;i++){const a=i/3*PI;L.push(part(new THREE.TorusGeometry(.76,.04,3,9),'#ffb84a',.6,3.25,0,1.07,.9,1.07,0,a,0))}L.push(part(CY(.5,.6,.24,6),'#6a2416',-.9,.12,0));return merge(L)};
+GB.cracker=()=>{const L=[part(CY(.1,.13,4,5),'#4a9a4a',0,2,0),part(CY(.07,.07,1,6),'#4a9a4a',.4,3.9,0,1,1,1,0,0,PI/2)];for(let j=0;j<5;j++)for(const s of[-1,1]){const y=3.5-j*.56;L.push(part(CY(.17,.17,.54,5),j%2?'#ff3a2a':'#e82a1e',.78+s*.17,y,0,1,1,1,0,0,s*.55),part(CY(.19,.19,.09,5),'#ffd23f',.78+s*.28,y-.15,0,1,1,1,0,0,s*.55))}L.push(part(SG(.3,7,5),'#ffd23f',.78,3.85,0,1,.8,1),part(ext(starShape(5,.24,.11),.1,.03,1),'#ffe88a',.78,.3,0),part(SG(.24,8,6),'#7ac87a',0,.1,0,1.6,.6,1.6));return merge(L)};
 GB.xmasTree=()=>{const L=[part(CY(.25,.3,.8,7),'#8a5a2b',0,.4,0),part(CO(1.7,2,12,2),'#2f9a5a',0,1.6,0),part(CO(1.3,1.7,12,2),'#36a865',0,2.6,0),part(CO(.9,1.5,12,2),'#3db870',0,3.5,0),part(ext(starShape(5,.42,.19),.14,.04,2),'#ffd23f',0,4.45,0)];
  const OC=['#ff4a4a','#ffd23f','#45a8ff','#ff7ad0','#ffffff'];let k=0;[[1.15,1.3,8],[.9,2.3,7],[.6,3.2,5]].forEach(([r,y,n])=>{for(let i=0;i<n;i++){const a=i/n*PI*2+y;L.push(part(SG(.14,5,3),OC[k++%5],Math.cos(a)*r,y,Math.sin(a)*r))}});
  L.push(part(new THREE.TorusGeometry(1.05,.05,3,18),'#ffe36a',0,1.75,0,1,1,.9,PI/2-.15,0,0),part(new THREE.TorusGeometry(.75,.05,3,16),'#ffe36a',0,2.75,0,1,1,.9,PI/2+.12,0,0));return merge(L)};
@@ -1520,7 +1530,158 @@ const TH={
   tall:[['pillar',.9,1,1.2,26,22],['crystal',3.6,1.1,1.6,24,18,{c:['#ff7ae0','#b070ff'],gl:[.9,2.1,'#ffb0f4']}],['goldStar',1.5,1,1.3,18,14,{ry:'sm'}],['stoneLantern',1.4,1,1.2,20,16,{ry:'sm',gl:[1.78,2,'#ffc85a']}]],
   low:[['bean',2,1.1,1.7,18,14,{ry:'any',c:['#fff4dc','#ffd0ec','#e0c8ff']}],['chest',.8,.7,.9,24,20,{ry:'sm'}],['crystal',2,.6,.9,18,14,{c:['#ff7ae0','#b070ff'],gl:[.9,1.5,'#ffb0f4']}],['goldStar',1.2,.6,.8,14,12,{ry:'sm'}]],
   bg:[['castle',1,1.4,1.9,200,0,{ry:'sm'}],['darkMount',2.4,.9,1.3,190,0,{c:['#8a5aa8','#7a4a98']}],['stormCloud',1,1.6,2.2,120,0,{hv:[8,11]}]],hero:[['castle',1,.85,.95,110,90,{ry:'sm'}],['chest',2,1.3,1.5,34,30,{ry:'sm'}]],TC:null,PC:['#ffc83a','#ff8ae0','#ffffff'],gs:1,glowG:1,
-  pk:{tex:'dot',col:'#ffffff',size:.36,add:true,mo:'rise',vy:1.1,multi:['#ffd86a','#ff8ae0','#d0a0ff']},env:['#ffd8f4','#ffe8d0',.98,28,66,'#5a2a5a','#a8609a',.2],gate:['#7a2a8a','#ffc83a','#ff5a7a'],gtop:'halo',gg:'#ffd86a'}
+  pk:{tex:'dot',col:'#ffffff',size:.36,add:true,mo:'rise',vy:1.1,multi:['#ffd86a','#ff8ae0','#d0a0ff']},env:['#ffd8f4','#ffe8d0',.98,28,66,'#5a2a5a','#a8609a',.2],gate:['#7a2a8a','#ffc83a','#ff5a7a'],gtop:'halo',gg:'#ffd86a'},
+ // R35：第 14–16 章、新年廟會、無盡塔
+ hotair:{pal:['#a8e08a','#96d478','#fff0c8'],gd:[['clouds',{}],['grass',{}],['dots',{c:['#ffffff','#ff9a7a','#ffe04a'],n:12,r:5}]],pd:[['checker',{s:88,c:['#ffe8c0','#ffd8a0','#fff6e0','#ffe0b0']}]],pe:[['scallop',{c:'#ff7a5a'}]],
+  tall:[['balloonA',3.2,1,1.5,34,0,{hv:[2,4]}],['bigTop',1,.5,.7,46,40,{ry:'sm'}],['treeA',2,.85,1.1,50,46,{}],['flagP',1.6,1,1.3,20,16]],
+  low:[['bush',2,.6,1,26,22,{c:['#7ac85a','#94dc70']}],['flowers',3,.9,1.3,18,0],['crate',1.4,.7,.95,22,20,{ry:'sm'}]],
+  bg:[BLOB(['#8ccc6a','#a8e088']),['balloonA',2.6,1.8,3,110,0,{hv:[5,11]}],['rbow',.8,2.4,3.1,200,0,{ry:'sm'}]],
+  hero:[['bigTop',1,1,1.1,70,60,{ry:'sm'}],['balloonA',1,1.8,2,50,0,{hv:[2,3]}]],mid:[['flowers',5,.8,1.1,16]],TC:['#7cc85a','#94d870'],FL:1,PC:['#ff7a5a','#ffe04a','#ffffff'],
+  pk:{tex:'feather',col:'#ffffff',size:.44,add:false,mo:'wind'},env:['#eefaff','#fff4d8',1.03,34,80,'#8ccc6a','#d8f4ff',1],gate:['#ff6a4a','#fff0c8','#ffc02a'],gtop:'sun',gg:'#ffe08a'},
+ windy:{pal:['#8fd6b0','#7cc8a0','#e0f4e8'],gd:[['swirls',{c:'rgba(255,255,255,.4)'}],['grass',{}],['blobs',{c:['#b0ecd0','#6ab890'],r:74,a:.35}]],pd:[['stripes',{c:'rgba(255,255,255,.3)',w:50}]],pe:[['dots',{c:'#4ab8c8',r:5}]],
+  tall:[['windmill',3,.9,1.3,42,38,{ry:'sm'}],['pine',2,.85,1.15,42,40],['top',1.4,1.2,1.6,26,22,{ry:'sm'}],['flagP',2,1,1.35,20,16]],
+  low:[['tuft',3,1.6,2.4,10,0,{c:['#5ab88a','#7ad0a0','#48a078']}],['bush',2,.6,1,26,22,{c:['#58b888','#74cc9c']}],['rock',1.4,.6,1,24,22,{c:['#a8c8c0','#90b4ac']}]],
+  bg:[BLOB(['#74c49a','#8ad4ac'],1),['windmill',1.6,2,2.8,140,0,{ry:'sm'}]],
+  hero:[['windmill',2,1.5,1.7,64,54,{ry:'sm'}]],TC:['#58b888','#74cc9c'],FL:1,PC:['#4ab8c8','#ffffff','#ff8a5a'],
+  pk:{tex:'leaf',col:'#ffffff',size:.5,add:false,mo:'wind'},env:['#eafffa','#f4fff0',1.01,32,76,'#74c49a','#c8f0ee',1],gate:['#3aa8b8','#ffffff','#ff8a5a'],gtop:'feather'},
+ kite:{pal:['#c8e070','#b8d45c','#f6e8a8'],gd:[['rows',{c:'rgba(120,160,40,.25)',l:'rgba(255,255,200,.5)'}],['grass',{}],['dots',{c:['#ffffff','#ff9ac0','#ffb03a'],n:14,r:5}]],pd:[['planks',{c:'#e0b878',c2:'#d4a864',l:'#a87c40',w:36}]],pe:[['tufts',{c:'#8ab83a'}]],
+  tall:[['acacia',2.4,.9,1.2,52,46,{}],['kiteP',3.4,1,1.5,28,20,{ry:'sm'}],['haybale',1.5,1,1.3,30,28,{ry:'sm'}],['flagP',1.5,1,1.3,20,16]],
+  low:[['tuft',3.6,1.5,2.4,10,0,{c:['#9ac048','#b8d860','#88ac38']}],['flowers',2.6,.9,1.3,18,0],['stump',1,.7,1,22,20]],
+  bg:[BLOB(['#a8cc50','#c0dc70'],1),['kiteP',2,2.2,3.2,110,0,{ry:'sm'}],['rbow',.6,2.4,3,200,0,{ry:'sm'}]],
+  hero:[['kiteP',2,1.9,2.2,44,30,{ry:'sm'}]],mid:[['flowers',6,.8,1.1,16]],TC:['#a0c848','#b8d860'],FL:1,PC:['#ff6a8a','#ffb03a','#5ab8f0'],
+  pk:{tex:'dot',col:'#fff8c0',size:.34,add:false,mo:'wind'},env:['#f4ffe4','#fff6c8',1.03,34,80,'#a0c44a','#d8f0ff',1],gate:['#5ab8f0','#ffe04a','#ff6a8a'],gtop:'star'},
+ trapeze:{pal:['#f0c890','#e6ba7c','#ff7a8a'],gd:[['blobs',{c:['#ffdcae','#dca868'],r:80,a:.4}],['stars',{c:'#ffffff',n:10}],['sprinkles',{c:['#ff5a7a','#ffd23f','#4aa8ff'],n:9}]],pd:[['checker',{s:90,c:['#ff8a9a','#fff0e0','#ff7a8c','#fff8ec']}]],pe:[['bulbs',{c:['#ffe04a','#ffffff','#ff5a7a']}]],
+  tall:[['bigTop',1.2,.55,.8,48,42,{ry:'sm'}],['lampX',1.4,1,1.2,18,14,{ry:'sm',gl:[3.15,2.6,'#ffe9a0']}],['drum',1.8,1.2,1.5,30,26],['top',1.6,1.3,1.7,26,22,{ry:'sm'}]],
+  low:[['beachBall',2.4,.8,1.2,22,20],['drum',1.4,.55,.8,18,16],['giftP',1.2,.6,.9,18,16,{ry:'sm'}]],
+  bg:[['bigTop',1.5,1.6,2.3,150,0,{ry:'sm'}],['balloonA',1.6,1.6,2.4,110,0,{hv:[5,9]}]],
+  hero:[['bigTop',2,1.05,1.2,72,62,{ry:'sm'}]],TC:null,PC:['#ff7a8a','#fff0e0','#ffd23f'],
+  pk:{tex:'sprk',col:'#ffffff',size:.34,add:false,mo:'fall',sw:1,vy:.8,multi:['#ff5a7a','#ffd23f','#4aa8ff','#ffffff']},env:['#fff0f4','#ffe8d0',1.01,30,72,'#d89a60','#ffb8c8',.8],gate:['#e8384a','#fff6e0','#ffc83a'],gtop:'star',gg:'#ffe27a'},
+ ribbon:{pal:['#f4b0e0','#ec9cd4','#fff0c0'],gd:[['swirls',{c:'rgba(255,255,255,.45)'}],['hearts',{c:['#ffffff','#ffd0e8'],n:40}],['sprinkles',{c:['#7ad8ff','#ffe04a','#ffffff','#b07aff'],n:10}]],pd:[['rainbow',{}]],pe:[['dots',{c:'#ffffff',c2:'#ffe08a',r:5,glow:1,s:26}]],
+  tall:[['lolliA',2.6,.9,1.2,30,26,{ry:'sm'}],['cane',2,1,1.4,22,16,{ry:'any'}],['balloonA',1.8,.8,1.1,34,0,{hv:[2.4,4]}],['ringArc',1,.7,.9,40,34,{ry:'sm'}]],
+  low:[['gummy',1.6,.8,1.1,18,16,{ry:'sm'}],['giftP',1.6,.6,.95,18,16,{ry:'sm'}],['flowers',2.4,.9,1.3,18,0]],
+  bg:[BLOB(['#e890cc','#f4a8dc']),['rbow',1.6,2.4,3.4,190,0,{ry:'sm'}],['lolliA',1.4,2.4,3.2,110,0,{ry:'sm'}]],
+  hero:[['bigTop',1,1,1.1,70,60,{ry:'sm'}],['ringArc',1,1.3,1.5,60,50,{ry:'sm'}]],TC:null,FL:1,PC:['#ffffff','#7ad8ff','#ffe04a'],
+  pk:{tex:'petal',col:'#ffffff',size:.5,add:false,mo:'fall',sw:1,vy:.7,multi:['#ff8ad0','#8adcff','#ffe86a','#c8a0ff']},env:['#fff0fc','#fff0e0',1.03,32,76,'#e890cc','#ffe0f6',1],gate:['#b05af0','#ffffff','#ff8ad0'],gtop:'heart',gg:'#ffd0f0'},
+ rocbird:{pal:['#9aa8d0','#8898c4','#d8e0f4'],gd:[['clouds',{}],['swirls',{c:'rgba(220,230,255,.35)'}],['cracks',{c:'#6a78a8',n:30,w:3}]],pd:[['clouds',{c:'#ffffff'}]],pe:[['puffs',{c:'#ffffff'}]],
+  tall:[['stormCloud',2.4,1,1.4,40,34,{ry:'sm'}],['spire',2.4,1,1.5,36,32],['deadTree',1.6,1,1.3,34,28,{ry:'sm'}],['rod',1,1,1.2,22,18]],
+  low:[['rock',3,.6,1.1,24,22,{c:['#7a88b0','#6878a4']}],['rod',1.2,.8,1.2,22,18],['tuft',1.6,1.4,2,10,0,{c:['#c8a868','#b89858']}]],
+  bg:[['mountain',2,1,1.5,190,0],['stormCloud',2,2.4,3.4,130,0,{ry:'sm'}]],
+  hero:[['stormTower',1,1.1,1.25,60,50,{ry:'sm'}],['spire',1,2,2.4,50,42]],TC:null,PC:['#ffffff','#ffe04a','#5a6aa8'],
+  pk:{tex:'feather',col:'#e0ecff',size:.55,add:false,mo:'wind'},env:['#e0e8ff','#e8ecff',.97,28,66,'#6a78a8','#98a8d8',.6],gate:['#3a4a88','#ffe04a','#e0ecff'],gtop:'bolt',gg:'#ffe88a'},
+ pianost:{pal:['#c0a8e8','#b298de','#ffffff'],gd:[['blobs',{c:['#d8c4f6','#a88ad8'],r:78,a:.4}],['stars',{c:'#ffffff',n:9}]],pd:[['piano',{}]],pe:[['line',{c:'#5a3a9a',w:6}]],
+  tall:[['piano',2,.9,1.15,42,36,{ry:'sm'}],['noteD',2.4,1.3,1.8,24,18,{ry:'sm',c:['#ff8ad8','#ffe04a','#6ad8ff']}],['noteG',2.2,1.4,1.9,22,16,{ry:'sm',c:['#ffffff','#a87af8']}],['harp',1.3,.9,1.15,30,26,{ry:'sm'}]],
+  low:[['drum',1.6,.55,.8,18,16],['flowers',2,.9,1.3,18,0],['noteG',1.8,.7,1,14,10,{ry:'sm',c:['#ff8ad8','#8ae0ff']}]],
+  bg:[BLOB(['#a890dc','#b8a0e8'],1),['noteD',2,3,4.2,110,0,{ry:'sm',c:['#ffffff','#ffd8f4']}]],
+  hero:[['piano',2,1.5,1.7,64,54,{ry:'sm'}]],TC:null,FL:1,PC:['#ffffff','#3a3450','#ff8ad8'],
+  pk:{tex:'note',col:'#ffffff',size:.55,add:false,mo:'rise',vy:.9},env:['#f6f0ff','#fff0fa',1.01,30,74,'#a088d4','#e8dcff',.9],gate:['#3a3450','#ffffff','#ff8ad8'],gtop:'note',gg:'#e0c8ff'},
+ tinytown:{pal:['#98d870','#86ca5e','#fff0c8'],gd:[['grass',{}],['leaves',{c:['#5fb848','#b8ec88','#7ccc5c'],n:10}],['dots',{c:['#ffffff','#ff8a8a'],n:12,r:6}]],pd:[['cobble',{c:['#f8e4b8','#f0d8a4','#ffeccc'],l:'#c8a870'}]],pe:[['tufts',{c:'#4faa3a'}]],
+  tall:[['mushR',3,1.5,2.2,40,34,{ry:'sm'}],['fern',2.6,1.6,2.4,34,26],['bean',1.2,1,1.3,28,22,{ry:'sm'}],['mushHouse',1.2,.9,1.1,46,40,{ry:'sm'}]],
+  low:[['mushY',2,.8,1.2,22,18,{ry:'sm'}],['flowers',3,1.4,2,20,0],['acornHouse',.8,.35,.45,26,22,{ry:'sm'}]],
+  bg:[BLOB(['#78c458','#90d470'],2),['mushR',1.8,3.2,4.6,120,0,{ry:'sm'}],['fern',1.4,3.4,4.6,110,0]],
+  hero:[['mushHouse',2,1.4,1.6,66,56,{ry:'sm'}]],mid:[['flowers',6,1,1.4,16]],TC:['#6ac050','#84d068'],FL:1,PC:['#ff6a5a','#ffffff','#ffe08a'],
+  pk:{tex:'dot',col:'#f8ffb0',size:.34,add:true,mo:'float',tw:1},env:['#f4ffe8','#fffbe0',1.02,30,70,'#70bc52','#c8f0a8',1],gate:['#e84a3a','#ffffff','#7ac85a'],gtop:'mush'},
+ drumv:{pal:['#d88a58','#cc7c4a','#ffdca8'],gd:[['ripples',{c:'rgba(255,220,160,.35)',n:30}],['tracks',{c:'rgba(120,60,24,.3)'}],['blobs',{c:['#eca878','#b86a3c'],r:78,a:.38}]],pd:[['tiles',{c:['#ffdca8','#f6cc90','#ffe8c0'],s:84,l:'rgba(150,84,34,.45)'}]],pe:[['stripe',{c:'#e8403a',c2:'#ffe08a'}]],
+  tall:[['drum',3.4,1.4,2,36,32],['totem',2,1,1.25,26,22,{ry:'sm'}],['palm',1.8,.9,1.2,40,34,{}],['lantern',.8,1.1,1.3,18,12,{ry:'sm',gl:[2.05,2.6,'#ffb03a']}]],
+  low:[['drum',2.4,.55,.85,18,16],['rock',1.8,.6,1,24,22,{c:['#b06a40','#9a5832']}],['tuft',2,1.5,2.2,10,0,{c:['#e0a040','#c88c34']}]],
+  bg:[['mesa',2.2,1,1.5,180,0,{c:['#e09058','#cc7c48']}],['drum',1.6,4,5.2,120,0]],
+  hero:[['drum',2,2.6,3,58,50],['totem',1,1.7,1.9,40,34,{ry:'sm'}]],TC:null,PC:['#e8403a','#ffe08a','#ffffff'],
+  pk:{tex:'note',col:'#fff0c0',size:.5,add:false,mo:'rise',vy:1},env:['#fff0dc','#ffdcb0',1,30,72,'#b8683c','#ffcf9c',.9],gate:['#c83a2a','#ffe08a','#5a2a14'],gtop:'sun',gg:'#ffc86a'},
+ disco:{pal:['#6a3ab0','#5c309e','#ff8ad8'],gd:[['glowdots',{c:['#ff5ad0','#5ae0ff','#ffe04a'],n:22}],['blobs',{c:['#8a54d0','#4a2488'],r:84,a:.45}]],pd:[['checker',{s:74,c:['#ff7ad0','#7ad8ff','#ffe86a','#a88aff'],glow:1}]],pe:[['glow',{c:'#ffffff'}]],
+  tall:[['discoP',2.6,1,1.4,28,24],['speaker',2.4,1,1.35,34,30,{ry:'sm'}],['starPil',1.5,1,1.25,26,22],['cluster',1.2,.9,1.2,32,28,{c:['#ff8ad8','#8ae0ff']}]],
+  low:[['glowOrb',2.4,.7,1.1,18,16,{c:['#ff7ad0','#7ae0ff','#ffe86a']}],['speaker',1.4,.5,.7,22,20,{ry:'sm'}],['noteG',1.6,.8,1.1,14,10,{ry:'sm',c:['#ffffff','#ffe86a']}]],
+  bg:[['discoP',1.3,2.6,3.6,130,0],['starPil',1.6,2,2.8,120,0]],
+  hero:[['discoP',2,2,2.3,50,42]],TC:null,PC:['#ff7ad0','#7ae0ff','#ffe86a'],
+  pk:{tex:'sprk',col:'#ffffff',size:.36,add:true,mo:'float',tw:1,multi:['#ff8ad8','#8ae8ff','#fff08a']},env:['#c8b0ff','#ffc8f0',.92,26,62,'#3a1a70','#5a2a90',.2],gate:['#ff4ac0','#ffe86a','#5ae0ff'],gtop:'star',gg:'#ff9ae8'},
+ rock:{pal:['#7a3a5a','#6c304e','#ffb03a'],gd:[['cracks',{c:'#4a1e38',n:40,w:3}],['stars',{c:'#ffb03a',n:9}],['blobs',{c:['#9a4e74','#56243e'],r:78,a:.42}]],pd:[['planks',{c:'#5a3a4a',c2:'#4e3040',l:'#2e1a26',w:38}]],pe:[['bulbs',{c:['#ffb03a','#ff5a5a','#ffffff']}]],
+  tall:[['speaker',3.6,1.1,1.6,36,32,{ry:'sm'}],['lampX',1.4,1.1,1.3,18,14,{ry:'sm',gl:[3.15,2.8,'#ff8a5a']}],['drum',1.6,1.2,1.5,30,26],['rod',1.4,.8,1.2,22,18]],
+  low:[['speaker',1.8,.5,.75,22,20,{ry:'sm'}],['drum',1.6,.55,.8,18,16],['rock',1.4,.5,.9,24,22,{c:['#56304a','#482640']}]],
+  bg:[['speaker',2.4,2.8,3.8,140,0,{ry:'sm'}],['spire',1.4,2,2.8,120,0]],
+  hero:[['speaker',2,2,2.3,56,48,{ry:'sm'}]],TC:null,PC:['#ffb03a','#ff5a5a','#ffffff'],
+  pk:{tex:'star',col:'#ffc84a',size:.4,add:true,mo:'rise',vy:1.3},env:['#f0c8d8','#ffc090',.94,26,62,'#4a1e38','#6a2e50',.3],gate:['#e83a4a','#ffb03a','#2a1a2a'],gtop:'bolt',gg:'#ffb05a'},
+ frogking:{pal:['#8a4a78','#7c3e6a','#ffd86a'],gd:[['blobs',{c:['#a85e94','#6a3058'],r:80,a:.42}],['swirls',{c:'rgba(255,216,106,.3)'}]],pd:[['tiles',{c:['#ffe0a0','#f4cc84','#ffeab8'],s:80,l:'rgba(140,60,90,.5)'}]],pe:[['scallop',{c:'#ffd23f'}]],
+  tall:[['pillarB',2.4,1,1.25,30,26,{ry:'sm'}],['harp',1.6,1,1.25,30,26,{ry:'sm'}],['lampX',1.6,1,1.25,18,14,{ry:'sm',gl:[3.15,2.8,'#ffe08a']}],['noteD',1.6,1.4,1.9,24,18,{ry:'sm',c:['#ffd23f','#ffffff']}]],
+  low:[['urn',1.8,.9,1.2,16,14],['drum',1.3,.55,.8,18,16],['flowers',2,.9,1.3,18,0]],
+  bg:[['templeFront',1.6,1.5,1.9,170,0,{ry:'sm'}],['noteD',1.6,3,4,110,0,{ry:'sm',c:['#ffd23f','#ff9ae0']}]],
+  hero:[['piano',1,1.5,1.7,64,54,{ry:'sm'}],['harp',1,1.7,1.9,46,40,{ry:'sm'}]],TC:null,FL:1,PC:['#ffd23f','#ff8ad8','#ffffff'],
+  pk:{tex:'note',col:'#ffe08a',size:.55,add:true,mo:'rise',vy:.8},env:['#ffd8f0','#ffe0b0',.97,28,66,'#5e2a4e','#7a3e68',.4],gate:['#c83a7a','#ffd23f','#ffffff'],gtop:'note',gg:'#ffd88a'},
+ digbeach:{pal:['#ffe09a','#f6d284','#fff6d8'],gd:[['ripples',{c:'rgba(214,160,80,.35)',n:30}],['prints',{c:'rgba(190,136,60,.35)'}],['dots',{c:['#ffffff','#ff9a8a'],n:12,r:5}]],pd:[['planks',{c:'#d8a060',c2:'#cc9050',l:'#96662e',w:36}]],pe:[['rope',{}]],
+  tall:[['palm',3.2,.9,1.25,40,34,{}],['umbrella',1.6,1,1.25,32,28,{ry:'sm'}],['chest',1.6,1.2,1.6,30,26,{ry:'sm'}],['anchor',1,1,1.25,26,22,{ry:'sm'}]],
+  low:[['chest',1.6,.6,.85,20,18,{ry:'sm'}],['barrel',1.8,.7,1,20,18],['sandcastle',1.2,.6,.8,26,24,{ry:'sm'}],['beachBall',1,.7,1,20,18]],
+  bg:[BLOB(['#f0cc7a','#ffdc94'],1),['palm',2,1.9,2.6,110,0,{}]],
+  hero:[['chest',2,2.2,2.5,54,46,{ry:'sm'}]],TC:['#5cc070','#78d088'],PC:['#ff5a4a','#fff0c0','#4ab8d8'],
+  pk:{tex:'sprk',col:'#fff0a0',size:.32,add:true,mo:'float',tw:1},env:['#f0fcff','#fff0c8',1.03,34,80,'#e0b868','#b8f0f8',1],gate:['#b8783a','#ffe08a','#4ab8d8'],gtop:'shell'},
+ monden:{pal:['#5a9a78','#4c8a6a','#c8e8a8'],gd:[['blobs',{c:['#74b890','#3e7456'],r:80,a:.45}],['glowdots',{c:['#b8ff8a','#ffb0f0'],n:16}],['puddles',{c:'rgba(160,110,230,.4)',n:26}]],pd:[['stones',{c:'#c8e8a8',l:'#8ab878',s:52}]],pe:[['puffs',{c:'#8a6ad8'}]],
+  tall:[['spire',2.4,1,1.4,36,32],['mushP',2.6,1.2,1.8,36,30,{ry:'sm'}],['cluster',1.6,1,1.3,32,28,{c:['#b08aff','#8affc8']}],['jellyB',1.5,1,1.4,30,26,{c:['#9ae05a','#b07af0'],ry:'sm'}]],
+  low:[['mushB',2.4,.7,1.1,20,16,{ry:'sm'}],['glowOrb',1.6,.6,.9,18,16,{c:['#b8ff8a','#ffb0f0']}],['bone',1.2,.8,1.1,20,16,{ry:'any'}]],
+  bg:[['spire',2.2,2.4,3.4,120,0],['mushP',1.6,3,4,120,0,{ry:'sm'}]],
+  hero:[['mushP',2,2.4,2.8,54,46,{ry:'sm'}]],TC:null,PC:['#b07af0','#c8ff9a','#ffffff'],
+  pk:{tex:'bubble',col:'#d8ffe8',size:.42,add:false,mo:'rise',vy:.7},env:['#d8f8e0','#e8ffc8',.97,28,66,'#36684c','#7cb890',.4],gate:['#6a3ab0','#b8ff8a','#ffffff'],gtop:'mush',gg:'#c8ffa0'},
+ ruins:{pal:['#a8b070','#98a25e','#f0e0b0'],gd:[['grass',{}],['leaves',{c:['#6a9a3a','#c8d880','#88ac50'],n:10}],['cracks',{c:'#78804a',n:26,w:3}]],pd:[['bricks',{c:['#e8d8a8','#dccb98','#f0e2b8'],l:'#a8986a'}]],pe:[['tufts',{c:'#5a8a34'}]],
+  tall:[['pillarB',2.4,1,1.25,30,26,{ry:'sm'}],['treeJg',2,.9,1.2,50,46,{}],['totem',1.5,1,1.3,26,22,{ry:'sm'}],['obelisk',1,.9,1.1,28,24]],
+  low:[['fern',2.8,.8,1.2,22,18],['urn',1.5,1,1.3,16,14],['rock',1.6,.6,1,24,22,{c:['#c0b88a','#a8a074']}]],
+  bg:[BLOB(['#7a9a48','#8cac58'],2),['templeFront',1.2,1.5,1.9,170,0,{ry:'sm'}],['treeJg',1.6,1.7,2.3,90,0,{}]],
+  hero:[['templeFront',1,.8,.9,76,66,{ry:'sm'}],['lionSt',1,1.3,1.5,42,38,{ry:'sm'}]],TC:['#5a9a3c','#70ac50'],FL:1,PC:['#e8d8a8','#4ac088','#ffb03a'],
+  pk:{tex:'leaf',col:'#ffffff',size:.46,add:false,mo:'fall',sw:1,vy:.6},env:['#f8ffe4','#fff4cc',1.01,30,72,'#6a8a3c','#c8e0a0',1],gate:['#8a7a4a','#4ac088','#ffe08a'],gtop:'sun'},
+ lavavault:{pal:['#8a4a3a','#7a3e30','#ffb84a'],gd:[['cracks',{c:'#ff8a2a',n:46,w:4}],['blobs',{c:['#a85c48','#5e2c22'],r:78,a:.45}]],pd:[['bricks',{c:['#c88a5a','#b87a4c','#d89a68'],l:'#6a3a24'}]],pe:[['glow',{c:'#ffb02a'}]],
+  tall:[['spire',2.6,1,1.5,36,32],['chest',2,1.3,1.7,32,28,{ry:'sm'}],['lantern',1.3,1.2,1.4,18,12,{ry:'sm',gl:[2.05,2.8,'#ff9a3a']}],['cannon',.8,1,1.2,32,28,{ry:'sm'}]],
+  low:[['rock',2.8,.6,1.1,24,22,{c:['#6a3628','#582a1e']}],['chest',1.6,.6,.85,20,18,{ry:'sm'}],['glowOrb',1.3,.6,.9,18,16,{c:['#ffb02a','#ff6a2a']}]],
+  bg:[['mountain',2,1,1.5,190,0],['spire',1.8,2.4,3.4,120,0]],
+  hero:[['chest',2,2.3,2.7,56,48,{ry:'sm'}]],TC:null,PC:['#ffb02a','#ff5a2a','#ffe08a'],
+  pk:{tex:'dot',col:'#ffa03a',size:.38,add:true,mo:'rise',vy:1.4},env:['#ffd8c0','#ffb880',.96,28,66,'#5e2a20','#e07a50',.5],gate:['#5a2418','#ffb02a','#ff5a2a'],gtop:'flame',gg:'#ff9a3a'},
+ goldfall:{pal:['#f0c048','#e6b238','#fff4c0'],gd:[['glowdots',{c:['#fffbe0','#ffe88a'],n:22}],['ripples',{c:'rgba(255,255,220,.45)',n:28}],['blobs',{c:['#ffd870','#d89a24'],r:76,a:.4}]],pd:[['tiles',{c:['#fff4c0','#ffe89a','#fffbe0'],s:82,l:'rgba(200,140,30,.5)'}]],pe:[['dots',{c:'#ffffff',c2:'#ffe08a',r:5,glow:1,s:26}]],
+  tall:[['chest',2.6,1.3,1.8,32,28,{ry:'sm'}],['dragonSt',1.3,.95,1.2,40,36,{ry:'sm'}],['pillar',1.8,1,1.3,26,22],['palm',1.8,.9,1.2,40,34,{}]],
+  low:[['urn',2,1,1.4,16,14],['chest',1.8,.6,.9,20,18,{ry:'sm'}],['cluster',1.3,.5,.8,22,18,{c:['#ff8ad8','#8ae0ff','#8af0a0']}]],
+  bg:[BLOB(['#e0a82c','#f0bc44'],1),['pyrBig',1,1,1.3,190,0],['rbow',.8,2.4,3.2,200,0,{ry:'sm'}]],
+  hero:[['dragonSt',1,1.6,1.8,54,46,{ry:'sm'}],['chest',1,2.4,2.8,56,48,{ry:'sm'}]],TC:['#e0b83a','#f0cc5a'],PC:['#ffffff','#ff8ad8','#4ac8e8'],
+  pk:{tex:'sprk',col:'#fff6b0',size:.4,add:true,mo:'fall',sw:1,vy:.9},env:['#fffbe0','#ffe8a0',1.03,32,76,'#d09a28','#ffeaa0',1],gate:['#c8861a','#fffbe0','#ff5a8a'],gtop:'sun',gg:'#ffe88a'},
+ sharkcap:{pal:['#b08a5a','#a47e4e','#e8d0a0'],gd:[['rows',{c:'rgba(110,76,36,.3)',l:'rgba(255,230,180,.35)'}],['blobs',{c:['#c8a272','#8a683e'],r:74,a:.35}]],pd:[['planks',{c:'#d8b080',c2:'#cca270',l:'#8a6236',w:40}]],pe:[['rope',{}]],
+  tall:[['cannon',2.4,1,1.3,34,30,{ry:'sm'}],['anchor',1.6,1.1,1.4,28,24,{ry:'sm'}],['flagP',2.2,1.1,1.5,20,16],['chest',1.4,1.3,1.6,32,28,{ry:'sm'}]],
+  low:[['barrel',3,.8,1.1,20,18],['crate',2,.7,1,22,20,{ry:'sm'}],['chest',1.2,.6,.85,20,18,{ry:'sm'}]],
+  bg:[['palm',2,2,2.8,110,0,{}],['mountain',1.3,1,1.4,190,0],['flagP',1.5,2.6,3.6,110,0]],
+  hero:[['cannon',2,1.7,1.9,54,46,{ry:'sm'}]],TC:null,PC:['#e8383a','#ffffff','#2a4a8a'],
+  pk:{tex:'bubble',col:'#d8f0ff',size:.36,add:false,mo:'wind'},env:['#e0f0ff','#ffe8c8',1,30,70,'#3a6aa0','#78a8d8',.9],gate:['#2a3a6a','#ffffff','#e8383a'],gtop:'shell',gg:'#a8dcff'},
+ nymarket:{pal:['#e88a68','#dc7c5a','#ffe0a8'],gd:[['blobs',{c:['#f8a888','#c8664a'],r:78,a:.38}],['sprinkles',{c:['#ffd23f','#ffffff','#e8302a'],n:10}]],pd:[['cobble',{c:['#ffe4b8','#f8d8a4','#fff0cc'],l:'#c88a58'}]],pe:[['bulbs',{c:['#ffd23f','#ff5a4a','#ffffff']}]],
+  tall:[['lanternS',2,1,1.3,24,18,{ry:'sm',gl:[3.3,3.2,'#ff8a5a']}],['cracker',2.4,1,1.35,24,20,{ry:'sm'}],['hutS',1.2,.85,1,46,40,{ry:'sm'}],['drum',1.3,1.1,1.4,30,26]],
+  low:[['giftR',2.4,.7,1.05,18,16,{ry:'sm'}],['drum',1.4,.55,.8,18,16],['barrel',1.2,.7,.95,20,18],['cracker',1,.45,.6,16,12,{ry:'sm'}]],
+  bg:[['pagoda',1.4,1.3,1.9,150,0,{ry:'sm'}],BLOB(['#d07050','#e08460'],1),['lanternS',1.6,2.2,3,110,0,{ry:'sm'}]],
+  hero:[['pagoda',1,.95,1.05,66,56,{ry:'sm'}],['lanternS',1,1.9,2.2,40,32,{ry:'sm'}]],TC:['#e8a0b0','#f4b8c4'],PC:['#ffd23f','#e8302a','#ffffff'],
+  pk:{tex:'petal',col:'#ffffff',size:.46,add:false,mo:'fall',sw:1,vy:.7,multi:['#ff6a5a','#ffd23f','#ffb8c8']},env:['#fff0dc','#ffe0b0',1.02,30,74,'#c86848','#ffd8ac',.9],gate:['#c8281e','#ffd23f','#fff0c0'],gtop:'lantern',gg:'#ffb05a'},
+ lionsq:{pal:['#e06a50','#d25c44','#ffd88a'],gd:[['swirls',{c:'rgba(255,216,106,.4)'}],['blobs',{c:['#f08a70','#b84a36'],r:80,a:.38}]],pd:[['tiles',{c:['#ffe0a0','#f8d08a','#ffecbc'],s:86,l:'rgba(180,60,30,.5)'}]],pe:[['stripe',{c:'#c8281e',c2:'#ffd23f'}]],
+  tall:[['lionSt',1.3,1.1,1.4,36,32,{ry:'sm'}],['drum',2.4,1.4,1.9,34,30],['lanternS',2,1.1,1.4,24,18,{ry:'sm',gl:[3.3,3.2,'#ff8a5a']}],['flagP',1.6,1.1,1.4,20,16]],
+  low:[['drum',2.4,.6,.9,18,16],['giftR',1.4,.6,.9,18,16,{ry:'sm'}],['flowers',2,.9,1.3,18,0]],
+  bg:[['pagoda',1.4,1.4,2,150,0,{ry:'sm'}],['cloudTemple',.5,1.3,1.6,170,0,{ry:'sm'}]],
+  hero:[['lionSt',2,2,2.3,52,44,{ry:'sm'}]],TC:['#f0b0bc','#f8c4cc'],FL:1,PC:['#ffd23f','#ffffff','#e8302a'],
+  pk:{tex:'sprk',col:'#ffe08a',size:.36,add:true,mo:'rise',vy:1},env:['#ffecd8','#ffe0a8',1.01,30,72,'#b84a36','#ffdca0',.9],gate:['#e8302a','#ffe08a','#2aa868'],gtop:'sun',gg:'#ffc86a'},
+ dragonst:{pal:['#d85a48','#ca4e3c','#ffcf7a'],gd:[['bands',{c:['#ffcf7a','#ffb0d0'],a:.25,n:130}],['blobs',{c:['#ec7a66','#aa3c2e'],r:80,a:.38}]],pd:[['stones',{c:'#ffe4b0',l:'#d89a58',s:54}]],pe:[['scallop',{c:'#ffd23f'}]],
+  tall:[['dragonSt',1.2,1,1.25,40,36,{ry:'sm'}],['lanternS',1.8,1,1.35,24,18,{ry:'sm',gl:[3.3,3.2,'#ff8a5a']}],['bambooCl',1.8,.9,1.2,30,24],['cracker',1.8,1,1.3,24,20,{ry:'sm'}]],
+  low:[['stoneLantern',1.6,.8,1,20,16,{ry:'sm'}],['drum',1.6,.55,.8,18,16],['giftR',1.2,.6,.9,18,16,{ry:'sm'}]],
+  bg:[['pagoda',1.5,1.4,2.1,150,0,{ry:'sm'}],['lanternS',1.6,2.4,3.2,110,0,{ry:'sm'}]],
+  hero:[['dragonSt',2,1.7,1.9,54,46,{ry:'sm'}]],TC:['#f0a8b4','#f8bcc8'],PC:['#ffd23f','#ffffff','#2aa868'],
+  pk:{tex:'petal',col:'#ffd86a',size:.42,add:false,mo:'fall',sw:1,vy:.8},env:['#ffe8d4','#ffd8a0',1,30,72,'#a83c2c','#ffc890',.8],gate:['#1f8a5a','#ffd23f','#e8302a'],gtop:'flame',gg:'#ffb04a'},
+ lanternnt:{pal:['#8a3a58','#7c304c','#ffc06a'],gd:[['glowdots',{c:['#ffb04a','#ff7a5a','#ffe08a'],n:22}],['blobs',{c:['#a84e70','#62243c'],r:80,a:.42}]],pd:[['cobble',{c:['#e8b888','#dcaa78','#f0c698'],l:'#9a5a50'}]],pe:[['dots',{c:'#ffc04a',r:6,glow:1,s:30}]],
+  tall:[['lanternS',2.7,1,1.45,24,18,{ry:'sm',gl:[3.3,3.8,'#ff9a4a']}],['hutS',1.2,.85,1,46,40,{ry:'sm'}],['willow',1.2,.85,1.05,46,40,{}],['pagoda',.8,.55,.7,44,38,{ry:'sm'}]],
+  low:[['stoneLantern',2,.8,1.05,20,16,{ry:'sm',gl:[1.3,1.8,'#ffc06a']}],['glowOrb',1.6,.6,.9,18,16,{c:['#ff8a4a','#ffd23f','#ff6a7a']}],['barrel',1.2,.7,.95,20,18]],
+  bg:[['pagoda',2,1.4,2,150,0,{ry:'sm'}],['lanternS',1.5,2.2,3.2,110,0,{ry:'sm',gl:[3.3,6,'#ff8a4a']}]],
+  hero:[['lanternS',2,2.1,2.4,42,34,{ry:'sm',gl:[3.3,5,'#ff9a4a']}]],TC:['#a84a6a','#b85a7a'],PC:['#ffc04a','#ff6a5a','#ffffff'],
+  pk:{tex:'dot',col:'#ffc86a',size:.46,add:true,mo:'rise',vy:.5},env:['#ffc8d0','#ffc890',.94,26,64,'#4e1c34','#6a2a4a',.15],gate:['#e8302a','#ffd23f','#ffffff'],gtop:'lantern',gg:'#ffa04a'},
+ fwpier:{pal:['#4a4a98','#3e3e88','#c8b0e8'],gd:[['ripples',{c:'rgba(160,180,255,.3)',n:30}],['glowdots',{c:['#ff8ad8','#ffe08a','#8ae0ff'],n:20}]],pd:[['planks',{c:'#8a6a9a',c2:'#7c5c8c',l:'#4e3460',w:38}]],pe:[['bulbs',{c:['#ffe08a','#ff8ad8','#8ae0ff']}]],
+  tall:[['cracker',2,1.1,1.5,24,20,{ry:'sm'}],['lanternS',2,1,1.35,24,18,{ry:'sm',gl:[3.3,3.6,'#ff9a5a']}],['rod',1.4,1,1.3,22,18],['cannon',1.6,1,1.2,32,28,{ry:'sm'}]],
+  low:[['barrel',2,.7,1,20,18],['crate',2,.7,.95,22,20,{ry:'sm'}],['glowOrb',1.4,.6,.9,18,16,{c:['#ff8ad8','#ffe08a','#8ae0ff']}]],
+  bg:[['pagoda',1.6,1.3,1.8,150,0,{ry:'sm'}],['mountain',1.3,1,1.4,190,0]],
+  hero:[['cannon',1,1.8,2,54,46,{ry:'sm'}],['cracker',1,2.1,2.4,40,32,{ry:'sm'}]],TC:null,PC:['#ffe08a','#ff8ad8','#8ae0ff'],
+  pk:{tex:'sprk',col:'#ffffff',size:.46,add:true,mo:'fall',sw:1,vy:1,multi:['#ff8ad8','#ffe08a','#8ae8ff','#a8ff9a']},env:['#c8ccff','#ffd0f0',.92,26,64,'#26265e','#34347a',.15],gate:['#e8302a','#ffe08a','#8ae0ff'],gtop:'star',gg:'#ffd88a'},
+ nian:{pal:['#a83a48','#982e3c','#ffcf7a'],gd:[['cracks',{c:'#6a1a28',n:40,w:3}],['blobs',{c:['#c85262','#7a202e'],r:82,a:.42}],['glowdots',{c:['#ffb04a','#ffe08a'],n:14}]],pd:[['tiles',{c:['#f8d090','#eec07c','#ffdca4'],s:88,l:'rgba(140,30,40,.55)'}]],pe:[['stripe',{c:'#ffd23f',c2:'#c8281e'}]],
+  tall:[['cracker',2,1.2,1.7,26,22,{ry:'sm'}],['lanternS',1.6,1.1,1.5,24,18,{ry:'sm',gl:[3.3,3.8,'#ff8a4a']}],['drum',1.8,1.5,2,36,32],['lionSt',1.2,1.1,1.35,36,32,{ry:'sm'}]],
+  low:[['drum',2,.6,.85,18,16],['giftR',1.6,.7,1,18,16,{ry:'sm'}],['cracker',1.4,.5,.7,16,12,{ry:'sm'}]],
+  bg:[['pagoda',1.5,1.6,2.3,150,0,{ry:'sm'}],['spire',1.2,2.2,3,120,0]],
+  hero:[['cracker',1,2.4,2.7,42,34,{ry:'sm'}],['lionSt',1,2,2.2,52,44,{ry:'sm'}]],TC:null,PC:['#ffd23f','#ff6a4a','#ffffff'],
+  pk:{tex:'dot',col:'#ffb04a',size:.42,add:true,mo:'rise',vy:1.1},env:['#ffd0c8','#ffc080',.96,28,66,'#6a1a28','#8a2a3e',.25],gate:['#8a1a28','#ffd23f','#ff6a4a'],gtop:'flame',gg:'#ff9a3a'},
+ tw1:{pal:['#e8f2ff','#d8e8fc','#ffffff'],gd:[['clouds',{}],['blobs',{c:['#ffffff','#c8dcf8'],r:84,a:.5}]],pd:[['clouds',{c:'#ffffff'}]],pe:[['puffs',{c:'#ffffff'}]],tall:[['starPil',2.6,1,1.35,26,22],['cloudTemple',.9,.6,.75,44,38,{ry:'sm'}],['pillar',2,1,1.3,26,22]],low:[['flowers',2,.9,1.3,18,0],['glowOrb',1.6,.6,.9,18,16,{c:['#ffe08a','#8ad0ff']}]],bg:[['cloudTemple',1.8,1.4,2,160,0,{ry:'sm'}],['rbow',1,2.4,3.2,200,0,{ry:'sm'}]],hero:[['starPil',2,1.9,2.2,44,36]],TC:null,PC:['#ffe08a','#8ad0ff','#ffffff'],pk:{tex:'feather',col:'#ffffff',size:.44,add:false,mo:'fall',sw:1,vy:.5},env:['#ffffff','#fff8e0',1.04,32,78,'#c0d8f4','#e8f4ff',1],gate:['#8ab8f0','#ffffff','#ffd23f'],gtop:'feather',gg:'#ffffff'},
+ tw2:{pal:['#d8f0c8','#c8e4b4','#ffffff'],gd:[['bands',{c:['#ffcf7a','#ffb0d0'],a:.25,n:130}],['hearts',{c:['#ffffff','#ffd0e8'],n:40}]],pd:[['rainbow',{}]],pe:[['dots',{c:'#ffffff',c2:'#ffe08a',r:5,glow:1,s:26}]],tall:[['lolliA',2,1,1.3,30,26,{ry:'sm'}],['ringArc',1.5,.7,.95,40,34,{ry:'sm'}],['starPil',1.6,1,1.3,26,22]],low:[['flowers',3,.9,1.4,18,0],['gummy',1.5,.8,1.1,18,16,{ry:'sm'}]],bg:[['rbow',2.2,2.4,3.4,190,0,{ry:'sm'}],BLOB(['#b8dca0','#ccecb4'])],hero:[['ringArc',2,1.5,1.7,60,50,{ry:'sm'}]],TC:['#a8d88a','#bce49c'],FL:1,PC:['#ff8ac0','#8ad0ff','#ffe08a'],pk:{tex:'petal',col:'#ffffff',size:.46,add:false,mo:'fall',sw:1,vy:.6,multi:['#ff9ac8','#9ad8ff','#ffe88a']},env:['#fff4fc','#fff8e0',1.04,32,78,'#b0d498','#ffe8f6',1],gate:['#ff8ac0','#8ad0ff','#ffe08a'],gtop:'heart',gg:'#ffd0f0'},
+ tw3:{pal:['#b0a8f0','#a098e6','#e0f0ff'],gd:[['frost',{c:'#ffffff'}],['glowdots',{c:['#ffffff','#a8f0ff'],n:20}]],pd:[['ice',{}]],pe:[['dots',{c:'#d8f8ff',c2:'#ffe08a',r:5,glow:1,s:26}]],tall:[['cluster',3.4,1,1.5,32,28,{c:['#a8c8ff','#d8a8ff','#a8fff0']}],['starPil',1.6,1,1.3,26,22],['spire',1.3,.9,1.3,36,32]],low:[['cluster',2.4,.45,.75,20,16,{c:['#ffc0f0','#c0e0ff']}],['glowOrb',1.3,.6,.9,18,16,{c:['#c8b0ff','#a8f0ff']}]],bg:[['cluster',2.4,2.6,3.8,120,0,{c:['#98b0f8','#c898f8']}]],hero:[['cluster',2,2.1,2.5,50,42,{c:['#b8d0ff','#e0b0ff']}]],TC:null,PC:['#ffffff','#a8f0ff','#d8a8ff'],pk:{tex:'sprk',col:'#e8f8ff',size:.36,add:true,mo:'float',tw:1},env:['#e8e8ff','#f0f0ff',1,30,72,'#8478cc','#c8d0ff',.7],gate:['#6a5ad8','#c8f8ff','#ffb0f0'],gtop:'crystal',gg:'#c0e8ff'},
+ tw4:{pal:['#e89070','#dc805e','#ffe0a0'],gd:[['cracks',{c:'#ffb04a',n:36,w:4}],['blobs',{c:['#f8ac8c','#c0644a'],r:80,a:.4}]],pd:[['tiles',{c:['#ffe0a0','#f8d08a','#ffecbc'],s:84,l:'rgba(180,70,30,.5)'}]],pe:[['glow',{c:'#ff8a2a'}]],tall:[['lantern',2,1.2,1.5,18,12,{ry:'sm',gl:[2.05,3,'#ff9a3a']}],['spire',2,1,1.4,36,32],['starPil',1.8,1,1.35,26,22]],low:[['rock',2,.6,1,24,22,{c:['#b06048','#984e38']}],['glowOrb',1.8,.6,.95,18,16,{c:['#ffb02a','#ff6a3a']}]],bg:[['mesa',1.8,1,1.5,180,0,{c:['#e07a50','#cc6840']}],['spire',1.5,2.4,3.4,120,0]],hero:[['dragonSt',1,1.5,1.7,54,46,{ry:'sm'}],['starPil',1,2,2.3,44,36]],TC:null,PC:['#ffb02a','#ffffff','#ff5a3a'],pk:{tex:'dot',col:'#ffb04a',size:.38,add:true,mo:'rise',vy:1.2},env:['#ffe8d8','#ffd0a0',1,30,72,'#b85a40','#ffc098',.7],gate:['#c83a1a','#ffe08a','#ff8a2a'],gtop:'flame',gg:'#ff9a3a'},
+ tw5:{pal:['#4a48a8','#3e3c98','#c8c0ff'],gd:[['constel',{c:'#ffe36a',l:'rgba(255,240,170,.4)',n:90}],['glowdots',{c:['#ffffff','#ffe08a','#8ae0ff'],n:26}]],pd:[['glitter',{c:['#ffe08a','#ffffff','#8ae0ff'],n:6,glow:1}]],pe:[['glow',{c:'#a8b0ff'}]],tall:[['starPil',2.6,1,1.4,26,22],['armil',1.3,1,1.2,34,30,{ry:'sm'}],['cluster',1.5,.9,1.3,32,28,{c:['#8a8aff','#ff9af0']}]],low:[['glowOrb',2.6,.6,1,18,16,{c:['#ffe08a','#8ae0ff','#ff9af0']}],['crescent',1,.7,.95,22,18,{ry:'sm'}]],bg:[['starPil',1.8,2.4,3.4,120,0],['crescent',1.3,3,4.2,140,0,{ry:'sm'}]],hero:[['armil',2,1.9,2.2,52,44,{ry:'sm'}]],TC:null,PC:['#ffe08a','#8ae0ff','#ffffff'],pk:{tex:'star',col:'#ffffff',size:.42,add:true,mo:'float',tw:1},env:['#c8ccff','#e0d8ff',.93,26,64,'#26246a','#2c2a72',.1],gate:['#6a6af8','#ffe08a','#ffffff'],gtop:'moon',gg:'#c8d0ff'},
+ tw6:{pal:['#8a68d0','#7c5ac4','#ffe08a'],gd:[['stars',{c:'#ffe08a',n:14}],['blobs',{c:['#a888e8','#6444a8'],r:82,a:.42}]],pd:[['tiles',{c:['#ffe8a8','#f8d88c','#fff2c8'],s:84,l:'rgba(100,60,170,.5)'}]],pe:[['scallop',{c:'#ffd23f'}]],tall:[['starPil',2.6,1.1,1.5,26,22],['pillarB',1.8,1,1.3,30,26,{ry:'sm'}],['lampX',1.4,1.1,1.3,18,14,{ry:'sm',gl:[3.15,3,'#ffe08a']}]],low:[['glowOrb',2,.7,1,18,16,{c:['#ffe08a','#c8a8ff']}],['urn',1.6,1,1.3,16,14],['giftP',1,.7,1,18,16,{ry:'sm'}]],bg:[['cloudTemple',1.5,1.5,2,170,0,{ry:'sm'}],['starPil',1.6,2.6,3.6,120,0]],hero:[['starPil',2,2.2,2.6,46,38]],TC:null,PC:['#ffe08a','#ffffff','#ff8ad8'],pk:{tex:'sprk',col:'#ffe88a',size:.4,add:true,mo:'fall',sw:1,vy:.7},env:['#e8d8ff','#ffe8c0',.98,28,68,'#5a38a0','#7a58c0',.3],gate:['#4a2a9a','#ffd23f','#ffffff'],gtop:'star',gg:'#ffe08a'}
 };
 // 各型別的材質（沒列的用 M.v）與描邊（場景裝飾描邊；省電模式不畫）
 const TYPEMAT={aurora:'aur',jellyB:'jel',bean:'jel',gummy:'jel',glowOrb:'glow2',willow:'swT',palm:'swT',acacia:'swT',bambooCl:'swT',corn:'swT',cluster:'cry2',glowMush:'cry2',fern:'swG',hibis:'swG',bambooSh:'v',crystal:'cry'};
@@ -1528,7 +1689,7 @@ Object.assign(GLOWTYPES,{jackO:'jackOGlow',castle:'castleGlow',stormCloud:'storm
 const GLOWMAT={stormBolt:'glow2',portalGlow:'glow2'};
 Object.assign(OUTL,{treeSk:.07,treeSk2:.07,treeMp:.07,treeMp2:.07,treeMp3:.07,treeMu:.07,treeJg:.07,treeJl:.07,treeJl2:.07,treeHv:.07,treeDn:.07,mushHouse:.06,mushR:.05,mushB:.05,mushY:.05,mushP:.05,pagoda:.05,torii:.05,acornHouse:.06,palm:.04,totem:.04,hutJ:.05,hutS:.05,stiltHut:.04,willow:.05,spire:.05,tipi:.05,acacia:.05,baobab:.05,
  sandcastle:.04,umbrella:.04,igloo:.05,iceberg:.04,penguin:.04,stormTower:.05,rod:.03,moonDome:.04,rover:.04,marsBase:.04,orbLamp:.03,portal:.05,dinoTop:.05,cycad:.04,pillar:.04,lionSt:.04,templeFront:.05,obelisk:.04,sphinx:.05,barrel:.04,cannon:.04,ship:.06,castle:.06,jackO:.04,pumpkins:.05,scarecrow:.04,barn:.05,deadTree:.04,ghost:.04,tomb:.03,
- xmasTree:.05,gingerHouse:.05,giftR:.03,giftB:.03,giftG:.03,giftP:.03,blocks:.04,blockCastle:.05,soldier:.04,duck:.04,piano:.05,drum:.04,noteG:.04,noteD:.04,cake:.05,iceCream:.04,gummy:.05,jellyB:.04,starPil:.04,armil:.04,dragonSt:.05,cloudTemple:.05,harp:.04,lantern:.03,stoneLantern:.03,haybale:.04,panda:.04,archBridge:.04,pumpkin:.03,metro:.04,lampX:.03,top:.04,macaron:.03});
+ xmasTree:.05,gingerHouse:.05,bigTop:.05,kiteP:.04,speaker:.045,discoP:.045,chest:.045,lanternS:.04,cracker:.035,giftR:.03,giftB:.03,giftG:.03,giftP:.03,blocks:.04,blockCastle:.05,soldier:.04,duck:.04,piano:.05,drum:.04,noteG:.04,noteD:.04,cake:.05,iceCream:.04,gummy:.05,jellyB:.04,starPil:.04,armil:.04,dragonSt:.05,cloudTemple:.05,harp:.04,lantern:.03,stoneLantern:.03,haybale:.04,panda:.04,archBridge:.04,pumpkin:.03,metro:.04,lampX:.03,top:.04,macaron:.03});
 const SWAYOL={palm:1,willow:1,acacia:1,bambooCl:1,corn:1};
 function kitFromTH(th){const pick=list=>{let s=0;list.forEach(e=>s+=e[1]);return R=>{let q=R()*s,e=list[0];for(const it of list){q-=it[1];if(q<=0){e=it;break}}return mkT(e,R)}};return{tall:pick(th.tall),low:pick(th.low),bg:pick(th.bg)}}
 function mkT(e,R){const [type,,a,b,r,sh,o={}]=e,s=a+R()*(b-a),ex={};const rs=(v)=>Array.isArray(v)?v[0]+R()*(v[1]-v[0]):v;
@@ -1611,6 +1772,7 @@ W.setTreadmill=function(tier){tierNow=Math.max(0,Math.min(SE.TM.length-1,tier|0)
  if(T.c!=='rainbow'){tm.mat.color.set(T.c);tm.trim.color.set(T.c).multiplyScalar(.7)}
  tm.mat.emissive.set(tierNow>=12?(T.c==='rainbow'?'#ffffff':T.c):'#000000').multiplyScalar(tierNow>=12?.08+.12*(tierNow-12)/29:0);drawScreen(tierNow)};
 W.setBelt=function(speed){beltSpeed=Math.max(0,+speed||0)}; // 公尺/秒（站著 5.5、跑步 13、不在跑步機上 0）
+W.redrawSigns=()=>signs.forEach(q=>drawSign(q));
 W.refreshSigns=function(){const now=performance.now();if(now-signLast<250){signPending=true;return}signLast=now;signPending=false;signs.forEach(s=>{if(SE.canWin(s.bi)!==s.win)drawSign(s)})};
 const SKYO={robot:'#ffe4c8'};const tgtSky=C('#ffffff'),tgtHemi=C('#ffffff'),tgtDir=C('#ffffff'),
  HEMI=['#dff4ff','#dff4ff','#dff8ff','#fff1d8','#dde8f6','#ffd9c4','#c9c0ff','#ffeef8','#eefaff','#ffffff','#b8a8ff','#e8f0ff','#fff4ff'],

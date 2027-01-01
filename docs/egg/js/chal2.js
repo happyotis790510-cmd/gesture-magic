@@ -84,7 +84,7 @@ KN.crate={mk(o,g,R,i){const c=[['#ff6a5a','#ffd23f'],['#4a9af0','#ffffff'],['#5a
 /* ---------- 魔王 ----------
    沒抱蛋走進來就開打；打中 3 次牠就暈倒，這一趟不追人，還會送頭目蛋。被碰到只會彈開，進度不會倒退。 */
 let L=()=>[];
-KN.boss={mk(o,g,R){o.hp=3;o.t=0;o.lt=0;o.b=[];o.G=X.GUARDS[o.bi];const col={squid:'#3a2a6a',mole:'#8a5a34',rhino:'#c89868',egg:'#ffe8f4'}[o.m],c2={squid:'#8a7ae0',mole:'#c89060',rhino:'#fff0d0',egg:'#ff7ab8'}[o.m];
+KN.boss={mk(o,g,R){o.hp=3;o.t=0;o.lt=0;o.b=[];o.G=X.GUARDS[o.bi];const col={squid:'#3a2a6a',mole:'#8a5a34',rhino:'#c89868',egg:'#ffe8f4'}[o.m]||SE.chB.cols(o.m)[0],c2={squid:'#8a7ae0',mole:'#c89060',rhino:'#fff0d0',egg:'#ff7ab8'}[o.m]||SE.chB.cols(o.m)[1];if(SE.chB.cols(o.m))SE.chB.mk(o,g,R);
   o.bm=[0,1,2,3].map(()=>{const q=R.add('bb'+o.m,m=>{m.sph(1.15,col,[0,0,0],.12,null,16);for(let i=0;i<5;i++)m.sph(.32,c2,[C(i*1.3)*.95,S(i*2.1)*.6,S(i*1.3)*.95],.25,null,8)},{to:g,ol:1});q.visible=false;return q});
   if(o.m==='squid'){o.can=[210,385,560].map(y=>{const h=R.grp(g);R.add('can',m=>{m.cyl(1.7,1.9,.4,'#8a5a34',[0,.2,0],null,0,20);m.cyl(.85,1.05,2.9,'#3fae5a',[.7,1.6,0],[0,0,-PI/2+.12],0,18);m.tor(.9,.2,'#a8e06a',[2.1,1.78,0],[0,PI/2,0],.2,TAU,20);for(let i=0;i<5;i++)m.tor(.98,.07,'#2a7a3e',[-.4+i*.55,1.5+i*.06,0],[0,PI/2,0],0,TAU,18);for(const s of[-1,1])m.cyl(.8,.8,.35,'#ff5a66',[-.1,.85,s*1.05],[PI/2,0,0],0,18)},{to:h,ol:1});h.position.set((o.x0+330)*K,0,y*K);return{h,y}});
    o.ml=R.add('melon',m=>{m.sph(1.1,'#3fae5a',[0,0,0],.15,null,18);for(let i=0;i<5;i++)m.tor(1.1,.09,'#1f7a3a',null,[0,i/5*PI,0],.1,TAU,20)},{to:g,ol:1});o.ml.visible=false}
@@ -94,7 +94,7 @@ KN.boss={mk(o,g,R){o.hp=3;o.t=0;o.lt=0;o.b=[];o.G=X.GUARDS[o.bi];const col={squi
   if(act&&!o.in){o.in=1;X.U.banner('👿 '+SE.BIOMES[o.bi].guard+'！');if(!o.sd){o.sd=1;X.U.say(SE.BIOMES[o.bi].tip)}}if(!act&&o.in&&(p.carry||p.x<o.x0-250)){o.in=0;o.b=[]}
   if(act){o.t+=dt;o.lt+=dt;Z.boss=o}else if(Z.boss===o)Z.boss=null;const ez=o.lt>15?.68:1;
   if(act){if(G.st!=='boss'){G.st='boss';o.ph=0;o.tt=1.2;o.f=-1}
-   if(o.m==='squid'){o.a=(o.a||0)+dt*(1.05+.18*(3-o.hp))*ez;const ty=385+215*S(o.a);G.x+=(o.x0+1010-G.x)*Math.min(1,dt*4);G.y+=(ty-G.y)*Math.min(1,dt*5);G.face=-1}
+   if(SE.chB.cols(o.m))SE.chB.up(o,dt,t,ez);else if(o.m==='squid'){o.a=(o.a||0)+dt*(1.05+.18*(3-o.hp))*ez;const ty=385+215*S(o.a);G.x+=(o.x0+1010-G.x)*Math.min(1,dt*4);G.y+=(ty-G.y)*Math.min(1,dt*5);G.face=-1}
    else if(o.m==='mole'){o.tt-=dt;const fr=L().filter(q=>q.k==='push'&&q.boss&&q.bi===o.bi&&!q.dn);if(o.tt<=0&&fr.length){o.tt=2.4/ez;const q=fr[Math.random()*fr.length|0];o.tx=o.x0+1010;o.ty=q.y;pop(G.x,G.y,'#c89060',12)}if(o.tx){G.x+=(o.tx-G.x)*Math.min(1,dt*7);G.y+=(o.ty-G.y)*Math.min(1,dt*7)}G.face=-1}
    else if(o.m==='rhino'){o.tt-=dt;if(o.ph===0){G.face=p.x>G.x?1:-1;if(o.tt<=0){o.ph=1;o.tt=.95;snd('tick')}}else if(o.ph===1){G.face=p.x>G.x?1:-1;if(Math.random()<.5)pop(G.x-G.face*50,G.y,'#e8d0a8',1);if(o.tt<=0){const d=hyp(p.x-G.x,p.y-G.y)||1;o.vx=(p.x-G.x)/d;o.vy=(p.y-G.y)/d;o.ph=2;o.go=0}}
      else if(o.ph===2){const v=(560+50*(3-o.hp))*ez*dt;G.x=cl(G.x+o.vx*v,o.x0+60,o.x0+1340);G.y=cl(G.y+o.vy*v,100,700);o.go+=v;if(Math.random()<.6)pop(G.x,G.y,'#e8d0a8',1);const D=o.dr.find(q=>q.ok&&hyp(q.x-G.x,q.y-G.y)<(o.lt>15?125:95));if(D){D.ok=0;D.s=1;o.ph=3;o.tt=1.6;Z.bossHit(D.x,D.y)}else if(o.go>820||G.x<=o.x0+61||G.x>=o.x0+1339){o.ph=3;o.tt=.7}}
@@ -103,7 +103,7 @@ KN.boss={mk(o,g,R){o.hp=3;o.t=0;o.lt=0;o.b=[];o.G=X.GUARDS[o.bi];const col={squi
    /* 丟東西：慢慢滾過來 */
    o.sh=(o.sh==null?2.4:o.sh)-dt*ez;const nb=o.m==='rhino'?0:o.m==='egg'?3:2+(o.hp<2?1:0);if(nb&&o.sh<=0&&o.inv<=0){o.sh=o.m==='egg'?2.6:2.5;if(o.b.length<4){const dx=p.x-G.x,dy=p.y-G.y,d=hyp(dx,dy)||1;o.b.push({x:G.x,y:G.y,vx:dx/d*310,vy:dy/d*310,t:0})}}
    if(o.m!=='rhino'&&o.m!=='mole'&&o.inv<=0&&hyp(p.x-G.x,p.y-G.y)<74&&(o.m!=='egg'||(p.x-G.x)*o.f>0))hit(p.x-G.x,p.y-G.y);if(o.m==='rhino'&&o.ph===2&&hyp(p.x-G.x,p.y-G.y)<70)hit(p.x-G.x,p.y-G.y)}
-  else if(G.st==='boss')G.st='sleep';
+  else if(G.st==='boss')G.st='sleep';if(SE.chB.cols(o.m))SE.chB.tick(o,t);
   o.b=o.b.filter(q=>{q.t+=dt;if(q.t>.45){q.x+=q.vx*dt;q.y+=q.vy*dt;if(act&&hyp(p.x-q.x,p.y-q.y)<42){hit(q.vx,q.vy);q.t=99}}return q.t<4.2&&q.y>60&&q.y<740});o.bm.forEach((m,i)=>{const q=o.b[i];m.visible=!!q;if(q){m.position.set(q.x*K,1.3+(q.t<.45?2.6*(1-q.t/.45):0),q.y*K);m.scale.setScalar(Math.min(1,q.t/.45+.1));m.rotation.z=-q.t*6}});
   if(o.can){for(const c of o.can){c.k=Math.max(0,(c.k||0)-dt*3);c.h.position.x=(o.x0+330)*K-c.k*1.2;c.h.scale.setScalar(act&&Math.abs(p.y-c.y)<80&&Math.abs(p.x-o.x0-330)<95?1.12:1)}if(o.sb){const q=o.sb;q.x+=1150*dt;o.ml.visible=true;o.ml.position.set(q.x*K,2,q.y*K);o.ml.rotation.z-=dt*14;if(q.x>=G.x-50&&act&&!q.d){q.d=1;if(Math.abs(q.y-G.y)<(o.lt>15?135:98)){Z.bossHit(G.x,G.y);o.sb=null}}if(q.x>o.x0+1380)o.sb=null}else o.ml.visible=false}
   if(o.dr)for(const d of o.dr){d.s=Math.max(0,d.s-dt);d.h.position.y=d.s>0?Math.abs(S(d.s*20))*.6:0;d.m.scale.setScalar(d.ok?1+.04*S(t*6):.82)}
@@ -113,9 +113,9 @@ Z.canAct=()=>{const o=Z.boss,p=P();if(!o||!o.act||Z.ride)return null;if(o.m==='s
 Z.act=()=>{const o=Z.boss,k=Z.canAct();if(!k)return false;if(k==='🍉'){const c=o.can.slice().sort((a,b)=>Math.abs(P().y-a.y)-Math.abs(P().y-b.y))[0];c.k=1;o.cool=.7;o.sb={x:o.x0+400,y:c.y};snd('buy');pop(o.x0+400,c.y,'#8ae06a',14)}else{o.fl={x:o.G.x,y:o.G.y,t:0};Z.bossHit(o.G.x,o.G.y)}return true};
 Z.bossHit=(x,y)=>{const o=L().find(q=>q.k==='boss'&&hyp(q.x0+700-x,0)<900);if(!o||Z.won[o.bi]||o.hp<=0)return;o.hp--;o.lt=0;o.inv=1.3;o.b=[];snd('caught');X.starBurst(x,y,3,'rb');X.starBurst(o.G.x,o.G.y,3,'#ffd23f');pop(o.G.x,o.G.y,'#ffffff',26);X.shake=.4;if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
  if(o.hp>0){X.U.banner('💥 打中了！還有 '+o.hp+' 次');X.U.say(o.hp===2?'打中了！再兩次！':'太棒了！再一次就贏了！');if(o.m==='egg'){o.f=P().x>o.G.x?1:-1;o.fd=0;const p=P();if(!Z.ride)fly(cl(p.x+(p.x>o.G.x?260:-260),o.x0+60,o.x0+1340),p.y,.5,3,'air')}return}
- Z.won[o.bi]=1;Z.boss=null;o.act=false;o.G.st='sleep';if(o.cr)o.cr.visible=false;const s=SE.S,first=!s.bw[o.bi];s.bw=Object.assign({},s.bw,{[o.bi]:(s.bw[o.bi]||0)+1});coins(first?600:120,o.G.x,o.G.y);SE.mark();SE.saveSoon();
+ Z.won[o.bi]=1;Z.boss=null;Z.am=null;o.act=false;o.G.st='sleep';if(o.cr)o.cr.visible=false;const s=SE.S,first=!s.bw[o.bi];s.bw=Object.assign({},s.bw,{[o.bi]:(s.bw[o.bi]||0)+1});coins(first?600:120,o.G.x,o.G.y);SE.mark();SE.saveSoon();
  for(let i=0;i<4;i++)setTimeout(()=>{X.starBurst(o.G.x+(i-1.5)*90,o.G.y+(i%2?70:-70),3+i%2,'rb');snd('hatch')},i*220);X.U.banner('🏆 打贏魔王了！');X.U.say(first?'你打贏魔王了！太厲害了！牠睡著了，快去拿蛋！':'又贏了！快去拿蛋！');SE.emit('bossWin',{bi:o.bi,first})};
-Z.resetBoss=bi=>{delete Z.won[bi];const o=L().find(q=>q.k==='boss'&&q.bi===bi);if(!o)return;o.hp=3;o.in=0;o.lt=0;o.b=[];if(o.dr)o.dr.forEach(d=>d.ok=1);L().forEach(q=>{if(q.k==='push'&&q.boss&&q.bi===bi){q.dn=0;q.bx=q.wx}})};
+Z.resetBoss=bi=>{delete Z.won[bi];const o=L().find(q=>q.k==='boss'&&q.bi===bi);if(!o)return;o.hp=3;o.in=0;o.lt=0;o.b=[];if(SE.chB.cols(o.m))SE.chB.reset(o);if(o.dr)o.dr.forEach(d=>d.ok=1);L().forEach(q=>{if(q.k==='push'&&q.boss&&q.bi===bi){q.dn=0;q.bx=q.wx}})};
 /* 守衛：回傳 true＝這一幀由這裡管（魔王戰、暈倒） */
 Z.guard=G=>{if(Z.won[G.bi]){G.st='sleep';return true}return G.st==='boss'};
 /* 守衛追人的倍率：0＝停住 */
@@ -135,11 +135,12 @@ Z.draw=(g,t)=>{const o=Z.boss,em=(e,x,y,s)=>{g.font=s+'px "Apple Color Emoji","S
  for(const k in Z.won){const G=X.GUARDS[k];if(!SE.inCh(+k))continue;const q=X.toScreen(G.x,G.y,6.5);if(q.z<1){em('💫',q.x,q.y+S(t*5)*4,40)}}
  if(Z.hide>0){const G=X.PL.carry&&X.GUARDS[X.PL.carry.b];if(G){const q=X.toScreen(G.x,G.y,7);if(q.z<1)em('❓',q.x,q.y+S(t*8)*5,44)}}
  if(Z.slow>0||Z.big>0){const q=X.toScreen(X.PL.x,X.PL.y,Z.big>0?9:6.8),u=Z.slow>0?Z.slow/3.6:Z.big/5;g.beginPath();g.arc(q.x+44,q.y,15,-PI/2,-PI/2+TAU*u);g.lineWidth=8;g.strokeStyle='#4a2a12';g.stroke();g.lineWidth=5;g.strokeStyle=Z.slow>0?'#ffd23f':'#7ae07a';g.stroke();em(Z.slow>0?'⏰':'💪',q.x+44,q.y+1,17)}};
-Z.init=(x,api)=>{X=x;K=x.K;hit=api.hit;L=api.L};Z.setLx=v=>lx=v;Z.fly=fly;SE.chK=KN;SE.chZ=Z;
+Z.init=(x,api)=>{X=x;K=x.K;hit=api.hit;L=api.L};Z.setLx=v=>lx=v;Z.fly=fly;SE.chK=KN;SE.chZ=Z;Z.kit={P,near,once,coins,pop,snd,open,block,fly,face,cl,hyp,KC,get X(){return X},hit:(x,y)=>hit(x,y),L:()=>L()};
 /* ---------- 每關的擺法（x＝區內座標；巢在 230/480/730/980/1230） ---------- */
 const X1=355,X2=605,X3=855,X4=1105,O=(k,x,y,o)=>Object.assign({k,x,y},o),fen=(x,c)=>[O('fence',x,385,{c}),O('spr',x-105,385,{d:1}),O('spr',x+105,385,{d:-1})],door=(x,kind,id,c)=>O('door',x,390,{kind,id,c}),coin=(...p)=>({k:'coin',x:0,y:0,pts:p.flat()}),
  ball=(y,dir,v,ph)=>({k:'ball',y,dir,v,ph}),bar=(x,y,len,w,ph)=>({k:'bar',x,y,len,w,ph:ph||0}),gey=(x,y,ph,per)=>({k:'gey',x,y,ph,per}),bell=(x,w,ph)=>({k:'bell',x,w,ph}),slime=(x,y,dy,per,ph)=>({k:'slime',x,y,dy,per,ph}),las=(x,per,ph,on)=>({k:'las',x,per,ph,on}),bub=(hx,hy,v)=>({k:'bub',hx,hy,v}),
  wall=(x,c,a,b)=>[O('fence',x,385,{c:['#6a5ab0','#b8a8f0']}),{k:'warp',x,y:0,c,at:[[x-115,a],[x+115,b]]}];
+Z.kit.O=O;Z.kit.lay={fen,door,coin,row,ball,bar,gey,bell,slime,las,bub};
 SE.chLV={
  54:()=>[O('river',X2,385),O('river',X4,385,{drift:.7}),coin(row(250,470,385,5),row(740,960,385,5))],
  55:()=>[...fen(X2),...fen(X4,['#ffd23f','#ffffff']),bar(X3,240,130,1.1),coin(row(500,760,385,7,2.6),row(1000,1240,385,6,2.6))],
